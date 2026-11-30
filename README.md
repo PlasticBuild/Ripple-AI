@@ -1,3 +1,13 @@
+# Ripple AI
+
+## Latest stable release · Build 76 (vc216)
+
+- [Download the Android APK](https://github.com/PlasticBuild/Ripple-AI/releases/download/build76-vc216/Ripple-Build76-vc216.apk).
+- [Release notes](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build76-vc216) and [corresponding source](https://github.com/PlasticBuild/Ripple-AI/releases/tag/source-build76-vc216).
+- [View the latest stable release](https://github.com/PlasticBuild/Ripple-AI/releases/latest).
+
+## Previous release documentation (historical)
+
 # Ripple Build 69 (vc194)
 
 - [Stable APK](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build69-vc194).
