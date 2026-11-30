@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "publicFixturesOnly": true,
+  "scoredClasses": ["person", "cat", "cup", "spoon", "clock"],
+  "groundTruth": "Manually inspected visible objects. Approximate normalized boxes are diagnostic references, not COCO annotations. Other classes are outside the scored vocabulary.",
+  "sourceDocumentation": "https://scikit-image.org/docs/stable/api/skimage.data.html",
+  "sourceRevision": "scikit-image v0.25.2",
+  "photos": [
+    {
+      "name": "astronaut",
+      "asset": "astronaut.png",
+      "sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+      "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/astronaut.png",
+      "credit": "NASA, portrait of Eileen Collins; scikit-image sample data",
+      "license": "Public domain (no known copyright restrictions)",
+      "changes": "None",
+      "objects": [{"label": "person", "left": 0.035, "top": 0.025, "right": 0.725, "bottom": 1.0}],
+      "notes": "One person. Held helmet, flag, and spacecraft model are outside the scored vocabulary. Portrait is cropped at the bottom."
+    },
+    {
+      "name": "chelsea",
+      "asset": "chelsea.png",
+      "sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+      "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/chelsea.png",
+      "credit": "Stefan van der Walt, Chelsea the cat; scikit-image sample data",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "None",
+      "objects": [{"label": "cat", "left": 0.0, "top": 0.0, "right": 0.895, "bottom": 1.0}],
+      "notes": "One close-up cat; ears and body extend beyond the frame."
+    },
+    {
+      "name": "coffee",
+      "asset": "coffee.png",
+      "sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+      "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png",
+      "credit": "Rachel Michetti, courtesy of Pikolo Espresso Bar; scikit-image sample data",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "None",
+      "objects": [
+        {"label": "cup", "left": 0.286, "top": 0.037, "right": 0.700, "bottom": 0.773},
+        {"label": "spoon", "left": 0.538, "top": 0.162, "right": 0.710, "bottom": 0.818}
+      ],
+      "notes": "One cup and one partly occluded spoon. Saucer and wooden table are outside the scored vocabulary."
+    },
+    {
+      "name": "clock",
+      "asset": "clock_motion.png",
+      "sha256": "f029226b28b642e80113d86622e9b215ee067a0966feaf5e60604a1e05733955",
+      "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/clock_motion.png",
+      "credit": "Stefan van der Walt, motion-blurred wall clock; scikit-image sample data",
+      "license": "Public domain",
+      "changes": "None",
+      "objects": [{"label": "clock", "left": 0.325, "top": 0.293, "right": 0.728, "bottom": 0.750}],
+      "notes": "One clock. Motion blur intentionally makes this the hard positive case."
+    }
+  ],
+  "generatedNegatives": [
+    {"name": "blank", "recipe": "512x512 white ARGB bitmap", "objects": []},
+    {"name": "text", "recipe": "512x512 white bitmap with black printed class names; no pictured objects", "objects": []},
+    {"name": "decorative", "recipe": "512x512 white bitmap with red square at (80,80)-(432,432)", "objects": []}
+  ]
+}

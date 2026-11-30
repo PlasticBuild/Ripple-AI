@@ -1,0 +1,699 @@
+[
+ {
+  "title": "Build 76",
+  "originalTitle": "Build 216",
+  "versionCode": 216,
+  "previousReleases": [
+   {
+    "originalTitle": "Build 215",
+    "versionCode": 215
+   },
+   {
+    "originalTitle": "Build 214",
+    "versionCode": 214
+   },
+   {
+    "originalTitle": "Build 213",
+    "versionCode": 213
+   },
+   {
+    "originalTitle": "Build 212",
+    "versionCode": 212
+   },
+   {
+    "originalTitle": "Build 211",
+    "versionCode": 211
+   },
+   {
+    "originalTitle": "Build 210",
+    "versionCode": 210
+   }
+  ],
+  "body": "Shipping labels
+• Fix a wider Circle to Search selection misreading a printed 5 as S in UPS tracking numbers. Copy text compares the unclear character with repeated digits on the same label.
+• Copy text can recover a UPS tracking number from a zoomed, tilted label when the barcode falls partly outside the screen.
+• Use the printed check digit and matching OCR groups to validate ambiguous characters before copying.
+• Look for a nearby barcode above, below, or inside the circled area.
+
+Build 76 update
+• Recover the tracking number when Copy text misreads a UPS label and its barcode is visible.
+• Let eligible Bonsai 2 Ghost chat and Circle to Search requests use the qualified Hexagon NPU path.
+• Show Balanced, High Quality and Ultra Efficient 9B in the default chat picker. Bonsai 2 remains the Fusion coordinator.
+
+Circle to Search routing\n• Apply the Bonsai 2 coordinator preference to photo requests as well as plain text, so Circle to Search no longer selects a slower fitting Qwen pack by default. Low battery or power saving no longer replaces Bonsai's qualified NPU path with a smaller CPU-only pack; heat, low-memory and explicit-model safeguards remain in place.\n\nBattery attribution\n• Android battery settings already attribute Ripple's CPU and foreground/background usage, including its inference process, to Ripple. Keep the existing process identity and do not invent a separate battery estimate.\n\nOCR and selected-text routing\n• Bonsai 2 keeps its exact qualified Hexagon NPU path when an OCR/search prompt bucket has no completed timing evidence. Existing measured decisions still win, while incomplete, stale, failed or unreadable evidence safely falls back to CPU.\n\nLocal AI online knowledge\n• Reinforce that Local AI can use Ripple-approved online search and helper results as reference context, without claiming direct internet access or inventing sources. Local only mode keeps that information behind your explicit review.\n\nRouting correction\n• Bonsai 2 now starts with its exact qualified Hexagon NPU path on supported phones when Automatic has no prior timing decision, instead of starting with CPU first. Existing timing, resource and recovery safeguards remain in place.\n\nDefault models and ranking\n• Keep three default answer choices: Balanced, High Quality and Ultra Efficient 9B. Bonsai 2 coordinates Fusion. These are not answer-quality scores.\n• LFM3 VL 2B, Qwen3.5 2B and other optional packs stay out of ordinary choices and default routing until Show optional models is enabled. Existing files and explicit manual selections are preserved.\n\nLocal model benchmark\n• Measure the local inference worker's actual sampled memory during loading and generation, and rank throughput per GiB separately from raw speed. No chats are read or replayed; memory efficiency is not a battery estimate.\n• Preserve existing benchmark reports and continue to rank only completed warm runs.\n• Do not offer Vulkan for Bonsai 2's unsupported Q2_0 offload, or Rust CPU/Vulkan for the 9B pack's unsupported IQ2/IQ3 formats. On a qualified phone, 9B Automatic uses its supported Hexagon path; manual incompatible choices fail before native loading.\n\nFusion coordination\n• Make the Bonsai 2 coordinator the primary plain-text Fusion responder. Its closed prepass delegates complex requests to a same-device benchmark-ranked capable pack, with one bounded local retry if it fails before answering.\n• Order fallbacks by measured speed and sampled memory efficiency; incomplete or foreign-device reports never affect routing. Preferred-model, memory, thermal and consent safeguards remain in place, and no better answer quality is claimed.\n• Keep photos, online assistants, tools and downloads under their existing consent and resource controls.\n\nActivation overlay\n• Preserve Settings preview requests until the accessibility service connects, and recover rejected activation and guide windows without disrupting display transitions.\n• Keep transient previews bounded to Settings and preserve normal attach timing, saved geometry and hold behavior.\n\nFun modes\n• Apply selected character styles to Brave, Google AI and Duck.ai answer requests without changing saved chats or live website sessions.\n• Leave helpers, translations, exact-output requests and tool protocols unchanged.\n"
+ },
+ {
+  "title": "Build 75",
+  "originalTitle": "Build 209",
+  "versionCode": 209,
+  "previousReleases": [],
+  "body": "Local AI reliability\n• Update the Hexagon NPU runtime and validate the current local catalog with exact model, runtime and app identity checks.\n• Keep Bonsai 2 4B available for chat and photo routing with its supported NPU path.\n• Preserve existing models, chats and settings while testing updates in an isolated QA app.\n\nLocal model benchmark\n• Retain the on-device benchmark for installed packs across CPU, Vulkan and Hexagon NPU where supported.\n• Keep LFM3 VL 2B Q8 and other optional packs available through “Show optional models” in Developer options.\n"
+ },
+ {
+  "title": "Build 74",
+  "originalTitle": "Build 208",
+  "versionCode": 208,
+  "previousReleases": [],
+  "body": "Local model benchmark\n• Developer options › AI behavior now includes a benchmark that measures your installed packs on each engine (CPU, Vulkan, Hexagon NPU where supported) with a fixed synthetic prompt, and ranks the fastest engine per pack on your own device. No chats are read or replayed.\n• An interrupted benchmark now resumes at its first incomplete case instead of aborting, and an interruption can no longer leave Local AI refusing later requests until the app restarts.\n\nModels\n• LFM3 VL 2B Q8 joins the optional packs, filling the retired Quality tier with the newer LFM3 architecture at higher fidelity.\n• Bonsai 2 4B now appears in model choices and joins Fusion routing like every other chat-and-photo pack.\n• Optional packs are ordered by measured on-device speed, fastest first.\n• Optional packs are now hidden by default and appear only when you turn on “Show optional models” in Developer options. Installed packs keep working either way.\n"
+ },
+ {
+  "title": "Build 73",
+  "originalTitle": "Build 207",
+  "versionCode": 207,
+  "previousReleases": [],
+  "body": "New local models\n• LFM3 VL 2B, Qwen3.5 2B VL and Bonsai 2 4B join the optional chat-and-photo packs; LFM3 1.7B and MiniCPM5 2B join the optional text packs. All five use pinned downloads and run on CPU or Vulkan.\n• With MiniCPM5 2B installed, automatic mode prefers it for on-device task routing; the Fast pack remains the fallback and still answers.\n\nFixes\n• Lumo guest chats work again: requests now use Lumo's encrypted envelope, matching its current service policy.\n"
+ },
+ {
+  "title": "Build 72",
+  "originalTitle": "Build 206",
+  "versionCode": 206,
+  "previousReleases": [],
+  "body": "Google AI answers\n• Keep linked names and places in saved Google AI answers — circled and copied questions no longer lose words such as France or Paris.\n• Stop storing Google’s “AI can make mistakes” footer as part of the answer.\n\nSettings\n• Assistant & chat gains a Chat behavior submenu: Local only, Ghost chat, background replies and thinking defaults.\n• Appearance gains an Overlay & chat effects submenu: Circle to Search ripple, edge lighting, chat top fade and reply following.\n• Settings search and saved links redirect to the new submenus automatically.\n"
+ },
+ {
+  "title": "Build 71",
+  "originalTitle": "Build 205",
+  "versionCode": 205,
+  "previousReleases": [],
+  "body": "Document tools\n• Include the local Document tool pack in the app: PDF, Office, image, audio and video tools set themselves up on first use — no separate ZIP import.\n• Keep Import, Replace and Remove in Developer settings for the matching external pack; removal returns to the included copy.\n• Show “Included with this build” in AI tools settings until the one-time on-device setup finishes.\n• Process documents on this device with the same verified engine bytes as before.\n\nAnimations and wide screens\n• Add entrance animations for history rows, gallery cards and settings groups, following your animation settings.\n• Fade and zoom snapshot previews as they open.\n• Use two-pane Settings and a navigation rail on wide screens; portrait layouts are unchanged.\n\nChat and models\n• Remove a per-token sampler allocation in the Rust engine for steadier local replies.\n• Clear a stale gallery collection filter when its collection disappears, and reload only the open snapshot preview.\n\nApp labels\n• Keep consistent Ripple labels in the launcher, Quick Settings and selected-text search."
+ },
+ {
+  "title": "Build 70",
+  "originalTitle": "Build 204",
+  "versionCode": 204,
+  "previousReleases": [
+   {
+    "originalTitle": "Build 203",
+    "versionCode": 203
+   },
+   {
+    "originalTitle": "Build 202",
+    "versionCode": 202
+   },
+   {
+    "originalTitle": "Build 201",
+    "versionCode": 201
+   },
+   {
+    "originalTitle": "Build 200",
+    "versionCode": 200
+   },
+   {
+    "originalTitle": "Build 198",
+    "versionCode": 198
+   },
+   {
+    "originalTitle": "Build 197",
+    "versionCode": 197
+   },
+   {
+    "originalTitle": "Build 196",
+    "versionCode": 196
+   },
+   {
+    "originalTitle": "Build 195",
+    "versionCode": 195
+   }
+  ],
+  "body": "Appearance\n• Add Graphite’s crisp panels and Paper’s soft layered cards while keeping Classic Glass, Prismatic Glass and Mineral.\n• Keep your saved theme, phone colors, custom accent, light/dark mode, AMOLED black and font choices.\n• Replace the travelling edge shimmer with steady selection outlines and quieter transitions.\n• Keep native capture controls, chats, navigation and settings consistent with the selected theme.\n• Animate Graphite and Paper backgrounds using your saved animation and background-motion settings.\n\nGoogle AI\n• Space outgoing Google actions across chats and screen capture to reduce request bursts and repeated background preparation.\n• Respect rate-limit waits reported by Google’s page and its owned in-page requests.\n• Pause when Google asks for verification or a longer wait, preserving the selected photo, draft and conversation.\n• Open Google for manual verification, then use Recheck to review the current page without automatically sending a message again.\n• Explicitly resume a held unsent photo message after checking its composer, without uploading an already supplied photo twice.\n• Keep uncertain sends held for review and respect Google’s requested retry time.\n\nObject detection and memory\n• Keep waiting photos encoded until the detector can process them, reducing queued working-image memory.\n• Use smaller temporary pixel buffers while retaining the same detector models and image processing.\n• Preserve the detector’s independent fast path, photo hints, queues, cancellation and existing OCR sharing.\n\nSnapshots\n• Remove the deleted-photo banner and Undo button from the bottom of the snapshot gallery.\n\nChat replies\n• Keep the start of a reply readable while it streams and finishes, with automatic following off by default.\n• Keep manual scrolling and the optional Follow chat replies setting.\n\nApp labels\n• Use consistent Ripple labels in the launcher, Quick Settings and selected-text search."
+ },
+ {
+  "title": "Build 69",
+  "originalTitle": "Build 194",
+  "versionCode": 194,
+  "body": "- Use Find on screen while selecting an image for an Assistant chat.\n- Keep found selections tied to the current Assistant before handing them back.\n- Wait for model checks before offering Fusion setup.\n- Show the available CPU or NPU route for Find on screen and refresh setup state after backend changes.\n- Keep the Find prompt visible during setup refreshes and clarify its separate compute choice.\n- Show Google AI image preparation, held messages and upload failures in the chat, with Stop and Retry controls.\n- Resume new Google messages after verification without resending the photo; keep drafts and previously held messages for review.\n- Let Brave AI use the original user photo for follow-up questions while keeping the current photo-sharing choice.\n- Keep ordinary Brave AI follow-up conversation context and local tool review.\n- Choose the starting Circle to Search engine from the picker or reorder engines in Settings.\n- Wait for saved custom AI connections before choosing the starting engine."
+ },
+ {
+  "title": "Build 68",
+  "originalTitle": "Build 193",
+  "versionCode": 193,
+  "body": "- Swipe capture controls between the top and bottom with animated movement.\n- Add optional LOCUS NPU Find on screen on supported Snapdragon 8 Elite (SM8750) devices with a 6.1 GB download.\n- Show model download progress, pause, restart and verification.\n- Improve region selection and box mapping on tall captures and small text.\n- Bound local diagnostic storage while preserving active requests and recent completed records."
+ },
+ {
+  "title": "Build 67",
+  "originalTitle": "Build 192",
+  "versionCode": 192,
+  "body": "Find on screen\n• Add optional LOCUS-2B local vision: describe an object in a capture, review the highlighted area, then use it as your selection.\n• Download the 7.76 GB model directly from Hugging Face; no API key is needed and captures stay on the device.\n• Pause or resume setup and remove the optional model when it is no longer needed.\n• Release Ripple's idle chat model before loading local vision and release the vision worker after each request.\n\nCapture controls\n• Swipe the Circle to Search, Copy text and Translate toolbars and selection bubbles up or down to move them; remove the visible move arrows.\n• Slide toolbars and selection bubbles smoothly between the top and bottom; respect reduced-motion settings.\n• Keep the toolbar position while switching tools on the same capture.\n• Zoom and pan the captured screen with two fingers in all three tools.\n• Keep selections, text highlights and translation regions aligned while zooming, with original-resolution output.\n• Prevent pinch gestures from sending accidental selections.\n\nGoogle AI\n• Clear an obsolete Google timeout warning when its delayed reply finishes; keep held messages for explicit review.\n• Use neutral Google visual-search instructions instead of the Lumo default identity, while preserving custom prompts.\n• Keep reference-photo context in follow-up messages without treating returned photos as new uploads.\n• Send ordinary image comparisons to the selected agent instead of opening document comparison.\n• Retain answer text when page fade animations pause and remove empty formatting artifacts.\n• Ignore hidden verification widgets and preserve drafts and queued messages when an outdated verification notice clears.\n\nOCR, translation and attachments\n• Preserve reading order on curved label lines, including tracking digits below barcodes.\n• Choose the source language for individual regions in mixed-language captures.\n• Cancel an attachment import with Stop while keeping the unsent draft.\n\nLocal vision requirements\n• LOCUS currently uses the CPU and needs at least 6 GiB of available memory. It is an optional selection tool, separate from chat and text recognition.",
+  "previousReleases": [
+   {
+    "originalTitle": "Build 191",
+    "versionCode": 191
+   },
+   {
+    "originalTitle": "Build 190",
+    "versionCode": 190
+   },
+   {
+    "originalTitle": "Build 189",
+    "versionCode": 189
+   }
+  ]
+ },
+ {
+  "title": "Build 66",
+  "originalTitle": "Build 188",
+  "versionCode": 188,
+  "body": "Latest fixes\n• Resolve contextual reference-photo requests from an owned Google reply description while keeping the original selection separate.\n• Omit object-detector hints when no usable detections are available.\n• Remove extra paragraph spacing from Google AI lists while preserving text and links.\n\nYour AI connections\n• Use configured AI connections in Circle to Search as well as main chat and Assistant.\n• Keep each connection and its selected model distinct when switching agents, continuing context or starting a new chat.\n• Use local text extraction for text-only connections when searching a selected image.\n\nSpeed and memory\n• Reduce response-stream processing overhead while preserving response limits and Stop behavior.\n• Sharpen and enhance edges with one row of temporary pixel storage instead of a second full-image buffer.\n• Reuse unchanged chat-history records while typing or receiving a reply.\n\nSmaller download\n• Remove native debug sections while preserving executable code, exported functions and runtime integrity checks.\n\nReliability\n• Display a provider's refusal response instead of replacing it with an empty-answer error.\n• Save changes to reply attribution, queued-message details and message timestamps.\n• Preserve previous release notes and existing saved chat, snapshot and settings data.\n• Fix a crash when searching Settings for Reliability.\n• Keep the original agent labels on replies transferred into Google AI.\n• Record Google AI request status from actual requests, including cancellation and failures.\n\nSearch and sources\n• Find reference photos from a named subject or a clear identification in the current conversation; keep the original selected image separate.\n• Show source cards and link numbered citations to retrieved sources.\n• Choose Fast, Balanced or Deep research with finite source, page and time limits.\n• Add optional SearXNG web and image search through a configured HTTPS server. Test the server before enabling it.\n• Keep SearXNG server details and connection verification out of reusable settings and release defaults.\n\nSearch engine controls\n• Remove Bing and TinEye from Circle to Search.\n• Remove Litterbox and Catbox image hosting; use supported providers' own image-upload routes.\n• Choose local preparation for more privacy or direct background uploads for faster switching. Local preparation is the default.\n• Apply photo-sharing and Ghost settings to background preparation.\n• Add, edit, enable or remove custom search websites in Circle to Search settings.\n• Use a website address or a search address with {query}; custom sites can request the selection through their own image-upload control.\n• Recognize requests for web or online photos, and remove empty bullets and excess blank space from Google AI replies.\n\nCircle to Search activation\n• Restore the activation area automatically if Android detaches its window while Ripple is in the background.\n• Recover reused capture-window ownership so leaving Circle to Search does not keep the activation area blocked.\n• Keep recovery bounded and stop it when the screen locks or the accessibility service disconnects.\n• Release an abandoned capture launch after a service interruption without clearing a newer snapshot or an active capture.\n\nChat attachments\n• Open the Android photo picker from Photo in main chat, Assistant and Circle to Search.\n• Keep File for documents and Take photo for the camera.\n• Preserve unsent photo attachments when reopening, transferring or restoring a saved chat; sending clears the pending cards without losing the sent photos.\n\nCaptures and recovery\n• Organize snapshots into named collections.\n• Select up to six captures and stage a question with numbered capture references.\n• Restore deleted normal chats and snapshots from Recently deleted; choose immediate deletion or 1, 7 or 30 days of recovery.\n• Keep Ghost content out of recovery storage.\n• Inspect translated regions, correct their source text or rescan only the selected region.\n\nChat controls\n• Retry one failed image-search source without repeating successful results or adding another user message.\n• Optionally preview handoff context, edit the latest question, add a summary and choose attachments before Continue.\n• Keep the original conversation when changing agents.\n• Show optional runtime confirmation, load time and time to first text in the current session.\n\nResearch and reliability\n• Filter Ripple web-research links by allowed domains and verified publication dates.\n• Show missing-date and unsupported-path limits instead of silently ignoring filters.\n• View activation, connectivity, loading and observed agent status in Settings.\n• Distinguish agent photo input from image-search results in provider controls.\n",
+  "previousReleases": []
+ },
+ {
+  "title": "Build 65",
+  "originalTitle": "Build 179",
+  "versionCode": 179,
+  "body": "Google AI\n• Add Google AI to main chat and Assistant mode.\n• Send a photo through Google AI’s chat attachment control and keep the conversation for follow-up messages.\n• Keep the original Circle to Search selection visible above the Google conversation.\n• Resolve photo requests such as “another one” from the Google conversation instead of searching those words literally.\n• Recognize corrected photo requests and follow-up answers to photo clarification questions.\n• Fix Google photo cards being rejected because image and publisher IDs differ or hidden feedback fields are present.\n• Try Google Images when returned page previews cannot load, while keeping results attached to the correct reply.\n\nDuck.ai\n• Add Duck.ai to main chat, Assistant mode and Circle to Search.\n• Choose among six website model choices under one Duck.ai agent.\n• Send text and a single photo when the selected model supports image uploads.\n• Keep model selection separate from agent selection.\n• Send messages directly from Ripple without opening a website popup.\n• Duck.ai keeps the selected model through follow-up messages and reads the newest answer without confusing it with earlier replies.\n• Keep completed Duck.ai capture conversations ready when switching agents, without re-uploading the original image or resending earlier messages.\n\nCircle to Search\n• Wait for older chats to finish saving before switching agents; keep the visible chat during background preparation.\n• Keep the original Circle to Search selection and unsent draft when starting a new chat.\n\nAutomatic Copy text\n• Circle or drag across an area to select equations and multiple table columns.\n• Recognize likely equations automatically with the installed local formula reader, including separated exponents and symbols.\n• Use repeated column alignment when nearby table headings would otherwise merge.\n• Copy uncertain content as ordinary text; never substitute rejected OCR fragments as verified values.\n• Leave the clipboard unchanged when formula reading fails and there is no accepted text to copy.\n\nCapture toolbar\n• Keep the activation and live capture toolbars consistent.\n• Hide optional advanced capture tools by default; enable them in Dev settings.\n\nSettings\n• Update default settings for new installations; preserve existing saved choices.\n• Add a reusable settings profile export under About → Backup and restore.\n• Keep credentials, chats, account sessions and private device state out of release-default profiles.",
+  "source": "Build 65 update",
+  "previousReleases": [
+   {
+    "originalTitle": "Build 178",
+    "versionCode": 178
+   },
+   {
+    "originalTitle": "Build 177",
+    "versionCode": 177
+   },
+   {
+    "originalTitle": "Build 176",
+    "versionCode": 176
+   },
+   {
+    "originalTitle": "Build 175",
+    "versionCode": 175
+   },
+   {
+    "originalTitle": "Build 174",
+    "versionCode": 174
+   },
+   {
+    "originalTitle": "Build 173",
+    "versionCode": 173
+   },
+   {
+    "originalTitle": "Build 172",
+    "versionCode": 172
+   },
+   {
+    "originalTitle": "Build 171",
+    "versionCode": 171
+   },
+   {
+    "originalTitle": "Build 170",
+    "versionCode": 170
+   },
+   {
+    "originalTitle": "Build 169",
+    "versionCode": 169
+   },
+   {
+    "originalTitle": "Build 168",
+    "versionCode": 168
+   }
+  ]
+ },
+ {
+  "title": "Build 64",
+  "originalTitle": "Build 167",
+  "versionCode": 167,
+  "body": "Google AI photos\n• Try Google Images for explicit photo requests when Google AI returns no usable photos.\n• Show fallback results as Google Images reference photos with source links.\n• Keep the static Google AI model label readable in light and dark themes.\n\nResponse recovery\n• Keep the visible partial reply when background response protection ends a request.\n• Hold queued messages for review; explicit Retry restarts the interrupted request.\n• Add completed, output-limit and unknown result markers to optional local diagnostics.\n\nCapture selectors\n• Separate agent choice in the top capture header from model choice in the response header.\n• Offer existing Local AI and Lumo model controls only for the selected agent.\n\nGoogle AI diagnostics\n• Expand manual count-only diagnostics for returned-image candidates and response containers.\n• Keep photo admission and uploads unchanged while Google image compatibility is investigated.\n\nCapture header\n• Show one selected-image Share button instead of duplicating it.\n• Align Collapse and Close with the capture Share and Menu buttons.\n\nReplies\n• Continue supported Local AI and online replies after a reported output-length limit.\n• Append continuation to the same response and hold queued messages until it finishes.\n• Stop cancels the response chain.\n• Keep a partial reply with Continue when automatic continuation cannot fit or must pause.\n• Do not automatically resend website responses without a reliable finish signal.\n• Pause online photo/document continuations before attachments would need to be sent again.\n\nGoogle AI\n• Support returned-photo previews and source links for recognized Google layouts; crop and photo compatibility remain under test.\n• Update the same Google reply as its text grows.\n• Add manual local page-count diagnostics behind Developer options and Debug; do not record page text or images.\n• Add Find, jump-to-bottom and New chat controls.\n• New chat returns to the original selection and preserves unsent composer text.\n\nModes and search\n• Add Sassy: an optional playful tone with relevant emojis.\n• Add a separate Rambler option for long messages, handoffs or expected long replies when Thinking is enabled.\n• Keep existing mode settings until the user selects the new options.\n• Rename Ask Brave to Brave AI in visible controls; preserve existing saved choices and chats.\n• Recognize short image requests such as “show me a lion” and “show me DDR4”.\n• Remove SearxNG from active settings and searches; keep older saved results readable.\n• Keep Brave, DuckDuckGo and Google available.\n\nCapture tools\n• Inspect the original selection, accepted text boxes, reader scores and OCR stage results.\n• Reuse the captured text scan for inspection and table extraction.\n• Preview tables before copying TSV, CSV or Markdown; preserve empty cells and repeated values.\n• Flag uncertain layouts for review and keep the original selection available.\n• Offer low-confidence digit suggestions only for matching table rows and columns.\n• Highlight suggested digits and require review before table export; keep ordinary text filtering unchanged.\n• Choose which capture actions appear and arrange their order from the toolbar.\n• Keep local table and formula selections separate from AI search submissions.\n• Add optional formula-to-LaTeX recognition with an explicit 120 MB model download and removal control.\n• Process selected formulas locally and copy the reviewed LaTeX result.\n\nCapture reliability\n• Allow Ghost changes during unseen capture preparation without saving unseen content; keep visible-chat save checks.\n• Use Android-compatible storage checks when setting up the optional formula model.\n• Wait for an interrupted screen read to finish cleanup before starting its replacement.\n• Stop superseded capture preparation and release work that never started.\n• Keep translation readers valid until their active tasks finish.\n• Release closed translation caches even when the panel closes as reading finishes.\n\nMemory and defaults\n• Add an opt-in manual idle Local AI release; the next answer may need to reload its model.\n• Add selected-app App info handoffs; Android’s Force stop remains manual.\n• Add an optional Samsung Device care or device Settings shortcut.\n• Keep these manual tools off by default; enabling them does not run cleanup.\n• Reduce temporary copies when sending photos, opening saved chats and exporting backups.\n• Release retained transfer histories when chats close.\n• Preserve complete messages, original photos and existing chat limits.\n• Default Local compute to Automatic when no choice is saved; preserve explicit backend choices.",
+  "source": "Build 64 development",
+  "previousReleases": [
+   {
+    "originalTitle": "Build 166",
+    "versionCode": 166
+   },
+   {
+    "originalTitle": "Build 165",
+    "versionCode": 165
+   },
+   {
+    "originalTitle": "Build 164",
+    "versionCode": 164
+   },
+   {
+    "originalTitle": "Build 163",
+    "versionCode": 163
+   },
+   {
+    "originalTitle": "Build 162",
+    "versionCode": 162
+   }
+  ]
+ },
+ {
+  "title": "Build 63",
+  "originalTitle": "Build 161",
+  "versionCode": 161,
+  "body": "Current NPU support\n• Add NPU language generation for all 28 GGUF catalog models on the supported Snapdragon 8 Elite (SM8750) configuration.\n• Keep context limits at 2,048 tokens, or 1,024 for MiniCPM3, with each model’s memory admission checks.\n• Encode photos on the CPU; run language generation on the NPU.\n• Keep model-specific answer quality and Llama2 base-model behavior.\n• Automatic can choose NPU after comparable on-device CPU/NPU measurements for the same model and request shape.\n• Without matching measurements, Automatic keeps its existing CPU choice.\n• Support and performance remain specific to the tested device, models and request limits.\n• Retire the LiteRT-only Gemma download; retain all three GGUF Gemma models.\n• Keep Settings controls for removing existing LiteRT model files.\n\nScreen text and capture\n• Recheck uncertain Chinese captions locally before accepting them.\n• Prefer the installed Quality model for Automatic screen translation when it fits; preserve manual choices.\n• Add optional developer diagnostics explaining why a caption was skipped.\n• Keep aligned multi-line captions separate and preserve original text when translation is incomplete.\n• Use vision-model admission for photo requests.\n• Automatically save original screens only after an accepted circle, Fullscreen or Translate action.\n• Opening and closing Circle to Search alone does not save the screen.\n• Add a separate, initially off option to save Copy Text screenshots.\n• Separate original-screenshot and rendered-translation save controls and destinations; retain manual saving.\n• Give screenshots and translations independent Automatic and Manual only modes; automatic translation saving starts off.\n• Block new circles behind open result views and other panels.\n• Retire the previous selection’s chat work before preparing a new crop.\n\nCircle to Search and agent switching\n• Fix Local AI follow-ups incorrectly saying Ripple must be opened while it is already visible.\n• Use the main chat’s agent/model picker style, with Local AI and Google AI labels.\n• Allow free switching between initial screen results before a follow-up is sent.\n• After Send or Queue, offer Continue or New chat when switching agents.\n• Continue transfers the conversation and accepted queued text, then sends the latest question to the selected agent.\n• New chat uses the original selection and the destination agent’s pre-prompt; pending text stays in the earlier chat.\n• Keep unsent editor text separate from accepted messages.\n• Queue text follow-ups while the original screen response is being written; retain their order.\n• Hold queued messages for review after Stop or a failed response.\n• Open Google’s destination selection before handing over accepted messages; keep the original chat if opening fails.\n• Keep extra images/documents with the original chat when Google cannot receive them.\n• Preserve Google’s accepted pending messages while its page is hidden.\n• Hold unconfirmed website submissions for review instead of automatically sending them again.\n• Explain oversized transfer refusals instead of shortening the conversation.\n• Keep enabled agent preparation available during switching, including opted-in assistant and web tabs.\n• Keep panel blur behind the share menu.\n\nGoogle, Brave and image search\n• Show Google AI through a native transcript/composer backed by Google’s page, including sign-in and page-attention notices.\n• Handle image-result loading and page changes more reliably.\n• Read rendered Google/DuckDuckGo image results and fall back to the same source’s public image data after page changes or timeouts.\n• Hide unconfigured SearxNG by default in Build 63; retain custom instances and usable originals when thumbnails are unavailable.\n• Search availability still depends on the source and configured instance.\n• Send explicit Ask Brave text/search requests without repeated send review.\n• Fix authorized photo uploads being incorrectly treated as Ghost uploads.\n\nChat, Ghost and settings\n• Keep document-tool instructions tied to the latest selected-text question.\n• Stop inserting unrelated App Release Information into every model prompt.\n• Preserve unsent text, cursor selection and an open keyboard when switching Ghost on or off.\n• Privacy-mode switching does not copy previous chat history, attachments or browser sessions; block Send until it finishes.\n• Add message dates/times and preserve them through streaming, queues and history; do not invent missing historical timestamps.\n• Continue accepted Local AI and supported Brave text requests within the bounded background-work window; reattach on return.\n• Keep model and Thinking controls usable with large drafts.\n• Expose the saved Thinking default in Local AI settings.\n• Add Follow chat replies in Appearance; when off, keep replies still and scroll down only after a new user message.\n• Put Backup & restore in its own About submenu.\n• Export/import all-workspace chats, attachments, snapshots and portable settings; preserve existing history during import.\n• Set activation-overlay height to 10–100 dp, with a 40 dp default.\n• Explain manual Accessibility enablement and restricted settings; provide App info and Accessibility Settings buttons.\n\nLocal AI reliability and earlier development limits\n• Reuse protected-instruction checks within each streamed reply while retaining guard rules, screen-context protection and failed-answer clearing.\n• Preserve the initiating stream-validation error through worker cleanup; actual Stop and owner cancellation still take priority.\n• These guard changes remove repeated work; a phone speed increase was not established.\n• Earlier Automatic development used comparable CPU/Vulkan timings for the same model/device, starting from Rust CPU.\n• Prefer the installed Balanced pack for safe interactive Automatic/Fusion photo replies; preserve explicit model choices.\n• Reserve 10 GiB available memory for the 4B photo path; keep text admission separate.\n• Reserve additional memory for the 9B photo model to avoid the observed low-memory failures.\n• Distinguish NPU eligibility, CPU fallback and actual request diagnostics in Settings.\n• Earlier experimental-NPU and unadmitted-photo-path notes describe development stages; current support is the CPU-photo/NPU-language configuration above.",
+  "source": "Build 63 release",
+  "previousReleases": [
+   {
+    "originalTitle": "Build 160",
+    "versionCode": 160
+   },
+   {
+    "originalTitle": "Build 159",
+    "versionCode": 159
+   },
+   {
+    "originalTitle": "Build 158",
+    "versionCode": 158
+   },
+   {
+    "originalTitle": "Build 157",
+    "versionCode": 157
+   },
+   {
+    "originalTitle": "Build 155",
+    "versionCode": 155
+   },
+   {
+    "originalTitle": "Build 154",
+    "versionCode": 154
+   },
+   {
+    "originalTitle": "Build 153",
+    "versionCode": 153
+   },
+   {
+    "originalTitle": "Build 152",
+    "versionCode": 152
+   },
+   {
+    "originalTitle": "Build 151",
+    "versionCode": 151
+   },
+   {
+    "originalTitle": "Build 148",
+    "versionCode": 148
+   },
+   {
+    "originalTitle": "Build 147",
+    "versionCode": 147
+   },
+   {
+    "originalTitle": "Build 146",
+    "versionCode": 146
+   },
+   {
+    "originalTitle": "Build 145",
+    "versionCode": 145
+   },
+   {
+    "originalTitle": "Build 144",
+    "versionCode": 144
+   },
+   {
+    "originalTitle": "Build 143",
+    "versionCode": 143
+   }
+  ]
+ },
+ {
+  "title": "Build 62",
+  "originalTitle": "Build 142",
+  "versionCode": 142,
+  "previousReleases": [
+   {
+    "originalTitle": "Build 141",
+    "versionCode": 141
+   },
+   {
+    "originalTitle": "Build 140",
+    "versionCode": 140
+   },
+   {
+    "originalTitle": "Build 139",
+    "versionCode": 139
+   }
+  ],
+  "body": "• This copy installs separately; existing Ripple data stays in the older app and this installation needs its own setup.\n• Assistant replies use the same translucent bubbles as your messages; the screen-area capture button follows the transparent controls.\n• Text & translation separates saved defaults from current-capture choices and leaves disabled providers off until enabled.\n• Ghost switches keep the assistant panel in place while retiring the previous processing session; the top banner is removed and sharing approvals remain.\n• Copy Text → Search can reopen Brave and Lumo after an engine change without reusing an expired chat.\n• Explicit Google searches use separate query sessions; verification, upload and category navigation keep their current session without replacing other assistant sessions.\n• External browser sessions remain under that browser’s control.\n• Block known telemetry starts on for app-managed requests; it blocks known analytics destinations, but services can still receive connection data.\n• Home’s gear opens Settings directly; sharing and online-consent controls remain.\n• JJ’s optional Venmo control appears only while JJ is selected.\n• Blur starts at 0 and stays inside bounded glass controls, panels and dialogs; full captures, selections, Copy Text, Translate and the summoned assistant stay sharp.\n• Capture-panel blur works in Battery Saver; Android may still disable compositor blur for separate windows and dialogs.\n• Capture saving offers Automatic or Off/manual independently of retention, keeps a selected area on automatic close and supports manual area or full-screen save.\n• Translated Save stays manual and existing destinations remain; manual save followed by close does not queue the same original twice.\n• Gemma NPU downloads show startup feedback and explain required pauses for other downloads; model URL, size, checksum and device/runtime requirements stay unchanged.\n• Optional Developer RAM preparation starts off and releases only Ripple’s strictly idle worker before a different model loads.\n• RAM preparation keeps active replies, captures and the same warm model; other apps and saved data are untouched.\n• Available-RAM samples are observations, not verified bytes freed or a speed result.\n• This recovery update preserves OCR models and native runtime bytes; broader NPU compatibility and device performance gains are not established.",
+  "source": "Build 62 full release: consolidated features, selected-area automatic capture saving and Battery Saver capture-panel blur fixes"
+ },
+ {
+  "title": "Build 61",
+  "originalTitle": "Build 138",
+  "versionCode": 138,
+  "body": "• Ask Brave learning and relevant saved memories start on, preserving opt-outs and excluding Ghost chats.\n• Brave Images shows chat previews and source links, initially displaying the first available photo.\n• The translated-screen view can save its rendered image directly.\n• Ordinary and translated-screen saves independently choose Gallery, Snapshots or Both; each defaults to Snapshots and Ghost captures never save automatically.\n• Shared progress shows local-model loading and warming across chat, Circle to Search and the summoned assistant.\n• Multiple custom fun modes support names and instructions, edited with the pencil beside a mode.\n• Editable queued messages send together after a reply while staying separate in chat; Stop or failure holds them for review.\n• Removes the changing provider and history footer under the main composer to keep fresh-chat layout steady.\n• Image lookup tries another valid preview when one fails and explains source attention needs.\n• Ghost photo assistance uses only Local AI descriptions with existing consent; failed descriptions send no photo, regardless of ordinary metadata-sharing choices.\n• Linked browser pages cannot upload photos in Ghost chats.\n• Local answers and summaries avoid repeated text processing.\n• A clean local stop can retain the model; errors or uncertain state require a fresh load.\n• Handles small and narrow image selections more reliably.\n• Translation stays near the original text size; tapping the original reveals a full translation that cannot fit.\n• Screen processing shows a busy ripple and dim finished edge lighting.\n• Fixes missing OCR text caused by overlapping reader lines.\n• Direct appearance questions and an immediate online follow-up reach image tools.\n• Broader NPU support is planned for Build 62; existing hardware choices are unchanged and no phone speed increase is established.",
+  "source": "Build 61 chat stability, privacy and local processing improvements"
+ },
+ {
+  "title": "Build 60",
+  "originalTitle": "Build 137",
+  "versionCode": 137,
+  "body": "• Local answers stream by default unless streaming was previously disabled.\n• Thinking supports up to 1,024 output tokens on compatible local text models; small models or long chats may allow less, and the current Gemma NPU pack stays at 256.\n• Fusion supports any two installed compatible chat-and-photo packs.\n• Experimental Rambler offers Always or Long messages or model handoffs and starts off.\n• Model pickers expand upward in themed chat, assistant and Circle to Search composers without pushing messages.\n• Settings search shows matching controls, groups shared controls once and respects Developer visibility.\n• Ask Brave supports current photos and optional saved-memory sharing.\n• Fixes optimized-build OCR initialization for Copy Text and screen translation.\n• Readiness messages distinguish unavailable packs, unknown memory, insufficient RAM and severe heat; warnings show available and required memory.\n• Completed local text stays visible while online help loads; ordinary questions no longer receive unrelated clock details.\n• Replies retain their provider and model through agent changes, streaming, Stop and history; uncertain older replies show Assistant.\n• Tightens bubble spacing and uses a pencil for Edit.\n• Removes bundled Aux Mono; saved selections use System font.\n• Voice controls remain in Settings; removes the extra assistant-toolbar voice-settings button.\n• New screen chats do not restart the previous capture’s analysis; explicit screen tools remain.\n• Model downloads recover more clearly and show downloaded and total NPU bytes.\n• Entrance Ripple speed defaults to 600 ms; saved speeds remain.\n• Debug adds Brave page-read checkpoints without prompts, page text or URLs.\n• Long Brave messages use one form submission; interrupted or changed pages require Retry instead of automatic resend.\n• Refines Brave photo upload, foreground recovery and screen-translation timeout handling.\n• Natural requests such as asking what DDR4 looks like reach image lookup.\n• Brave guidance requests tool proposals only for explicit operations or output files; ordinary questions use shorter guidance with relevant history.\n• Brave memory sharing starts off and uses the current workspace; Ghost, research, translation and tasking exclude saved notes.\n• Ghost photo sharing remains description-only.\n• Pickers show installed chat-and-photo packs; extra packs require Show optional models.\n• Text-only optional packs leave ordinary choices without deleting files or losing saved selections.\n• Selected models prepare before Send with progress; loaded text models can be reused while changes, photos and cold loads retain memory checks.\n• Rambler uses installed Fast to remove limited greeting or hesitation filler from eligible local requests.\n• Rambler preserves original messages and routing; uncertain preparation uses the original request, and its extra model pass may be slower with no established speed gain.\n• Replies follow only at the bottom; scrolling up detaches, returning restores follow and opening the picker pauses movement.\n• Scrolling up changes New chat to Jump to bottom in place; Jump stays hidden while the picker is open.\n• Circle to Search adds Find, New chat and speech in its composer, with Ghost at the top.\n• The summoned assistant adds Find; composer Ghost changes to New chat after messages begin.\n• Settings moves overlay effects to Appearance, Ghost preferences to Assistant & chat, document packs to AI tools and Hey Ripple to Developer options → Experimental.\n• Update repository settings move to Developer options; searching starts no processing or downloads.\n• Enabled background completion allows up to 150 seconds of actual background time; returning pauses the budget and expiry requires Retry.\n• Battery & runtime opens Android app battery information instead of estimating an unsupported percentage.\n• NPU support remains limited to the current pack and hardware.",
+  "source": "Build 60 core chat, screen processing, model readiness and settings fixes"
+ },
+ {
+  "title": "Build 59",
+  "originalTitle": "Build 135",
+  "versionCode": 135,
+  "body": "• Show optional models reveals individually downloaded, manually selected text-only Local AI packs.\n• Text-only packs do not join Automatic or Fusion and cannot answer photos; verification and memory checks still apply, and Settings downloads nothing by opening.\n• With Thinking off, ordinary Automatic and Fusion text favors a smaller installed model within the resource budget.\n• Explicit model and safe Fusion pack preferences take priority; Thinking and photos retain task-based selection.\n• The Circle to Search tile waits for the capture window to focus and settle, and leaving cancels pending capture; accessibility access is still required.\n• Declining online help after a local failure preserves that error and states that nothing was sent, after cancellation and ownership checks.\n• Adds an experimental LiteRT-LM NPU provider for compatible Snapdragon SM8750 phones using a separately downloaded Gemma 4 E2B text pack.\n• The NPU pack requires manual model and NPU selection; photos, Automatic and Fusion are unsupported.\n• NPU replies stream and replay accepted history within output limits; Stop releases the worker before another request.\n• The first NPU request includes model loading and verification.\n• About → App updates offers an optional launch check for public GitHub releases.\n• Update downloads the APK in Ripple and verifies identity and signing key; Install opens Android confirmation and Later defers it.\n• The post-update changelog includes Donate.\n• PDF tools, file conversion and fun modes return after core testing; document engines remain an optional offline ZIP.\n• JJ has a 20% Optional Tip chance on every third accepted message.\n• JJ’s optional Custom amount toggle uses Venmo recipient James-Carmichael-55 instead of Ripple’s donation page; other Donate controls stay unchanged.",
+  "source": "Build 59 local runtime, capture, updater, document pack and fun-mode source changes"
+ },
+ {
+  "title": "Build 58",
+  "originalTitle": "Build 134",
+  "versionCode": 134,
+  "body": "• Offline speech choices are grouped as Small/Whisper Tiny, Balanced/Base, Quality/Small, Advanced/Medium and Turbo/Large-v3 Turbo.\n• Choose English or Multilingual above the speech list; technical names and download sizes remain visible.\n• Larger speech packs are optional downloads; opening the menu downloads nothing.\n• PDF and document-conversion engines become an optional local tool pack imported from the matching Ripple ZIP in AI tools settings.\n• The pack stays compressed in app storage and can be removed after document tools close.\n• Import checks pack identity and free storage, supports cancellation and uploads no documents.\n• Missing document engines prompt installation.\n• The model menu adds Thinking mode for the next local reply, using the model’s normal budget rather than the developer character limit.\n• Thinking mode is independent of Enhanced thinking display.\n• Developer options adds an adjustable local reply limit and optional streaming of generated answer text.\n• Enhanced thinking display shows high-level processing and tool activity, not private model reasoning.",
+  "source": "Released Build 58 speech, optional document pack and chat controls"
+ },
+ {
+  "title": "Build 57",
+  "originalTitle": "Build 133",
+  "versionCode": 133,
+  "body": "• Local text and photo inference moves to a Rust engine in an isolated worker, with streaming, cancellation and request-state reset.\n• Optional Vulkan is experimental and accelerates supported matrix operations only; remaining work stays on CPU, with model, device and driver limits.\n• Local AI retains the normal attention cache; TurboQuant and its controls are removed.\n• Ask Brave answers in Ripple through its public website without an API key.\n• Switching chats preserves Ripple’s transcript; sharing visible prior text needs an exact preview and approval, and this bridge does not send original attachments.\n• Website challenges can be completed in the visible Ask Brave page.\n• Developer prompts can request local-tool proposals, which Ripple validates and presents for review before execution.\n• Ask Brave can be enabled as a Circle to Search or selected-text research destination.\n• Brave’s Add image → Use selected area sends the crop after confirmation, excludes Ghost selections and remains subject to Brave’s policies.\n• Enabled online sources can be ranked with Up and Down; the highest is preferred and others serve as fallbacks.\n• Brave website research summaries stay distinct from public pages read directly by Ripple.\n• Use Brave for translation starts off.\n• Automatic task routing defaults to the smallest local model; enabled online assistants require per-request approval, with Local only and Ghost restrictions retained.\n• Common calendar requests reach the calendar action directly; missing dates or times prompt clarification.\n• Prefilled calendar items are reported as drafts to review, not already-created events.\n• Assistant and Fusion prompts keep relevant tool context, existing preferences and approvals.\n• System font is the unsaved default; headers, Ghost controls, overlays and chat scrolling are refined.\n• Appearance groups animation controls, AI tools is easier to scan and older notes start collapsed; Classic ripple is the sole style, preserving supported saved choices.\n• Debug mode starts off and records bounded app event codes and timings without chat content, photos or Ghost events.\n• Debug checkpoints survive ordinary restarts locally; sharing requires preview and an explicit Share action, with no automatic upload.\n• Debug mode is not a native crash collector.",
+  "source": "Build 57 Rust inference and app updates"
+ },
+ {
+  "title": "Build 56",
+  "originalTitle": "Build 132",
+  "versionCode": 132,
+  "body": "• Local Automatic routing begins using Ripple’s Rust core through a bounded Android bridge; Android UI and existing AI engines retain their implementations.\n• Round Ghost controls match across the app, assistant and Circle to Search; the screen-search control sits left of Share.\n• Home’s logo and Ripple name align with Settings.\n• Automatic screen OCR keeps Balanced unless unclear text has strong English or Turkish evidence for the Quality reader.\n• PDF OCR defaults to Tesseract with Balanced and Quality options; saved Fast preferences migrate to Balanced for new work.\n• Local document editing isolates its active job from other local requests.\n• After upgrading, Android may require choosing Ripple again for accessibility, default assistant or its Quick Settings tile.\n• Find in chat jumps to a locally matched topic or phrase; history adds natural-language search.\n• Ask to find a saved chat, then choose Jump to chat or Use as context; draft context sends only when you press Send.\n• Search uses local word and phrase matching in the current workspace; Ghost chats are never saved.\n• Local utilities (preview) starts off and adds native text, list, data, color and random tools, static image edits, QR generation and binary-file operations.\n• Utilities run locally and create new results; originals stay unchanged and PineTools-style limits, options and presets can differ.\n• Appearance questions can use selected DuckDuckGo, SearXNG or Google Images sources; arrows appear only with multiple sources.\n• Image-source failures are labeled; only the new query goes online, with Local only and Ghost restrictions retained.\n• Lumo can create images and modify generated or uploaded photos after you describe the change.\n• Image tools use the new prompt or one metadata-scrubbed photo and preserve originals; existing online and photo approval applies.\n• Local only blocks image tools and Ghost blocks photo editing.\n• A custom online AI connection exposes eligible Image generation connection and exact-model choices; service access and quotas still apply.\n• The Ghost icon below Settings becomes New chat after a conversation starts.\n• Refines the transparent model selector, readable text, muted arrow and glass depth with curved highlights.\n• AI tools groups document/OCR settings, conversion fallback, utilities, multi-request plans, image sources and eligible custom image models, with information and shared-control links.\n• Existing Settings searches and links remain usable.\n• The inline PDF editor fits chat width and the measured viewport, with readable Cancel, smooth expansion and guarded scrolling; previews retain page proportions.\n• AMOLED black is the unsaved default; explicit choices and dark-only behavior remain.\n• Assistant and screen-search surfaces stay clear with a light tint, including capture controls from their first frame.\n• Ripple and edge lighting can be selected separately for the assistant and Circle to Search.\n• Combined effects reveal Material You or accent haze as the center wave reaches the edges; Developer options adds CTS Ripple speed in milliseconds and respects reduced motion.\n• Both overlays offer Ghost private conversations, Local AI photo descriptions and freshly approved privacy-focused search.\n• Ghost captures block automatic snapshots and public image uploads; earlier ordinary sends cannot be recalled.\n• Typed or spoken assistant translation uses installed on-device language packs, with Copy, speech, Cancel and missing-pack guidance.\n• Keyboard-open Circle to Search waits for the source keyboard’s hide animation before showing its native preview.\n• Enhanced thinking display starts off and shows real high-level processing and tool activity without changing requests or approvals.\n• That activity lasts only for the current turn in memory and is not added to saved messages.\n• Show local model starts off and identifies the current model and pack revision, with a separate task-router label.\n• Optional on-device task routing uses an installed Fast pack for simple questions and keeps resource-aware selection for complex ones.\n• Only relevant capability instructions accompany answers; original messages, history and custom prompts stay intact.\n• Missing packs, invalid routing or timeout use the ordinary route without downloading or switching online.\n• Task routing can be disabled in Local AI settings; its extra model pass or model switch can add latency.",
+  "source": "Build 55 integrated update"
+ },
+ {
+  "title": "Build 54",
+  "originalTitle": "Build 130",
+  "versionCode": 130,
+  "body": "• Local document tools include 86 automatic PDF operations and 32 interactive tools.\n• Attach original files to compress, OCR, extract text or tables, edit pages, convert documents, or change metadata and passwords.\n• Completed supported jobs return new chat files with Open, Save and Share; originals are never overwritten.\n• Visual editing, form placement and certificate signing require your interaction.\n• Processing engines, fonts and English/Turkish OCR are stored on the phone.\n• Automatic PDF and conversion jobs stay in chat with themed progress, Cancel and file cards, without a separate processing window.\n• Chat document-tool choices prepare an instruction for your attached originals; visual editors open inline and return exported files to chat.\n• Open PDF previews the exact result in its card with page controls; Save and Share remain explicit.\n• Local image, document, audio and video conversion supports input/output pairs from 247 declared extensions, subject to device, codec and file limits.\n• Online conversion fallback starts off under Assistant & chat; eligible media tries locally first and asks before each one-attempt file upload.\n• Local only blocks conversion fallback; PDF operations remain local.\n• Canceling conversion ends the task without offering online fallback.\n• Ask about Ripple’s tools or abilities to see capabilities and relevant settings without a model load or service request.\n• Ripple branding replaces the old PDF interface; the legacy online PDF handoff is removed.\n• Completed results follow chat history and learning choices; Ripple neither retains nor learns from Ghost chats.\n• Explicit Remember requests save an exact detail without running a model.\n• Developer options → Explicit memory lets you review or forget each workspace’s entries; memory must be enabled and Ghost or excluded chats cannot add them.\n• Restoring or regenerating a message does not replay its memory action.\n• Optional AMOLED black applies only in dark mode; the control is unavailable in light mode and its saved choice resumes when dark mode returns.\n• Themes retain animations over black; existing accents and wallpapers are preserved.\n• Home has one PDF tools button and the app name uses Ripple with a capital R.\n• Fresh chats show a Ghost pill in the New chat position; the first sent message replaces it with New chat.\n• Ghost replaces welcome stars with a ghost and privacy explanation without moving the controls; the duplicate Don’t learn button is removed.\n• Ghost normally turns off for a new chat or app close.\n• Keep Ghost mode on can enable Ghost now, for new chats and after restart; only the preference persists, while closing discards the conversation and temporary attachments.\n• Turning that preference off keeps the current chat private until New chat or closing.\n• The microphone beside Send starts voice in the current chat and appears only while the text box is empty.\n• English dictation uses bundled offline speech; reading completed replies needs an installed offline system voice, with additional speech packs optional.\n• The voice panel shows transcript, mute, hold-to-talk, voice options and Stop reading while preserving the model, attachments, Ghost state and unfinished typed draft.\n• Leaving chat stops voice; returning does not restart listening automatically.\n• The build label appears only in About; the assistant reads the installed build from automatically updated release metadata.\n• Ghost photo requests always ask before sending a Local AI description, including earlier photos; originals stay local regardless of ordinary metadata-sharing choices.\n• Ghost web requests use enabled Brave or DuckDuckGo only, with a warning and fresh permission for each request.\n• Google, configured SearXNG and provider-controlled web search are unavailable in Ghost; location and weather retain separate permissions.\n• Search & browser groups assistant web sources, cookies, ad blocking and automatic retry.\n• Save first-party cookies starts off; enabling it stores each normal chat’s sign-ins and preferences locally without sharing cookies between chats.\n• Ghost cookies stay temporary; third-party cookies are always blocked.\n• Turning cookie saving off stops cookie use; clearing earlier normal-chat sign-ins requires confirmation.\n• Chat links, including assistant and overlay chats, use isolated browser profiles; unsupported devices cannot open chat pages.\n• A bundled list blocks common ads and trackers without fetching a remote list.\n• Optional automatic retry reloads an eligible failed page once with ad blocking temporarily off; cookie protection remains and another page restores blocking.\n• Ad blocking and retry have separate settings controls.\n• Memory, history & storage shows measured totals, a pie chart and text breakdown for models, chats, snapshots, browser data, cache and other files.\n• Installed app files and bundled engines are separate; Refresh remeasures, while unavailable or external storage is identified rather than guessed.\n• Developer options adds independent PDF OCR selection: Tesseract stays the default; Fast, Balanced and Quality use the screen text readers for new tools and requests.\n• Existing PDF tools keep their reader and Circle to Search keeps its own choice.\n• Screen OCR detects languages automatically and rejects Tesseract character whitelists and custom page-segmentation modes.\n• OCR page images stay transient on the device; cancellation discards late results.\n• Trusted timestamps are unavailable offline; local signature inspection cannot check current online revocation.\n• Public numbering runs from Build 1 through Build 54; Android’s update code is 130.",
+  "source": "Assistant document and local conversion update"
+ },
+ {
+  "title": "Build 53",
+  "originalTitle": "Build 129",
+  "versionCode": 129,
+  "body": "• Circle to Search opens controls immediately, preserves snapshot proportions and uses a plain capture background.\n• Capture recovers from interrupted or missing callbacks.\n• Google photo search uses Google’s upload page instead of a public image host; online photo sharing has two direct choices.\n• Adds Ghost chat, per-chat learning exclusions and merging selected histories into a new chat.\n• Ripple does not retain or learn from Ghost chats or uploads; online providers retain their own policies.\n• Long-press an online model version to prefer it; long-press again to use the settings choice.\n• New settings default Local AI to Automatic.\n• Optional local models have a Developer toggle, initially hidden on phones with 12 GB RAM or less.\n• A compatible Local AI vision model can review object-detector observations.\n• Home motion stays active across Chat, History and Snapshots with a distinct style for each theme.\n• Library progress appears only for sustained work.\n• Updates workspace selection and clears Settings search when you leave Settings.\n• Languages & models moves into Text & translation; Activate overlay is renamed.\n• Public patch notes follow catalog order from Build 1 through Build 53 and retain original titles.\n• Local AI has separate Brave, DuckDuckGo, Google and SearXNG source switches.\n• SearXNG accepts a custom HTTPS endpoint or an optional phone server at 127.0.0.1:8888.\n• Hosting requires a separate Termux/Linux setup; online sources still need internet and respect Local only and search consent.",
+  "source": "Build 128 feedback and migration follow-up"
+ },
+ {
+  "title": "Build 52",
+  "originalTitle": "Beta Build 128",
+  "body": "• Activation bars fit wide and folding screens; Home taps work normally beneath long-press targets.\n• Holding over navigation buttons has its own option.\n• Copied, highlighted and shared words use text search, including Google; TinEye is hidden without a photo.\n• Selected-text AI focuses on that text and prepares the same text for other enabled engines when preloading is on.\n• Local AI offers five model tiers; Fusion requires the three smallest packs, while the two largest, including 9B, are optional.\n• A preferred local model can be chosen with Fusion enabled; supported existing downloads remain.\n• Offline clock answers use the device’s live date, time and time zone.\n• Local AI Home and the phone assistant handle common alarms and timers, including spoken times and natural 10-minute timer requests.\n• Ambiguous times prompt clarification; dates are never changed silently.\n• Clear multi-request messages become ordered tasks with missing-detail questions and separate progress.\n• Clock handoffs wait for return or Continue and do not replay completed handoffs.\n• Multi-request plans can be turned off in Developer settings.\n• Lumo’s Lite, Max and Apertus choices are available in chat; AI Prompts moves to Developer settings.\n• Optional Workspaces keep separate history and memory and start off.\n• Edit PDF returns locally extracted, deleted, reordered, rotated, merged or text-annotated results in chat with Open, Save and Share.\n• Model downloads run in the background with progress and Pause.\n• Online photo sharing offers Erase metadata or Send Local AI description, a saved default and Ask every time; Cancel keeps the draft.\n• Adds softer animated ripples, more motion, a larger Ripple name and corrected logo placement.\n• History, Chat and Snapshots support strip swiping; the subtle capture build label hides after actions.\n• Default-browser and navigation labels start off; curved page transitions start on and saved choices remain.\n• Earlier messages can be edited and replies regenerated with Local AI or an online provider; older edits preserve the original conversation as a separate version.",
+  "source": "Samsung and tri-fold reports; airport-preview and return-from-work observations"
+ },
+ {
+  "title": "Build 51",
+  "originalTitle": "Beta Build 127",
+  "body": "• Adds animated chat ripples, optional curved page transitions, a larger centered logo and visible beta labels.\n• Adds launcher shortcuts and a direct Home return from About.\n• Regroups Settings, fixes bottom search and adds historical patch notes.\n• Ten About-logo taps unlock Developer options, including process and battery diagnostics and touch feedback.\n• Adds reply Copy and Share, one compact scroll control, a PDF shortcut and conversation-correction context.\n• Offline explanations account for connection state.\n• Opt-in bounded background reply completion has a visible Stop notification.\n• Adds online-provider model discovery and three bundled EfficientDet object detectors.\n• OCR offers Fast, Balanced and Quality; Balanced retains the earlier pipeline, while Quality adds separately verified English and Turkish Tesseract best readers.\n• Validation, external-service limits and model-quality limits are reported separately.",
+  "source": "Build127 airport-preview feedback implementation"
+ },
+ {
+  "title": "Build 50",
+  "originalTitle": "Build 126",
+  "body": "• Adds bundled on-device object detection with labeled boxes, a photo command and optional detector context for Local AI.\n• BentoPDF workspaces support explicit PDF actions, preserve unsent attachments and require browser document selection.\n• High Quality and Max Quality local vision packs have individual downloads.\n• Refines owner-supplied Ripple branding and theme contrast.\n• These notes describe source features; device, service, battery and model-accuracy results remain separate evidence.",
+  "source": "docs/OBJECT_DETECTION.md; docs/LOCAL_VISION.md; PDF workspace implementation"
+ },
+ {
+  "title": "Build 49",
+  "originalTitle": "Build 125",
+  "body": "• Separates Fusion’s installed local-model routing from Multi model mode’s local and online cooperation, with related settings grouped.\n• Ordinary local chat uses concise prompts; fresh private tool context is included only for relevant primary questions and app-owned decisions.\n• Natural Maps requests use shared app-owned routing in Local AI and direct online chats.\n• Practical local-weather questions retain location and online approval; current coordinates stay out of AI input.\n• Wide history is centered; assistant readiness and chat-scroll scheduling are corrected.\n• Offline OCR, privacy and consent choices remain unchanged.\n• Build125 changes and validation limits separately document emulator usage, completed scenarios and remaining device and service limits.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 48",
+  "originalTitle": "Build 124",
+  "body": "• Adds shared location-aware weather and direct online-chat tool routing.\n• Named Google or DuckDuckGo weather requests use that source after the applicable approvals.\n• Generic local weather uses one approved approximate location fix and fresh Open-Meteo data.\n• Build124 changes documents test limits.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 47",
+  "originalTitle": "Build 123",
+  "body": "• Explicit online requests and Google, Brave or DuckDuckGo follow-ups send the preceding question independently of Fusion’s model.\n• Online-help consent and Local only still apply.\n• Optional Brave and DuckDuckGo text sources join Google, with bounded requests and reported lead counts and timing.\n• Fusion prefers Quality for substantive foreground work and snapshot analysis, then Balanced; Fast handles lightweight maintenance with pressure safeguards.\n• Assistant mode adds a centered title, top-left model picker and controls above the live transcript.\n• Tapping the Ripple home title opens About.\n• Dismissing the Hey Ripple notification no longer stops listening; its microphone notification is quiet and live status stays in Settings.\n• Notification permission is not required for listening; Android’s microphone and service indicators remain.\n• Opted-in background or default-assistant listening can detect a wake while locked, with authentication before private content and a bounded CPU wake lock.\n• A replenishing decode budget replaces the fixed three-check cooldown.\n• These controls remain experimental; no real-phone accuracy or battery improvement is claimed. See Build123 changes.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 46",
+  "originalTitle": "Build 122",
+  "body": "• Offline speech defaults to English-only Whisper Tiny Q5_1 with whisper.cpp; larger English and multilingual packs are optional in Voice options.\n• Foreground dictation mutes after three seconds of silence.\n• Experimental Hey Ripple open-app and closed-app controls both start off; closed-app listening shows a microphone notification.\n• Settings separates Maps & location and AI prompts, with editable general and task instructions.\n• Online help offers conversation approval or Always allow; app-controlled image uploads remove embedded metadata.\n• New overlays default to a 350 ms hold and 60 dp height; saved custom values remain.\n• Build122 changes and Offline speech document validation and boundaries.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 45",
+  "originalTitle": "Build 121",
+  "body": "• Retains Build 121’s offline speech, screen-lock cleanup and pinned and bulk Chat History controls.\n• App icon choices switch actual launcher aliases without creating another shortcut.\n• Existing Ripple-owned pinned shortcuts can update; a launcher-cached home tile may need replacement from the app drawer.\n• Icon switching does not dynamically replace the package icon in Android Settings or Play Store.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 44",
+  "originalTitle": "Build 120",
+  "body": "• Long-press launch delay is shared across activation overlays, orientations and displays.\n• Enter 200–2000 ms and tap Apply; the next press uses it from finger-down, without waiting for release or Android’s hold timeout.\n• Moving away or releasing early cancels the hold; navigation-edge previews retain their safe handover.\n• Historical Build 120 used a 1200 ms default; Build 122 changes the default to 350 ms.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 43",
+  "originalTitle": "Build 119",
+  "body": "• Ask before online help starts on under Assistant & chat → Assistant help.\n• Build 122 approval offers Allow for this conversation, Always allow or Stay local before sending the latest question and that turn’s attachments.\n• Ask online follows the same setting; Local only blocks helpers, while disabling the prompt permits enabled online help without asking.\n• Replies name the tools used above the message; bounded tool names survive history and transfers.\n• Removed the fixed unverified-response prefix without adding source verification.\n• Nearby-place requests can show a native map card after per-request location approval, including approximate access.\n• If Android location permission is missing, approval opens its system permission request.\n• Allow once leaves the separate default-off AI location setting unchanged; Android permission retains its system-selected lifetime.\n• Long holds above the navigation band activate at the threshold.\n• Navigation-band holds show a preview, then open the interactive activity after release and settling without injecting a source-app tap.\n• App icon offers Liquid ripple and Classic search; retired Ripple rings is disabled and migrated.\n• Touch feedback shows all three vibration switches and intensity sliders; new strengths start at 100% and saved choices remain.\n• Snapshots supports multi-select attach, share, pin, unpin and confirmed delete; selecting alone sends nothing.\n• Older numbered notes describe historical behavior; phone assistant, storage and privacy, maps and launcher icons document current boundaries.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 42",
+  "originalTitle": "Build 118",
+  "body": "• Assistant mode keeps the composer at the bottom, with the larger microphone directly above it and other controls above the conversation.\n• Dictation joins recognizer endpoints into one spoken turn; held input finishes on release.\n• The assistant prompt explains spoken replies and tasks such as counting.\n• Assistant screen attachments require an explicit attachment or a question about the current screen.\n• Online helpers use only the current turn’s attachments, with Fusion support, Local only and existing consent preserved.\n• Keyguard invocation starts a fresh chat without capturing the lock screen; screen questions and protected external actions require unlock.\n• Keyboard insets no longer move sheet anchors.\n• Navigation-band activation waits for release and settling instead of injecting a tap into the underlying app.\n• Removed the standalone Maps entry; Local AI can use bounded Photon lookup and show native map cards with pins and an expand control.\n• Nearby questions ask to use location for that request; Allow once does not persist.\n• AI location access can allow requests without asking, starts off and still requires Android location permission.\n• Nearby lookup uses one location fix; declining sends no location or place lookup.\n• Local only blocks place requests and map tiles.\n• Open in maps asks for an installed maps app, remembers it and asks again if it disappears; Default maps app can change or clear the choice.\n• No background map renderer or continuous location service is added; place data may be incomplete and does not establish hours or reviews.\n• Build 118 emulator checks use synthetic chats and fake AI replies, with real public map tiles.\n• Samsung secure lock gestures, microphone quality, real helper accounts and physical Android Auto were not verified.\n• Separate MapsVersion5.8/5.9 artifacts are preserved; release-metadata/build118 contains the build report and checks.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 41",
+  "originalTitle": "Build 117",
+  "body": "• Assistant mode adds voice transcripts, microphone level feedback, continuous foreground conversation, mute and hold-to-talk.\n• The speech recognition and TTS transport prompt applies only to assistant sessions.\n• Circle to Search drawing and toolbar chrome stay hidden behind the transparent assistant pane.\n• Speech interruption requires distinct recognized text; echo handling and simultaneous microphone/TTS depend on the offline recognizer.\n• Screen selections and full-screen captures can be shared explicitly through Android.\n• Maps’ My location uses one permission-gated fix and cancels it when the map leaves the foreground.\n• Navigation-band holds use an inert accessibility window to cancel the system gesture before capture, retaining release fallback if Android rejects it.\n• Validation is recorded separately and establishes no physical-device audio result.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 40",
+  "originalTitle": "Build 116",
+  "body": "• Newly created activation overlays default to a fixed 60 dp height and stay bottom-centered without navigation-inset enlargement.\n• Saved overlays keep their dimensions and positions.\n• The app owner waived unit and emulator tests for this isolated change; validation covers the release build and packaging only.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 39",
+  "originalTitle": "Build 115",
+  "body": "• Removed the original store feature graphic, eight obsolete screenshots and unused original app and promotional images.\n• Removed redundant launcher foreground fallbacks and retired More Apps, Donate and Friendly Message components.\n• Removed the duplicate app/src/main store icon; the current fastlane store icon remains.\n• All three selectable launcher icons, APK-thumbnail fallbacks and Material You layers remain.\n• Saved snapshots and chats, OCR, model assets and runtime behavior are unchanged.\n• Replace old store screenshots with current Ripple captures before publishing a listing.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 38",
+  "originalTitle": "Build 114",
+  "body": "• Activation overlays can reach the physical bottom edge again and use their saved position.\n• Full-display window geometry no longer adds automatic system-bar insets.\n• Navigation-band touches retain release-and-settle protection; holds above the band still activate before release.\n• Overlay profiles, OCR, models and permissions are preserved.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 37",
+  "originalTitle": "Build 113",
+  "body": "• Camera-photo preparation stays with the assistant conversation when Android recreates its window.\n• Closing or starting a fresh assistant cancels preparation and removes the temporary photo, including during destination lookup.\n• Controls wait for preparation; a prepared photo stays unsent until you press Send.\n• OCR, local models, online consent and retention policy are unchanged.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 36",
+  "originalTitle": "Build 112",
+  "body": "• Snapshot metadata IO or permission failures preserve saved images instead of making them eligible for corrupt-record cleanup.\n• Pinned and recent images, thumbnails and saved analysis remain readable when storage recovers.\n• Successfully read malformed records and genuine orphans retain their existing cleanup rules.\n• QR loading respects the animation preference and shows an accessible static status when motion is off.\n• OCR, QR decoding, model work, retention durations and online permissions are unchanged.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 35",
+  "originalTitle": "Build 111",
+  "body": "• Canceled QR work stops between decoder passes; unfinished QR and SmartScan work belongs to the visible foreground panel.\n• Interrupted scans offer Retry instead of reporting no results, and returning does not restart them automatically.\n• Completed scan results remain available.\n• QR strategy order, image geometry, OCR, models and online permissions are unchanged.\n• The separate synthetic emulator cancellation measurement does not establish phone battery life or explain persistent typing lag.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 34",
+  "originalTitle": "Build 110",
+  "body": "• QR Call, SMS and Maps actions open the appropriate system composer, including uppercase URL, phone and coordinate prefixes.\n• Download callbacks from hidden, paused or replaced browser views no longer open another app.\n• An old attachment read cannot disable a replacement chat’s composer.\n• Non-cooperative document-provider IO can still hold its existing bounded work slot until it returns.\n• These navigation and presentation fixes leave OCR, QR decoding, model inference and online permissions unchanged.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 33",
+  "originalTitle": "Build 109",
+  "body": "• History’s Continue with dialog can prepare an online conversation while Local only is enabled, matching the main picker.\n• Transfer requires an enabled destination that supports the conversation’s photos and rechecks it at confirmation.\n• Preparing a transfer preserves the original history and sends nothing; press Send to approve the online turn.\n• OCR, model inference, stored-data policy and automatic online permissions are unchanged.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 32",
+  "originalTitle": "Build 108",
+  "body": "• Cancel unfinished explicit direct-upload fallback preparation when capture leaves the foreground; discard the temporary crop rather than later opening a provider landing page.\n• Require a new explicit direct-upload action after returning. Prepared tokens, pending file-choice callbacks and foreground collapse keep their existing lifetimes.\n• JPEG cancellation is cooperative; no faster-encoding or recall-of-sent-data claim is made.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 31",
+  "originalTitle": "Build 107",
+  "body": "• Cancel unfinished, unseen Lumo screen analysis and hosted-image preparation when capture leaves the foreground. Returning offers explicit Retry rather than resending automatically.\n• Keep completed results and user-opened chats unchanged; collapsing the sheet inside the app still counts as foreground use.\n• Early map zoom taps preserve the selected destination before the native camera exists.\n• OCR, models and native AI remain unchanged; releases still require passing build-specific checks.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 30",
+  "originalTitle": "Build 106",
+  "body": "• Preserve unfinished map-camera destinations across rotation/leaving. Keep completed placement and manual pan/zoom under user control.\n• Distinguish style preparation from pending map details with a static badge, without estimating download progress or accelerating provider requests.\n• When leaving interrupts a local reply, show a temporary pause notice with Retry. Retry reuses that submitted turn and preserves a new draft; returning never retries automatically.\n• Stop, memory pressure, closure or replacement invalidates the paused request; add no background inference/model retention.\n• Packaged build-specific validation remains required; source changes alone are not passing tests.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 29",
+  "originalTitle": "Build 105",
+  "body": "• Keep timestamps unchanged when merely opening history, so untouched chats neither reorder nor extend retention.\n• Follow finger-driven pager swipes with the navigation lens even when decorative animations are off.\n• Cache session-title normalization with a bounded source reference, reducing repeat long-chat work without changing save order.\n• Stop reusing temporary hosted images after 55 minutes. A recognized Google 404/410 Retry may request a fresh source through existing destination/crop consent; it grants no upload permission and fixes only expired-source handling.\n• Put scrollable map controls beside wide landscape maps, retaining stacked portrait controls. Display six coordinate decimals but hand off full precision.\n• Allow confirmed removal of paused/failed model downloads. Recheck busy/newly completed installs; partial cleanup affects neither active AI nor other downloads.\n• Explain disk-full recovery. Installed-model verification/removal behavior stays unchanged.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 28",
+  "originalTitle": "Build 104 Maps and overlay rendering",
+  "body": "• Maps opens a native Material You map with system light/dark mode, pan/zoom and long-press pins.\n• Find uses the companion Maps picker; Directions hands over the selected place. Shared places open a preview; Use in chat creates an editable, unsent local draft.\n• Request one foreground location fix only on My location, with no background navigation. Opening Maps fetches online data; see Maps integration for providers, privacy, licensing and bounded place sharing.\n• Mask only the capture overlay's visible status-bar strip to prevent captured/live clock overlap; screenshot pixels, OCR coordinates and model inputs stay unchanged.\n• A synthetic Local AI diagnostic measures cancellation, recovery and model release, not phone battery life/inference speed. Packaged build-specific validation/limits remain separate from compilation.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 27",
+  "originalTitle": "Build 103 continuity, motion and library stability",
+  "body": "• Closing the phone assistant retires its chat; a new power-button invocation starts fresh. Rotation retains the same invocation's draft.\n• Empty chats switch provider without a transfer dialog, retaining unsent text/photos and sending nothing. The overlay's Local AI pane exposes installed-model/Fusion selection.\n• Fit long-press activation immediately above Android's reserved navigation strip, preserving saved coordinates/dimensions.\n• Add Open Ripple and Animations to CTS's main menu; Copy Text/Translate retain their processing selectors.\n• Animations default on: Classic ripples, Prismatic light fields and Mineral contours use Material You colors, cached vector drawing and at most 15 updates/second.\n• Stop decorative motion while hidden/unfocused, in Battery Saver or with system animations off. Add no background screenshots/blur allocations; functional page swiping remains with animations off.\n• Reserve fixed caption/track space for history/snapshot progress. Reuse gallery/date-format caches through aborted swipes; invalidate on real hiding/changes.\n• Avoid needless persistence for empty switches and duplicate single-word gallery misses. No measured battery/inference-speed gain is claimed.\n• Explicit requests can open exact-label installed apps, selected Android settings or a numeric dialer entry. Do not call, silently alter settings or act on screenshot/model text; ambiguous app names ask for clarification. Clock/Maps handoffs remain.\n• Keep Ripple's installed name/icon and original application ID for upgrades; Play Store listing branding is outside APK control.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 26",
+  "originalTitle": "Build 102 interface themes",
+  "body": "• Add Classic Glass, Prismatic Glass and Mineral themes. Classic remains the old appearance/default for new/existing installs; app-icon choice stays independent.\n• Apply theme changes immediately without Activity recreation or clearing the conversation/draft.\n• Use Android 12+ Material You neutrals and primary/secondary/tertiary accents, updating with light/dark/palette changes; older Android uses matching fallbacks.\n• Prismatic adds raised controls, fine lit edges and a moving navigation lens; Mineral uses opaque matte surfaces/tighter geometry. Readability takes priority over transparency.\n• The lens follows pager swipes. Android 13+ distorts the rendered rail color field near its curved edge, never wallpaper/private-screen pixels; Android 10–12 uses a non-refractive fallback. Other glass uses vector lighting.\n• Build 103 adds optional bounded foreground motion that stops hidden/disabled. See Interface themes for design, rendering limits and validation scope.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 25",
+  "originalTitle": "Build 101 assistant controls and manual sending",
+  "body": "• Make the phone-assistant sheet more transparent while retaining readable bubble fills. Its selector offers installed local models, Fusion and enabled online connections.\n• Switching offers fresh chat/history copy without sending. Pending attachments have individual removal; removing the initial screen photo survives recreation.\n• Show setup below settings search until Save/Skip; cancel retains it. Returning after completion fades/shrinks the card and moves settings upward.\n• Local AI instructions describe enabled search/online assistants and time-sensitive lookup suggestions within existing consent limits; handoffs are not presented as pages already read.\n• Route clear current-information questions, such as today's weather, through deterministic handoff. Without helper permission, offer enabled destinations/send nothing; with permission and Local only off, allow one helper reply labelled unverified facts/sources, without a local rewrite.\n• Add no page-reading/source-verification tool. Detection is a bounded language heuristic; ordinary local answers can still be wrong.\n• Offer Liquid ripple, preceding Ripple rings and original Classic search icons, each with themed artwork where supported.\n• Pending photos open larger removable previews. Main-chat screen crops stay bound to capture tickets through rotation and cannot be redirected by cancellation/chat switching.\n• Removing the main task from Recents starts a fresh chat on reopen; saved history retains its policy. App switching, rotation/same-task restoration keep the chat. Dismissed-task attachments do not transfer; a failed history save retains the old chat with an error.\n• List the active TTS engine's installed offline voices with preview/rate/pitch. System default falls back to offline; missing voices link to Android settings. Preview closes on dismissal/backgrounding; no cloud voice is included.\n• Local only means manual online sending, not hidden choices: crops/text await visible Send for that destination; one engine approval covers neither another engine nor another crop.\n• Lumo prepares its composer locally. Chat Send/Retry approves one primary turn, not helpers; screen-tool approval binds provider/feature/content and expires on change. Online preload/background analysis stay off.\n• Local only is not a network firewall: explicit downloads, sent pages and other apps keep their behavior.\n• Settings search matches individual controls, common terms/combinations and limited typos; it opens sections, retains results on return and can clear them, without model/history work while typing.\n• Above navigation gestures, activation opens at the hold threshold; inside that region, wait for release plus a short navigation-settle delay to return to the source instead of Home. Keep configured placement; Android/Samsung still controls system Home/power assistant gestures.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 24",
+  "originalTitle": "Build 100 phone assistant",
+  "body": "• The default-assistant gesture opens CTS with a separate Local AI chat. Launch listening/spoken replies default on and are configurable; microphone permission is required.\n• Android 12+ needs an installed on-device recognizer; replies need an installed offline TTS voice. Submit final speech once after capture preparation and automatically read only completed new replies.\n• Leaving cancels pending voice work/speech; there is no continuous background listening. Hardware-button assignment remains Android-controlled.\n• Keep ordinary questions local. Explicit search for…/look up… uses the chosen Local AI, Google, Bing or Lumo destination; named commands override one request.\n• Web search sends text; Lumo starts fresh text-only without borrowing the local screen/history, while retaining configured memory/helper policies. Build 101 makes Local only prepare searches for explicit Send.\n• Explicit alarm/timer/map commands use standard Clock/Maps handoffs and destination UI; ambiguous requests ask for details. Report opening the app, not successful alarm/route creation; execute no arbitrary model-generated phone actions. See Phone assistant.\n• Check readiness on IO with a shared installed-pack snapshot instead of repeated progress-update filesystem checks; runtime validation remains separate.\n• Refine static glass reflections without continuous animation. No measured speed/APK-size gain is claimed.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 23",
+  "originalTitle": "Build 99 preferences and library navigation",
+  "body": "• First-install review covers assistant defaults, Local AI/Fusion, privacy/helpers, screen processing, retention/memory, browsers and haptics. Skip retains defaults; shorter retention/unified memory require confirmation.\n• Build 101 presents the unfinished-setup card below settings search until Save/Skip; category controls remain available. An online chat default alone enables no background upload, download or AI request.\n• Default activation, toolbar and drawing vibration to 100%; preserve explicit per-control and older shared strengths, switches, zero behavior and system touch-vibration override.\n• Add Download all models to setup/local settings independently of Fusion: a confirmed serial resumable queue skips verified packs and preserves selection.\n• Saving setup keeps its explicitly started download; normal model changes still cancel downloads. Models remain outside the APK/source archive.\n• Foreground local requests preempt passive crop preload; matching selected preload can be promoted without a duplicate request.\n• Put History, Chat and Snapshots in one swipeable pager. Snapshot progress reports saved analysis/stage or idle/charging wait, without scanning merely because the gallery opens.\n• History's Organizing chats reports bounded local title/preview work, without model/network requests. Neighbor/background transitions cancel page-owned reads/batches; completed work removes progress.\n• Retry one recognized expired Google GET route (404/410) through its existing crop URL, excluding authentication, CAPTCHA, POST and SSL failures. This does not prove every search connection works.\n• Release checks preserve reviewed OCR/native JNI; Build 99 Kotlin preload ownership is separately tested.\n• Build99's real in-app-browser emulator probes used one generated image: foreground, cached URL and alternate imports reached Google without rendered 404/CAPTCHA.\n• These probes neither cover every cancellation race nor explain the user's phone 404 with preload off. The corrected harness requires an actual browser/readable document; empty results are not connectivity evidence.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 22",
+  "originalTitle": "Local AI screen search in build 98",
+  "body": "• Add Local AI as a default-enabled, reorderable search tab, using the installed model/native panel for selected text/crops without hosting or Lumo. Missing models link to settings; installation remains explicit.\n• Give Local AI and Lumo separate editable visual-search prompts. Main local chat keeps a short offline instruction; typed settings remain deterministic controls, not model-executed actions.\n• Prepare crops lazily: web tabs start shared hosted-image search; Lumo sends directly to Lumo. Merely enabling other engines sends them nothing.\n• Prepare other search engines defaults off. When enabled, visible/resumed Lumo may prepare enabled web URLs through one hosting sequence capped at 25 seconds, never preloading WebViews.\n• Cancel web preparation on close/collapse, leaving Lumo or capture backgrounding.\n• The same opt-in permits one background Local AI preparation per crop while another result is visible, using the installed model/editable prompt after a one-second settle, capped at 90 seconds.\n• Typing, collapse, leaving capture or explicit local work interrupts it. Opening Local AI adopts its running/cached answer; unseen preparations save no chat and request no helper/cloud inference. Separate enabled online screen/background settings remain independent.\n• Recover Google main-document image-search 404/410 once with an alternate import of the existing hosted image, without another host upload. Further failure offers crop-aware Retry/direct upload.\n• Do not automatically retry authentication, CAPTCHA, rate limits, POST or non-Google redirects.\n• All three Google import routes reached successful redirects in bounded public-image probes with mobile/desktop user agents; this neither reproduces the phone failure nor proves a universal fix.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 21",
+  "originalTitle": "Provider connections and attachments in build 97",
+  "body": "• Keep Lumo/Local AI and add named OpenAI, Gemini, Claude or OpenAI-compatible API connections using a model ID and user API key; compatible services also require an HTTPS API base URL.\n• These are native API clients, not consumer-site login/subscription integrations. Website URLs are not API endpoints; users configure API access, billing and model permissions with the service.\n• Stable connection IDs preserve saved-chat ownership. Explicit provider continuation copies history/moves pending attachments without sending; removing a connection retains its chats/memory and substitutes no provider.\n• Encrypt keys with Android Keystore-backed AES-GCM in backup-excluded private storage; registry/conversation files contain no keys.\n• Import compatible language-model/projector GGUF pairs into separate local connections without replacing/selecting the built-in pack. No fixed model-count cap applies, but files are bounded and locally initialization-checked.\n• The runtime accepts only the documented Qwen3.5-0.8B-compatible architecture/template/projector profile; arbitrary GGUF import does not imply support. See the import contract.\n• Screen processing independently selects an assistant and its Copy Text/Translate switches. New connections start both off; enabling an online task and choosing Online permits automatic activation processing.\n• Local OCR owns coordinates and remains on AI failure. Removing the active connection cancels screen work/clears caches; memory learning/sharing and history retention are independent, with new-connection learning/sharing off.\n• Paperclip camera/photos/files become removable pending attachments. Picking sends nothing; Send combines them with typed text or a general attachment request. Explicit screen-search/gallery Ask in chat keeps its own submission behavior.\n• Save the exact main conversation before camera/picker launch. Changed/deleted recipients error rather than redirecting; result decoding/staging survives in-process Activity/Compose rotation.\n• Closing the conversation/removing its provider cancels work and cleans its camera file. Unsent bytes are not durable across process termination; staging performs no network request. See storage/privacy for cleanup and persistence limits.\n• Main-chat Select screen area provides a movable capture button, then returns the crop unsent to the original conversation. Canceling/changing/deleting that recipient never redirects it.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 20",
+  "originalTitle": "Public 1.2 Preview: chat, saved screens and organized settings",
+  "body": "• Open the main app to general assistant chat and saved snapshots, with grouped settings on a separate screen. Main chat uses ordinary assistant instructions rather than the screen-search pre-prompt.\n• History cards show a compact title, extractive summary and provider/date; transfer/delete stay in their menu. Labels use visible saved text locally, without model/network work; photo-only chats keep an attachment label until text exists.\n• Open History left of Chat in the History · Chat · Snapshots bar, swipe right, or use the accessibility action. The drawer has an accessible Close control.\n• Appearance → Show navigation labels defaults on; Off uses a shorter icon-only bar with accessible names and 48dp targets.\n• Unified history sorts by recency; Categorized separates app, screen-search and assistant chats while retaining provider labels. Missing-origin records show Earlier chats.\n• Shared app/screen-chat bubbles use right tails for users, left tails for assistants and distinct glass tints.\n• Copy conversations, including photos, between configured providers. Opening history/changing providers sends nothing; the next user message sends the selected conversation to that provider.\n• Snapshot retention defaults to 30 days: Off (0), 1–15, 20, 30, 45, 60, 90 days or ∞. Off stops future saves; ∞ retains captures until deletion.\n• Keep snapshots private by default, or move the actual gallery to a selected local .cts-snapshots folder with .nomedia. It is hidden from ordinary Photos indexing, not encrypted; accessible tools can read shared folders, which normally survive uninstall.\n• Verify migrated copies before deleting originals. A 512 MiB limit stops new saves without silently evicting recent photos.\n• Analyze saved screens on demand or automatically while charging/idle, using Copy Text OCR, installed offline translation packs and an installed chosen Local AI model for visual descriptions.\n• Keep bounded analysis caches with photos through moves/deletion/retention. Missing models retain available results without cloud fallback or automatic AI downloads.\n• Pin snapshots at the top to protect them from expiry/bulk cleanup; explicit deletion remains possible and unpinning resumes retention.\n• Search cached OCR/translations/visual descriptions locally without rescanning/uploading; swipe up on a photo for analysis. Main on-device chat can retrieve a small relevant cached selection with dates/source IDs, without opening/uploading photos; Lumo receives none of this gallery context.\n• Hold a snapshot for multi-select; Attach to chat, Share, Pin/Unpin and Delete are available. Back/X exits; deleting selected pins or unpinning expired captures requires confirmation. Selection/attachment sends nothing until chat Send or explicit Share.\n• Remove Yandex. Enabled engine tabs share width; the results header contains engine names, collapse and close only.\n• Offer separate optional Fast SmolVLM-256M (~279 MB), Balanced LFM2.5-VL-450M (~483 MB) and Quality Qwen3.5-0.8B (~738 MB) packs for on-device text/still images.\n• Fresh installs choose Fast; verified existing Quality installs retain it. Explicit model changes stop old work without downloading/deleting another pack. Fast/Balanced accuracy varies by task/language and does not replace specialized multilingual OCR/translation.\n• Text-only requests skip the projector; image requests keep vision. Local failures never fall back to Lumo; Lumo sends selected messages/photos/enabled shared memory to its online guest service. Web search/browsing also needs internet.\n• Save both sides, cropped photos, origins and selected provider IDs for main/assistant/visible native screen chats in private history. Save visible streaming partials periodically and on stop/close; replace hidden screen instructions with neutral photo references in new records. Main drafts are saved.\n• Chat retention defaults to 30 days with the same Off (0), 1–15, 20, 30, 45, 60, 90 days and ∞ choices plus per-connection overrides. Off pauses new saves; existing chats keep their previous expiry until changed/deleted.\n• Opening SmartScan as a chat saves it; internal OCR/translation requests are excluded. Optional charging/Wi-Fi maintenance losslessly compresses manifests and caches local summaries without deleting original chats/attachments.\n• Editable memory can be unified or per-provider, with independent learning/sharing controls. Automatic notes use the same retention slider separately per provider; Off pauses learning, manual notes persist until edited/deleted, and disabled sharing excludes notes from future prompts.\n• Removed connections' memory remains editable.\n• See storage/privacy for defaults, deletion, downloads and service boundaries, and native-runtime notes for build/measurement details.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 19",
+  "originalTitle": "Previous stable release: Public 1.1 (historical notes)",
+  "body": "• Build 95 permits online Copy Text, translation, selected-text translation and optional background Lumo on validated Wi-Fi, cellular or VPN. No connection/captive portal uses Local; language-pack installation/redownload remains Wi-Fi-only.\n• Build 94 adds persistent Use Lumo for Copy Text and Use Lumo for translation switches under Default screen processing. Disabled features stay local even with Online selected; translation also covers copied-text Translate.\n• Disabling both switches cancels their screen request and blocks a new screen-processing upload. Manual chat and separately configured background SmartScan remain independent.\n• Request only enabled tasks, ignore disabled results and refresh open captures/clear stale cloud results when preferences change. Local workers remain unchanged.\n• Cap chat previews at 220 dp × 160 dp without changing uploaded images.\n• Build 93 fixes “too many text entries” across multiple blocks: IDs span the full capture while preserving paragraph-local indices, coordinates, groups and recognition.\n• Regression tests reproduce build 92's rejection and accept a completed multi-block overlay reply. A live synthetic six-block Turkish/English screen returned 18 words and all translations.\n• Restore the three-dot glass menu; its gear opens the main app even from a retained settings submenu.\n• Put Local/Online controls in that menu, Copy Text and Translate. Existing installations default Local; CTS changes affect the current capture, with a separate app default.\n• With Online selected and validated internet, activation sends the frozen screenshot/local OCR references over HTTPS directly to Proton Lumo once for the initial Auto/English pair. Guest/service limits apply; this is cloud processing without Proton's extra application-layer encryption.\n• Start local Copy OCR immediately, then prepare local translation to limit concurrent image buffers. Cache both local/online results for switching; only completed preparation can be instant.\n• Lumo corrects original words/translates paragraphs by supplied IDs; local geometry/groups remain authoritative. Missing/invalid output keeps local text; accent-only downgrades preserve accents, including Turkish dotless i. Writing-system coverage is not universal.\n• Reuse overlay selection, copying and Find for online words. Language pairs have separate caches; selected-text Translate supports Lumo alongside local translation.\n• Internet loss/captive portals cancel Online and use Local. Watch connectivity only during the captured CTS session; malformed, incomplete or failed replies keep a local fallback.\n• Optional background Lumo requires Online/internet. Manual web searches/chats remain explicit online actions.\n• Keep translation under an isolated singleTask capture; dismissal moves CTS behind the source task before finishing. Disable activation regions while open and block delayed taps through child modes/briefly after dismissal.\n• Samsung X/Back still needs physical verification. Preserve browser processing, OCR filters/models/geometry, Material You glass and haptics.\n• Older Public 1.1 host/synthetic reports do not validate this preview or Samsung hardware; use the artifact's build-specific preview report.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 18",
+  "originalTitle": "Version 28.1 attachments and layout",
+  "body": "• Historical attachment behavior: this release sent paperclip attachments immediately; Build 97 later stages camera/photo/file attachments until Send. Explicit screen-search/gallery Ask in chat actions retain their own submission behavior.\n• Hide Lumo's initial instruction while retaining the original image in chat history. Replies scroll into view; manual upward scrolling stops streaming pull-back.\n• Accept photos, another frozen-screen selection, PDFs up to six pages, DOCX and UTF-8/UTF-16 text. At this release, attachments sent to the current conversation without a typed prompt.\n• Use bounded JPEGs, PDF page images and DOCX/text references. Reject unsupported/oversized files rather than truncating; delete temporary document copies after processing.\n• Limits: 12 MiB source files, 64,000 text characters and 24 MiB resident chat attachments including previews.\n• Restore the v27 Material You five-stop screen tint. Align Copy Text Find with X; give translation language/Find equal widths and centered labels.\n• Share Lumo ordering across settings, tabs and text search.\n• Remove Open in browser from CTS's three-dot menu. Google's visible Open in default browser uses the current results URL, retaining query/crop parameters; browser and WebView cookies stay separate.\n• Keep search tools/tabs embedded; destination-link browser behavior follows the accompanying historical notes.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 17",
+  "originalTitle": "Version 28.1 browser panels and sharing",
+  "body": "• Open Google/Bing/Yandex destination links and Lumo-answer links in the configured browser's Custom Tab. Brave uses its own settings; embedded Android WebView results do not inherit Brave Shields.\n• Retain results/chat behind the panel; its back-arrow close returns to them.\n• Request 90% height, Material You toolbar color, rounded corners and scrolling toolbar hide. Browsers control these hints; some open full windows, and landscape/multi-window can differ.\n• Browser security/address controls cannot be fully removed. The panel is neither embedded Brave nor a transparent glass-WebView replica; browsers without Custom Tabs open a normal page.\n• Google/Bing/Yandex expose Back and Share. Share opens Android's chooser with the current URL; browser panels request native Share. Nothing selects a recipient or sends automatically.\n• Retain Google's full-browser button and TinEye's native navigation. Version 28.2's later dark/trim changes remain described in the historical notes.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 16",
+  "originalTitle": "CTSVersion28.2 fixes",
+  "body": "• Put native Back/Share/Open/menu controls in a footer below the WebView, clear of Google's AI composer, microphone and camera, including keyboard insets.\n• Hide Google branding/Feedback more broadly and remove neutral white fades/pseudo-elements without hiding images or categories.\n• A native tap can authorize one delayed/scripted result navigation for five seconds. Intent links accept only validated HTTP(S) data/fallback URLs; Exact/Visual Matches stay embedded.\n• Manual touch, keyboard or accessibility interaction cancels pending AI auto-entry.\n• Open/share Google image results through the original Lens import URL, reimporting the crop into the browser's own session. This starts a new image search, not an AI-chat transfer.\n• Text searches, verification and non-result pages retain their URL. Hosted images must remain available; Litterbox URLs expire after one hour.\n• Keep TinEye dark; skip its banner or hide it on short pages, and trim Related Images/Sponsored sections. Preserve images, match controls, pagination/dialog portals; user interaction stops auto-scroll.\n• Package CTSVersion28.2.apk and CTSVersion28.2 Source.zip, retaining prior files.\n• Native routing/intents and local dynamic fixtures are checked. Actual phone rendering/current Google AI/live TinEye markup remain unverified; Google's public verification bootstrap and TinEye's blocked request are not live UI successes.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 15",
+  "originalTitle": "CTSVersion28.3",
+  "body": "• Clear the screenshot's Google white fades/heading, hide its top-left menu and theme the real query controls.\n• Request a Brave panel matching the measured results-sheet height/theme; this is a browser hint, not embedded rendering or guaranteed placement.\n• Clarify Lumo's hidden Circle to Search prompt. Live responses have not evaluated the new prompt.\n• Package CTSVersion28.3.apk and CTSVersion28.3 Source.zip; retain historical notes. See image search implementation notes for behavior/limits.\n• Current Google DOM and physical presentation still need on-device verification.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 14",
+  "originalTitle": "CTSVersion28.4",
+  "body": "• Open Google, Bing, Yandex and Lumo destination links inside the retained results window, with native glass controls and no separate URL bar.\n• Back follows page history, then returns to search/chat; Share uses the current linked URL. Explicit Open in default browser still uses the configured browser, Brave on the test phone.\n• Embedded destinations use Android WebView and the local host denylist, without Brave's engine, cookies or Shields. This replaces the recording's automatic Custom Tab handoff; earlier handoff notes are historical.\n• Find Google AI editors through short/zero-height wrappers and nested editables. Clear neutral white layers/fades in collapsed/expanded pills and theme placeholders for light/dark mode.\n• Hide top-left Google navigation menus inside the search container while preserving result menus, dialogs, CAPTCHA and original input/send/microphone/camera handlers.\n• Package CTSVersion28.4.apk and CTSVersion28.4 Source.zip. Retain Lumo's v28.3 hidden prompt.\n• Routing, build/lint and local browser fixtures are checked; supplied screenshots/video were inspected locally. Current Google markup and Android WebView behavior still need phone verification.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 13",
+  "originalTitle": "CTSVersion28.5",
+  "body": "• Settings gear → Lumo prompt shows the full instruction. Save stores a local override; Restore default removes it. Support multiline Unicode up to 16,000 characters and retain draft/expanded state across settings recreation.\n• Read the saved prompt on every later request, including existing conversations; stop duplicating it in the initial image task.\n• Remove Google's empty wide navigation pill; keep individual glass buttons below the real input and clear neutral grey backing layers. Add no replacement input or synthetic camera/microphone handler.\n• Reuse identical Google stylesheets/observers; showing or hiding a retained page no longer tears down its theme.\n• Scope Bing/Yandex neutral-glass styling to known origins; exclude Google-only branding/menu/composer changes and preserve verification/account presentation.\n• Make TinEye's white/pale-blue header and neutral panels transparent, with light/dark Material You glass controls. Retain upload, sort, compare, pagination, branding and lower trimming; remove styling for CAPTCHA.\n• Reopen Google/Bing/Yandex and Lumo result links in the configured browser's Custom Tab. Brave-configured links use real Brave pages; WebView search results do not inherit Brave Shields.\n• Request matching toolbar/navigation colors, rounded corners, return arrow, Share and measured panel height. Placement/security remain browser-owned; exact embedding/transparent chrome are unsupported.\n• Touching a Lumo reply pauses tail-follow before links receive the tap. Returning to the bottom or sending can resume it; newest completed/streaming replies retain native clickable annotations.\n• Checks cover prompt/editor state, exact links/callbacks, browser intents, local provider fixtures, shrinking and signatures. Phone rendering, Brave/night mode and newest-link touch remain unverified.\n• Proton account login/history is not implemented. Signed-in history uses separate zero-access encrypted sync; native support needs authentication/sessions, keys, encrypted chats/attachments and retry-safe sync.\n• An official signed-in web client was researched but would change rendering; implementation awaits approval. See Proton privacy/security documentation and official storage implementation.\n• Start Google in All: text URLs omit AI Mode; images follow the actual visible All link once when needed, retaining crop/session parameters. Choosing AI Mode, Images or another category cancels auto-entry; AI remains manually available. Earlier AI-default notes are historical.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 12",
+  "originalTitle": "CTSVersion28.6 optimization and browser controls",
+  "body": "• Use a bounded spatial index for OCR reader conflicts. Seeded multilingual/dense fixtures retain identical accepted objects and reading order; widened coordinate arithmetic avoids malformed/extreme-bound overflow.\n• Reuse immutable software translation screenshots; defensively freeze mutable/hardware inputs. Sample background colors with a reusable row buffer, preserving exact fixture colors/contrast.\n• Stop subscribing to unused scroll events/window-node retrieval; retain screenshot/gesture capabilities and configured gesture/display activation.\n• Store overlay preferences with explicit platform JSON instead of reflective Gson. Preserve schema, gesture names and migration defaults; remove unused dependencies/keep rules, retaining OCR assets/readers.\n• Parse browser redirects only for main frames, stop querying history on every progress tick and reuse Lumo's streaming link pattern.\n• Replace the page submenu with Reload; expose Back, Share and Open in default browser directly. TinEye retains its own styling/result filters.\n• Collapse results to a 64dp engine header; restore through the header, current tab or up-arrow. Keep pages, linked history and Lumo conversation/draft; pause collapsed WebView timers.\n• Add Use default browser for links, enabled by default. On uses the configured browser, including Brave settings; Off keeps pages inside CTS with Back to the provider/chat.\n• Embedded pages use Android WebView, without Brave protections. Explicit Open in default browser stays external in either mode.\n• Recognize Google's unlabeled three-bar/sparkle SVGs and Material Symbols viewBoxes as top-left AI menus, excluding named Sort, category tabs, result menus and verification dialogs.\n• Google checks use synthetic fixtures; the live screenshot DOM still needs phone confirmation.\n• Release size/comparison counts: release-metadata/validation.json. Physical timing, OCR inference and battery tests were not performed; no speed percentage or battery gain is inferred.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 11",
+  "originalTitle": "CTSVersion28.7 compatibility hotfix",
+  "body": "• Clarify browser choice: On opens links in the default browser; Off uses the application browser.\n• Restore TinEye's v28.5 WebView user agent, cookie policy, verification transport and commit/finish styling. CAPTCHA frames, redirects and submissions use normal WebView navigation.\n• Allow a recent exact external-result anchor tap to use the configured destination; keep uncertain navigation embedded. Native Back, Share, Open in default browser, Reload and collapse/restore remain.\n• Restore v28.5 Copy Text recognition/word merging and accessibility configuration; roll back the v28.6 spatial-conflict index and service event/window-node reductions.\n• Preserve OCR assets, source-language text and local selection/Find behavior.\n• Retain lower-risk v28.6 snapshot reuse, row color sampling, explicit overlay JSON, unused-dependency removal and reduced browser-history queries.\n• Earlier spatial-index performance figures are historical and do not apply to v28.7.\n• Automated checks cover rollback provenance, word bounds/conflict priority, result/CAPTCHA routing, browser modes, source packages and signatures; they do not run neural OCR or solve Samsung CAPTCHA. No phone speed/battery gain is claimed.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 10",
+  "originalTitle": "CTSVersion28.8 verification and visual-search prompt",
+  "body": "• Allow first- and third-party cookies in TinEye's dedicated WebView for verification; flush storage on page completion/foreground exit. Keep other views' policies and existing cookies.\n• Retain TinEye's default user agent, DOM storage, SSL validation and verification navigation. Third-party-cookie rejection also existed in older releases and was not a confirmed new regression.\n• Detect Turnstile containers/response fields and pending frames whose src changes; clear custom styling before CAPTCHA painting. Users still solve the actual challenge.\n• Make Lumo visual searches subject-first. Exclude filename/extension, bytes, dimensions, EXIF, camera, timestamps, location metadata, encoding and paths unless the typed question asks for them.\n• Repeat that rule in the hidden first-image message and append it to saved custom prompts without overwriting preferences; defaults include it once. Pictures and conversation context stay unchanged.\n• Prompting cannot guarantee model behavior. Retain restored v28.5 recognition, geometry/selection, capture/accessibility, unchanged bundled OCR models/readers and v28.7 browser choice/collapse/reload controls.\n• Verification used local fixtures and Android configuration/payload tests. Public TinEye returned HTTP 403 here; no live CAPTCHA or phone OCR success is claimed. The user's same search worked in the default browser.\n• See image search notes for vendor requirements.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 9",
+  "originalTitle": "CTSVersion28.9 Bing presentation and v28.5 OCR build restoration",
+  "body": "• Hide Bing's compact Microsoft/Bing result-header logo and top-right menu.\n• Apply glass colors to Read all/Read more without changing expansion handlers; clear pale blue/white summary fades, neutral backings and pseudo-elements.\n• Preserve images, colored decorations, result-card menus, query input, categories and verification pages. Bing-only fixtures cover the screenshot presentation, not current live markup.\n• Restore v28.5 OverlayConfig/Gson parsing, dependencies and ProGuard rules, plus ScreenTranslator's independent screenshot copy and original pixel sampling.\n• Match v28.5 Copy Text recognition, highlights, locality/selection, capture, models and native libraries; retain newer browser collapse/navigation, TinEye compatibility and Lumo prompts.\n• Removed translation/serialization optimizations are no longer claimed. Source equality is not an accuracy measurement; phone behavior still needs confirmation.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 8",
+  "originalTitle": "CTSVersion28.10 OCR preload and Bing mobile menu",
+  "body": "• Keep v28.6 OCR/translation bitmap, accessibility and dependency-removal optimizations rolled back to v28.5; retain requested browser parsing, history processing and Lumo link-pattern improvements.\n• Start one silent OCR job for the frozen screenshot when capture opens, using the unchanged v28.5 engine. Copy Text joins that job or reuses its result.\n• Closing Copy Text retains that capture's result; closing/replacing the overlay cancels the job and discards it. The idle accessibility service starts no scan; failed scans may retry on Copy Text opening.\n• Preserve word boxes, language recognition, merging, selection and geometry. Starting earlier is not a measured device-speed gain or an explanation of the reported phone regression.\n• Recognize Bing's compact mobile image-menu wrappers and nonsemantic CSS hamburger nodes while preserving query, camera, submit, categories, result menus and CAPTCHA controls.\n• Bing checks use synthetic markup; the user's exact live DOM was unavailable.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 7",
+  "originalTitle": "CTSVersion28.11 browser header control sizing",
+  "body": "• Collapse/Expand and Close share centered 48dp touch targets.\n• Use a 28dp chevron viewport and 24dp Close viewport so both vector paths have a 14dp visible width.\n• Keep collapse/restore and keyboard dismissal. OCR preload, recognition, highlights and browser processing remain unchanged from v28.10.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 6",
+  "originalTitle": "CTSVersion28.12 header sizing and OCR baseline audit",
+  "body": "• Match Collapse/Expand to Close with a custom 24dp vector and 14dp × 14dp stroked bounds; both retain centered 48dp targets. The old 28dp chevron matched width but looked shorter.\n• Restore main-source files/build inputs from the v28.5 archive, keeping an explicit allowlist of later browser/Lumo features and the requested silent OCR preload.\n• Rebuild after cleaning app/contract outputs with the Gradle build cache disabled.\n• Retain v28.5 OCR algorithms, thresholds, highlights, native libraries and models; keep the requested browser-processing improvements.\n• The reported phone accuracy difference remains unresolved and unreproduced. Compiled v28.5/v28.11 recognition, merge, fast-path and highlight routines have matching instruction structure apart from R8 relocation/synthetic dispatch.\n• This comparison is not a phone accuracy test; no new filter or equivalent-phone-results claim is made.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 5",
+  "originalTitle": "CTSVersion29.3 OCR accuracy",
+  "body": "• Filter weak fragments and isolated symbols before they become selectable words. Non-Latin readers must show their own script, rather than adding Latin/digit guesses from textures.\n• Keep word confidence separate from ranking bonuses. Strong line evidence can retain weaker genuine words; original Unicode, including Turkish accents, is never rewritten.\n• Expanded OCR treats full-screen discovery as a proposal: a script-specific crop must confirm the same native letters in order, at adequate confidence and at least 80% discovery coverage.\n• Allow inserted recovered words, including more complete Arabic, Hebrew and Georgian lines. A failed crop no longer restores a speculative guess.\n• A successful scan with no reliable words returns empty. Reader failures and explicitly imported models retain legacy fallback, with weak-output filtering.\n• Translation uses shared admission rules and rebuilds filtered line text/bounds instead of keeping a noise-spanning rectangle.\n• All 99 automated tests passed, including 13 new admission/Unicode/confirmation cases.\n• Replayed real Windows Tesseract output through production Java: room/panorama backgrounds fell from 6/27 admitted native-script rows to zero; all 34 real mixed-language rows retained the 11 additional script families.\n• Empty/failure routing, original Turkish text, Copy/Translate noise rejection and native-reader cleanup passed. Android ML Kit replay output used stand-ins; Android JNI and phone accuracy were not measured.\n• These cases do not guarantee every photograph/font. Details: release-metadata/v29.3-ocr-accuracy.json.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 4",
+  "originalTitle": "CTSVersion29.4 first-run overlay and donation entry",
+  "body": "• With no saved configuration, create a 96dp × 32dp activation area at the full display's bottom center, over the home/navigation area.\n• Save its reference display size immediately so existing rotation/folding rules retain its position. Long press remains the initial gesture; the normal editor can adjust it.\n• Preserve existing overlays, names, screen/orientation rules and gestures. An intentionally empty overlay list stays empty.\n• Add a glass Donate control behind the existing accessibility setup gate, opening https://ko-fi.com/plasticbuild in the default browser.\n• Configure Donate through donation_url in app/src/main/res/values/donation.xml. An empty value disables it and shows Coming soon; no original-developer link is reused.\n• Automated cases cover initial geometry/persistence, upgrades, missing configuration, explicit empty lists, rotation/folding and the exact donation/default-browser intent.\n• OCR, screenshots and browsers remain CTSVersion29.3 implementations. Samsung navigation-area placement and touch behavior still need phone verification.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 3",
+  "originalTitle": "CTSPublicVersion30 QR panel and readable settings",
+  "body": "• Scan QR opens a centered glass panel, up to 420dp wide, matching SmartScan.\n• X or Back closes QR first while keeping Circle to Search and its captured screen open. Short landscape layouts reserve header space above scrollable results.\n• Keep multiple-code paging and existing QR actions; opening QR or SmartScan closes the other panel.\n• Show PlasticBuild between the main title and settings gear.\n• Settings use exact black text in light mode and white in dark mode, retaining Material You control accents and the red accessibility-required marker.\n• Use a neutral glass settings gradient with a small wallpaper-derived system accent tint: at least 70% opacity with system blur and stronger coverage without it. Check contrast against worst-case wallpaper colors.\n• Add no wallpaper-image access, screenshot sampling or background listener/job; search and capture text colors stay unchanged.\n• Retain CTSVersion29.4's bottom-centered first-run activation, Ko-fi destination, OCR readers/models, capture handling and search processing. Phone rendering and touch behavior still need verification.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 2",
+  "originalTitle": "CTSPublicVersion1 launcher icon",
+  "body": "• Start the public series at Public 1 with clean vectors of the supplied open-ring search logo and white sparkle, without a navy background.\n• Regular icons retain the cyan/blue/purple gradient; a separate monochrome drawable uses the same geometry for launcher-themed colors.\n• Normal and round adaptive icons have transparent backgrounds. The mark fits the central 66dp circular safe region of the 108dp layer.\n• Compatible launchers apply Material You colors when themed icons are enabled; masking and backgrounds remain launcher-controlled. See Android's adaptive icon guidance.\n• API 29/33 resource tests and SVG checks cover transparency, monochrome artwork, matching silhouettes, cutouts and safe bounds. The physical Samsung launcher is untested.\n• Artwork and image-generation provenance: docs/launcher-logo.svg and docs/launcher-icon.md.",
+  "source": "Archived README release notes"
+ },
+ {
+  "title": "Build 1",
+  "originalTitle": "CTSPublicVersion1 vibration controls",
+  "body": "• Vibration settings now have separate activation, toolbar-tap and drawing switches, each with a 0–100% intensity slider.\n• New controls start enabled at 35%; upgrades copy the old shared intensity until each slider is changed. Zero disables that event, and the system touch-vibration setting overrides all feedback.\n• Amplitude-controlled motors use an 18ms on-segment; fixed-amplitude motors use 12–24ms for a modest intensity adjustment.\n• Activation pulses once per capture opening or new activation intent, without repeating on rotation.\n• All five main toolbar buttons use the toolbar's short-tap feedback settings.\n• Drawing repeats a gentle hardware waveform until finger-up, cancellation, pause, disposal, image replacement or pointer-coroutine cancellation. Adjusting crop corners does not start it.\n• Replace unconditional CTS activation pulses while retaining other configured gesture feedback. Preferences stay local; no timer or background worker is added.\n• Fourteen automated cases cover independent controls, amplitudes, upgrade preservation, limits, missing/disabled vibration, repeat cancellation, Android 10 compatibility and settings interaction. Physical haptic feel is untested.\n• Update all fifteen launcher-density raster fallbacks, the shared logo and store previews; the Quick Settings tile uses monochrome artwork. APK thumbnail readers no longer depend on adaptive vectors.\n• Settings choose black or white for the strongest worst-case contrast across glass gradients and possible backdrops. Compose pages, gesture labels, rename hints and filled OCR cards use the correct text roles; Material You control accents remain.\n• No wallpaper pixels are read. Physical text rendering still needs phone verification.\n• New captures slide/fade the top controls down and toolbar up over 280ms. Render-layer animation preserves layout/selection coordinates, respects Compose motion duration and does not restart on recomposition or in-place rotation.\n• Physical animation timing is untested. OCR readers, models, selection geometry and browser logic are unchanged.",
+  "source": "Archived README release notes"
+ }
+]

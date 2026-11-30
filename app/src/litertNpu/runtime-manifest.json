@@ -1,0 +1,71 @@
+{
+  "runtime": "LiteRT-LM 0.18.0 / Qualcomm QAIRT 2.49.0.260730",
+  "nativeFiles": [
+    {
+      "file": "libQnnHtp.so",
+      "bytes": 3786064,
+      "sha256": "a09b3af28342331b3ec9e57ecbe42bfe54a5fff37c4323ce5685c395ae3ee604"
+    },
+    {
+      "file": "libQnnHtpV79Stub.so",
+      "bytes": 771928,
+      "sha256": "2f61eb5be87b72878e7c2f66ec1967ce34abaa4e6ff25eadcef9212b958cbcbb"
+    },
+    {
+      "file": "libQnnSystem.so",
+      "bytes": 4072160,
+      "sha256": "536201ed918f4066f9ef35671198c072faf9ef04af24545f5fae0fc79aa05baa"
+    },
+    {
+      "file": "libQnnHtpV79Skel.so",
+      "bytes": 12038356,
+      "sha256": "a2e4f67567a6484b20de557809dd5c1f6dfe9af658a820cd351bcfa7a6b26777"
+    },
+    {
+      "file": "libLiteRtDispatch_Qualcomm.so",
+      "bytes": 691040,
+      "sha256": "2b39ecf83cc15dd492a4cc0ac8d619582a6ff6a08950ee80625fa63b6c9cc445"
+    }
+  ],
+  "notices": [
+    {
+      "file": "QAIRT-2.49.0-LICENSE.pdf",
+      "bytes": 147577,
+      "sha256": "ec1dccfdcba5c6e64126e84199b8362bf4999107bfa567ebe831dbb4c461692b"
+    },
+    {
+      "file": "QAIRT-2.49.0-NOTICE.txt",
+      "bytes": 130445,
+      "sha256": "0c5e8aad3506d0ab881cabaf0dae8de64e1784dc1ee6c873caf24a78fbf01924"
+    },
+    {
+      "file": "QAIRT-2.49.0-QNN-NOTICE.txt",
+      "bytes": 130445,
+      "sha256": "0c5e8aad3506d0ab881cabaf0dae8de64e1784dc1ee6c873caf24a78fbf01924"
+    },
+    {
+      "file": "LiteRT-LM-0.18.0-LICENSE.txt",
+      "bytes": 16086,
+      "sha256": "ec40a2da15ab0e8b44a9f787ab210203d3cad32572f5f99744a88eb90ff9ba4e"
+    },
+    {
+      "file": "LiteRT-LM-0.18.0-THIRD-PARTY-NOTICE.txt",
+      "bytes": 2198164,
+      "sha256": "52a70c82685debf85d4ea9d677615b8636ffd3b75435ce71f247bf5982fb2ba2"
+    },
+    {
+      "file": "LiteRT-Qualcomm-dispatch-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "file": "LiteRT-NPU-ORIGINS.txt",
+      "bytes": 1239,
+      "sha256": "ae698cec3546c702aa815b9c9aaa4aab2bea87c3ef961c95e1eb421b3c1ee670"
+    }
+  ],
+  "sourceTestEvidence": "build59-litert-chat-npu-phone-r2",
+  "productionQualified": false,
+  "modelBundled": false,
+  "unresolved": "Native DSP deregistration warnings; process death required after NPU touch. Production worker, UI, R8 and soak gates pending."
+}

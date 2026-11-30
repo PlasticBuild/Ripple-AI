@@ -1,0 +1,30 @@
+GeckoView 157.0.20261005135250
+Copyright Mozilla and contributors. GeckoView is an independent Mozilla project
+used by Ripple. Mozilla trademarks and logos are not licensed to Ripple.
+
+Published modules (select only the matching ABI):
+  org.mozilla.geckoview:geckoview-arm64-v8a:157.0.20261005135250
+  org.mozilla.geckoview:geckoview-x86_64:157.0.20261005135250
+Publisher: https://maven.mozilla.org/maven2/org/mozilla/geckoview/
+Mercurial source revision: 737ec77d798755890b062aab541a90d6c75afd19
+https://hg.mozilla.org/releases/mozilla-release/rev/737ec77d798755890b062aab541a90d6c75afd19
+
+GeckoView is distributed under the Mozilla Public License 2.0, with third-party
+components under their respective licenses. The complete MPL text accompanies
+this notice as MPL-2.0.txt. GeckoView-157.0-Mozilla-Licenses.html preserves the
+license page actually packaged in both official ABI runtime archives.
+
+Source availability:
+The accompanying Ripple source distribution includes the full published Firefox
+157.0 release-source archive, both exact-version GeckoView Java API source jars,
+publisher metadata, checksums and notices under third_party/geckoview/.
+Official release-source archive:
+https://archive.mozilla.org/pub/firefox/releases/157.0/source/firefox-157.0.source.tar.xz
+Publisher checksums:
+https://archive.mozilla.org/pub/firefox/releases/157.0/SHA512SUMS
+
+Official AAR native binaries and runtime archives are unmodified inputs to the
+Android build. APK packaging must be verified separately. No native source was
+built here, and a reproducible binary rebuild or complete toolchain reproduction
+is not asserted. Ripple's own integration code has its separate application
+license. This notice does not change any component's license.

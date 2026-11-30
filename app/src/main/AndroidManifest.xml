@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ /*
+  ~  * Copyright (C) 2025 AKS-Labs (original author)
+  ~  *
+  ~  * This program is free software: you can redistribute it and/or modify
+  ~  * it under the terms of the GNU General Public License as published by
+  ~  * the Free Software Foundation, either version 3 of the License, or
+  ~  * (at your option) any later version.
+  ~  *
+  ~  * This program is distributed in the hope that it will be useful,
+  ~  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~  * GNU General Public License for more details.
+  ~  *
+  ~  * You should have received a copy of the GNU General Public License
+  ~  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  ~  */
+  -->
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Only the explicit My location button requests a foreground, one-time fix. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- User-enabled listening, submitted replies, and explicit model downloads use bounded CPU locks. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Explicit assistant requests delegate to the installed clock, keeping its normal UI. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- About > App updates: the user allows this in Android settings and confirms every install. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <queries>
+        <package android:name="app.vela" />
+        <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
+        <intent><action android:name="android.intent.action.SET_TIMER" /></intent>
+        <intent><action android:name="android.intent.action.SHOW_ALARMS" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="geo" /></intent>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <package android:name="com.google.android.googlequicksearchbox" />
+        <intent><action android:name="android.support.customtabs.action.CustomTabsService" /></intent>
+        <!-- Explicit manual app chooser and protected-role/AppInfo resolution only. -->
+        <package android:name="com.android.settings" />
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <intent><action android:name="android.intent.action.SENDTO" /><data android:scheme="smsto" /></intent>
+        <intent><action android:name="android.intent.action.ASSIST" /></intent>
+    </queries>
+
+    <application
+        android:name="com.plasticbuild.ripple.RippleApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Ripple"
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="31">
+        <!-- Optional vendor libraries used only by the user-enabled Hexagon runtime. -->
+        <uses-native-library android:name="libadsprpc.so" android:required="false" />
+        <uses-native-library android:name="libcdsprpc.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <!-- Optional public OEM fold capabilities; no downloaded WindowManager dependency. -->
+        <uses-library android:name="androidx.window.extensions" android:required="false" />
+        <activity android:name="com.plasticbuild.ripple.WakeWordUnlockActivity" android:exported="false"
+            android:excludeFromRecents="true" android:taskAffinity=""
+            android:theme="@style/Theme.Ripple.SettingsGlass" />
+        <activity android:name="com.plasticbuild.ripple.OfflinePdfActivity" android:enabled="${documentsEnabled}" android:exported="false"
+            android:process=":pdf" android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboardHidden|keyboard|navigation|density|fontScale|locale|layoutDirection|colorMode"
+            android:theme="@style/Theme.Ripple.SettingsGlass" />
+        <receiver android:name="com.plasticbuild.ripple.OfflinePdfGuardReceiver" android:enabled="${documentsEnabled}" android:exported="false" />
+        <activity android:name="com.plasticbuild.ripple.AssistantPdfJobActivity" android:enabled="${documentsEnabled}" android:exported="false"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboardHidden|keyboard|navigation|density|fontScale|locale|layoutDirection|colorMode"
+            android:theme="@style/Theme.Ripple.SettingsGlass" />
+        <service android:name="com.plasticbuild.ripple.AssistantPdfJobKeepAliveService" android:enabled="${documentsEnabled}" android:exported="false"
+            android:foregroundServiceType="shortService" />
+        <!-- Active-workspace browser binding only; exposes no methods or document data. -->
+        <service android:name="com.plasticbuild.ripple.OfflinePdfKeepAliveService" android:enabled="${documentsEnabled}" android:exported="true"
+            android:process=":pdf" />
+        <activity
+            android:name=".MainActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.Ripple.SettingsGlass" />
+
+        <!-- Keep MainActivity enabled for existing explicit shortcuts and app intents.
+             Only these launcher aliases are switched; the target is never disabled. -->
+        <activity-alias android:name="${applicationId}.launcher.LiquidRipple" android:targetActivity=".MainActivity"
+            android:enabled="true" android:exported="true" android:label="@string/app_name" android:icon="@mipmap/ic_launcher">
+            <intent-filter android:icon="@mipmap/ic_launcher" android:label="@string/app_name">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/ripple_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.launcher.RippleSplash" android:targetActivity=".MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name" android:icon="@mipmap/ic_launcher_splash">
+            <intent-filter android:icon="@mipmap/ic_launcher_splash" android:label="@string/app_name"><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/ripple_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.launcher.RippleRings" android:targetActivity=".MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name" android:icon="@mipmap/ic_launcher_rings">
+            <intent-filter android:icon="@mipmap/ic_launcher_rings" android:label="@string/app_name"><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/ripple_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.launcher.ClassicSearch" android:targetActivity=".MainActivity"
+            android:enabled="false" android:exported="true" android:label="@string/app_name" android:icon="@mipmap/ic_launcher_classic">
+            <intent-filter android:icon="@mipmap/ic_launcher_classic" android:label="@string/app_name"><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/ripple_shortcuts" />
+        </activity-alias>
+
+        <service
+            android:name=".RippleAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <service
+            android:name=".RippleVoiceService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.voice_interaction"
+                android:resource="@xml/assist_service_config" />
+        </service>
+
+        <service
+            android:name=".AssistSessionService"
+            android:permission="android.permission.BIND_VOICE_INTERACTION"
+            android:exported="true" />
+
+        <service
+            android:name=".RippleRecognitionService"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:permission="android.permission.BIND_RECOGNITION_SERVICE">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".OverlayActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:exported="false"
+            android:theme="@style/Theme.Ripple.Transparent"
+            android:excludeFromRecents="true"
+            android:taskAffinity="${applicationId}.capture"
+            android:launchMode="singleTask" />
+        <activity android:name="com.plasticbuild.ripple.maps.PlaceShareActivity"
+            android:exported="true" android:label="@string/ripple_maps_shared_label" android:theme="@style/Theme.Ripple">
+            <intent-filter>
+                <action android:name="com.plasticbuild.ripple.action.OPEN_PLACE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name="com.plasticbuild.ripple.TextSearchResultsActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density" android:exported="false" android:excludeFromRecents="true" android:theme="@style/Theme.Ripple.Transparent" />
+
+        <activity android:name="com.plasticbuild.ripple.SelectedTextSearchActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:exported="true" android:excludeFromRecents="true"
+            android:label="@string/ripple_selected_text_search_label"
+            android:theme="@style/Theme.Ripple.Transparent">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name="com.plasticbuild.ripple.NativeSearchActivity"
+            android:exported="false" android:excludeFromRecents="true"
+            android:theme="@style/Theme.Ripple.Transparent" />
+
+        <activity android:name="com.plasticbuild.ripple.AssistantActivity"
+            android:exported="false" android:excludeFromRecents="true"
+            android:theme="@style/Theme.Ripple.Transparent"
+            android:taskAffinity="${applicationId}.assistant"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:launchMode="singleTask" />
+
+        <activity
+            android:name=".TileTriggerActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleInstance" />
+
+        <service
+            android:name=".RippleTileService"
+            android:exported="true"
+            android:icon="@drawable/cts_launcher_monochrome"
+            android:label="@string/qs_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <receiver android:name="com.plasticbuild.ripple.AppUpdateInstallReceiver" android:exported="false" />
+        <service android:name="com.plasticbuild.ripple.OfflinePackJob"
+            android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name="com.plasticbuild.ripple.WakeWordService"
+            android:exported="false" android:foregroundServiceType="microphone" />
+        <service android:name="com.plasticbuild.ripple.ChatResponseService"
+            android:exported="false" android:stopWithTask="false" android:foregroundServiceType="shortService" />
+        <service android:name="com.plasticbuild.ripple.ModelDownloadService"
+            android:exported="false" android:stopWithTask="false" android:foregroundServiceType="dataSync" />
+        <service android:name="com.plasticbuild.ripple.RustInferenceWorkerService"
+            android:exported="false" android:process=":inference" android:stopWithTask="false" />
+        <service android:name="com.plasticbuild.ripple.LocusWorkerService"
+            android:exported="false" android:process=":locus" android:stopWithTask="true" />
+        <service android:name="com.plasticbuild.ripple.RustInferenceVulkanCapabilityService"
+            android:exported="false" android:process=":inference_vulkan_capability" android:stopWithTask="true" />
+        <service android:name="com.plasticbuild.ripple.RustInferenceTaskerService"
+            android:exported="false" android:process=":overlap_tasker" android:stopWithTask="true" />
+        <service android:name=".data.SnapshotCleanupJob"
+            android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name="com.plasticbuild.ripple.ChatHistoryOptimizerJob"
+            android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name="com.plasticbuild.ripple.SnapshotAnalysisJob"
+            android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <activity android:name="com.plasticbuild.ripple.TranslateActivity"
+            android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" />
+
+            <service android:name="com.plasticbuild.ripple.DirectOrcaConversionService"
+            android:exported="false" android:process=":modelprep" android:stopWithTask="true"
+            android:enabled="${directHexagonEnabled}" />
+    </application>
+
+</manifest>

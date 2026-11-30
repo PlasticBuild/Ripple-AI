@@ -1,0 +1,38 @@
+{
+  "model": "EfficientDet Lite0 V1 INT8",
+  "license": "Apache-2.0 (embedded model metadata)",
+  "source": "https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/object_detection/android/lite-model_efficientdet_lite0_detection_metadata_1.tflite",
+  "files": [
+    {
+      "path": "efficientdet-lite0-int8.tflite",
+      "bytes": 4563519,
+      "sha256": "2e04c53bfeac0ac2a30c057c7e2a777594ce39baaac35a92f74fb1e8c4fc4e0b"
+    },
+    {
+      "path": "labelmap.txt",
+      "bytes": 661,
+      "sha256": "f8803ef7900160c629d570848dfda4175e21667bf7b71f73f8ece4938c9f2bf2"
+    }
+  ],
+  "runtime": "com.google.ai.edge.litert:litert:1.4.2",
+  "input": [
+    1,
+    320,
+    320,
+    3
+  ],
+  "input_type": "UINT8 RGB",
+  "outputs": [
+    "location",
+    "category",
+    "score",
+    "number of detections"
+  ],
+  "supported_classes": 80,
+  "label_entries": 90,
+  "score_threshold": 0.5,
+  "maximum_results": 25,
+  "cpu_threads": 2,
+  "download_required": false,
+  "on_device_only": true
+}

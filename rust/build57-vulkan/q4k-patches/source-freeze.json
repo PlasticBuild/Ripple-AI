@@ -1,0 +1,68 @@
+{
+  "frozenUtc": "2026-10-10T23:34:31.568250+00:00",
+  "compiled": false,
+  "testsExecuted": false,
+  "deviceExecuted": false,
+  "reason": "Source freeze before the root grants the shared compilation and GPU validation slot.",
+  "api": [
+    "Q4KMatrix::new(rows, cols, raw_blocks: Vec<u8>)",
+    "Q4KMatrix::{rows, cols, raw_bytes, mul_reference}",
+    "VulkanDevice::upload_q4k(&Q4KMatrix, &Cancellation) -> Result<VulkanMatrix, ComputeError>",
+    "VulkanDevice::mul uses the resident matrix format; the Q8 API is unchanged."
+  ],
+  "residentQ4KBytesPerBlock": 144,
+  "valuesPerQ4KBlock": 256,
+  "limitsUnchanged": true,
+  "providerSourceEdited": false,
+  "sourceUnitTests": 9,
+  "hardwareQ8Products": 12,
+  "hardwareQ4KProducts": 13,
+  "submittedCancellationCases": 2,
+  "numericalTolerance": "absError <= 0.0003 + 0.00002 * abs(reference)",
+  "pending": [
+    "Host unit tests",
+    "Host physical Vulkan numerical and submitted-cancel validation",
+    "Android cross compilation",
+    "Later cancellation-probe and terminal-check regression coverage"
+  ],
+  "patchSha256": "7c57f54655adb35731230be80ad21fb6a5a7591b00493f8348f4336ce80b0ccf",
+  "files": [
+    {
+      "path": "src/lib.rs",
+      "beforeSha256": "5857b5040a261f52cb3429a3da9b27fd84c048aada47ac654df61f9e4a82d0d8",
+      "afterSha256": "980eceae4b7c68e61878d3131559049ea3cd9a522d144651d8076956facc8af9",
+      "bytes": 6714
+    },
+    {
+      "path": "src/gpu.rs",
+      "beforeSha256": "e8c84d642524b1516bc2c925886f7b3fa49fa12a5aa7f8e04fac565677d14dcf",
+      "afterSha256": "43085c174c51b64c20d38d382c7541cd8c2c9d5eb8f7e579f751a94533f8bfe4",
+      "bytes": 15106
+    },
+    {
+      "path": "src/q4k.rs",
+      "beforeSha256": null,
+      "afterSha256": "d026df4ba986c246b87329bc25c5a3683ca8f17f9f05a2bc6e9bec5f04e6fe00",
+      "bytes": 7670
+    },
+    {
+      "path": "src/q4k_matmul.wgsl",
+      "beforeSha256": null,
+      "afterSha256": "48410732f375168f89cccbc028da7525790d09c11d6582b8716796f5f5ae337a",
+      "bytes": 1996
+    },
+    {
+      "path": "examples/validate.rs",
+      "beforeSha256": "77b02e2093b8b6aaef7d2cc57c700e538956280adc5f486785a1af34dc131188",
+      "afterSha256": "60f46a9b00acf9eceafecb31d97fea3ad623856b6a1b59b24cb1d88caf260e0d",
+      "bytes": 6656
+    },
+    {
+      "path": "README.md",
+      "beforeSha256": "c093866f5e6170b7357bcf516a9feddd7312ac19b767c56bf6ce0a4921f5619f",
+      "afterSha256": "ef117b3a43dcb2aefed28f4e79556b7bf6e3efe3d808075f37c6e7ff987e40b8",
+      "bytes": 4972
+    }
+  ],
+  "cargoLockSha256": "a5e4bbab90bb46e6655671c69f6a579f5266c36845101d642a7d9d359a176799"
+}

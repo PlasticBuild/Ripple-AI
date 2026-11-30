@@ -1,0 +1,30 @@
+[package]
+name = "ripple-inference-jni"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+name = "ripple_inference"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["engine"]
+engine = ["ripple-inference/mistral", "dep:jni", "dep:tokio"]
+vulkan = ["engine", "ripple-inference/vulkan", "dep:ripple-vulkan"]
+
+[dependencies]
+ripple-inference = { path = "../provider", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+jni = { version = "=0.21.1", default-features = false, optional = true }
+tokio = { version = "=1.49.0", features = ["rt-multi-thread", "time", "sync"], optional = true }
+ripple-vulkan = { path = "../../build57-vulkan", features = ["vulkan"], optional = true }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[workspace]

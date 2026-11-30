@@ -1,0 +1,4 @@
+<resources>
+    <!-- Owner's donation portal. Empty keeps Donate disabled if a destination is removed. -->
+    <string name="donation_url" translatable="false">https://ko-fi.com/plasticbuild</string>
+</resources>

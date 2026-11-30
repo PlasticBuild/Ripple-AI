@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="ripple-camera-chat" android:enabled="true" android:icon="@drawable/shortcut_camera"
+        android:shortcutShortLabel="@string/shortcut_camera" android:shortcutLongLabel="@string/shortcut_camera_long">
+        <intent android:action="com.plasticbuild.ripple.action.CAMERA_CHAT" android:targetPackage="@string/ripple_shortcut_package"
+            android:targetClass="com.plasticbuild.ripple.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="ripple-settings" android:enabled="true" android:icon="@drawable/shortcut_settings"
+        android:shortcutShortLabel="@string/shortcut_settings">
+        <intent android:action="com.plasticbuild.ripple.action.SETTINGS" android:targetPackage="@string/ripple_shortcut_package"
+            android:targetClass="com.plasticbuild.ripple.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="ripple-new-chat" android:enabled="true" android:icon="@drawable/shortcut_chat"
+        android:shortcutShortLabel="@string/shortcut_chat">
+        <intent android:action="com.plasticbuild.ripple.action.NEW_CHAT" android:targetPackage="@string/ripple_shortcut_package"
+            android:targetClass="com.plasticbuild.ripple.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="ripple-snapshots" android:enabled="true" android:icon="@drawable/shortcut_snapshots"
+        android:shortcutShortLabel="@string/shortcut_snapshots">
+        <intent android:action="com.plasticbuild.ripple.action.SNAPSHOTS" android:targetPackage="@string/ripple_shortcut_package"
+            android:targetClass="com.plasticbuild.ripple.MainActivity" />
+    </shortcut>
+</shortcuts>

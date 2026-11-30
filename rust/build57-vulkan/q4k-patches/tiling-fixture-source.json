@@ -1,0 +1,27 @@
+{
+  "createdUtc": "2026-10-11T00:08:46.3363857Z",
+  "compiled": false,
+  "executed": false,
+  "fixture": "examples/validate_tiling.rs",
+  "fixtureSha256": "e4f5128b78b035e77efd9f55f7fcd9bdbe16ff2af4882083f6a3adc9a8caf912",
+  "reviewedProviderWrapperSha256": "262eb805af46737007ace8a24794a300c01e752bfcaa9d75939bb7e09aca34f7",
+  "formats": [
+    "Q8_0",
+    "Q4_K"
+  ],
+  "rows": 5,
+  "cols": 512,
+  "batch": 601,
+  "tiles": [
+    256,
+    256,
+    89
+  ],
+  "sourceHardwareCases": 2,
+  "sourceGPUProducts": 6,
+  "tolerance": "absError <= 0.0003 + 0.00002 * abs(reference)",
+  "reference": "Independent existing f64 scalar quantized decoding and accumulation",
+  "scope": "GPU product tiling and concatenation; does not invoke the private provider wrapper",
+  "pending": "Run cargo example validate_tiling with vulkan feature under root heavy-slot GO",
+  "productionSourceEdited": false
+}

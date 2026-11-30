@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "profile": "fast",
+      "repo": "LiquidAI/LFM2.5-VL-450M",
+      "revision": "fc6221ca597f3315e4f82fc2df606783267b34ba",
+      "name": "LICENSE",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-VL-450M/resolve/fc6221ca597f3315e4f82fc2df606783267b34ba/LICENSE",
+      "bytes": 10574,
+      "sha256": "4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c"
+    },
+    {
+      "profile": "fast",
+      "repo": "LiquidAI/LFM2.5-VL-450M",
+      "revision": "fc6221ca597f3315e4f82fc2df606783267b34ba",
+      "name": "config.json",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-VL-450M/resolve/fc6221ca597f3315e4f82fc2df606783267b34ba/config.json",
+      "bytes": 2373,
+      "sha256": "ab0de32d57b83b8b0cbb4526e096cf1e8adc1d8b6a09cb55df38597866eae53f"
+    },
+    {
+      "profile": "fast",
+      "repo": "LiquidAI/LFM2.5-VL-450M",
+      "revision": "fc6221ca597f3315e4f82fc2df606783267b34ba",
+      "name": "processor_config.json",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-VL-450M/resolve/fc6221ca597f3315e4f82fc2df606783267b34ba/processor_config.json",
+      "bytes": 828,
+      "sha256": "622b75b531b3f49b1cdf4f90626c34e5ffb4f8bba2b8637807af0462398ae718"
+    },
+    {
+      "profile": "balanced",
+      "repo": "Qwen/Qwen3.5-0.8B",
+      "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "name": "LICENSE",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/2fc06364715b967f1860aea9cf38778875588b17/LICENSE",
+      "bytes": 11544,
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+    },
+    {
+      "profile": "balanced",
+      "repo": "Qwen/Qwen3.5-0.8B",
+      "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "name": "config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/2fc06364715b967f1860aea9cf38778875588b17/config.json",
+      "bytes": 2907,
+      "sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204"
+    },
+    {
+      "profile": "balanced",
+      "repo": "Qwen/Qwen3.5-0.8B",
+      "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "name": "preprocessor_config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/2fc06364715b967f1860aea9cf38778875588b17/preprocessor_config.json",
+      "bytes": 390,
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+    },
+    {
+      "profile": "quality",
+      "repo": "LiquidAI/LFM2.5-VL-3B",
+      "revision": "35a118d938ce6d123ac2d371649f24a8efb69058",
+      "name": "LICENSE",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-VL-3B/resolve/35a118d938ce6d123ac2d371649f24a8efb69058/LICENSE",
+      "bytes": 10574,
+      "sha256": "30adf9d6478191fb87f2424f63ba0728598335aaf99cd2848ef17e8e545fe94b"
+    },
+    {
+      "profile": "quality",
+      "repo": "LiquidAI/LFM2.5-VL-3B",
+      "revision": "35a118d938ce6d123ac2d371649f24a8efb69058",
+      "name": "config.json",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-VL-3B/resolve/35a118d938ce6d123ac2d371649f24a8efb69058/config.json",
+      "bytes": 5094,
+      "sha256": "68ed2ea181e1fe305a43b8d5b68e9b912f1f6fd9fcb2a3c45006077ff171cb7f"
+    },
+    {
+      "profile": "quality",
+      "repo": "LiquidAI/LFM2.5-VL-3B",
+      "revision": "35a118d938ce6d123ac2d371649f24a8efb69058",
+      "name": "processor_config.json",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-VL-3B/resolve/35a118d938ce6d123ac2d371649f24a8efb69058/processor_config.json",
+      "bytes": 828,
+      "sha256": "ad5ce6e2a0e1acefa06d409342d4d9de7c5d064d1c4bbab7401875761c193794"
+    },
+    {
+      "profile": "high_quality",
+      "repo": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "name": "LICENSE",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE",
+      "bytes": 11544,
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+    },
+    {
+      "profile": "high_quality",
+      "repo": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "name": "config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+      "bytes": 3161,
+      "sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670"
+    },
+    {
+      "profile": "high_quality",
+      "repo": "Qwen/Qwen3.5-4B",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "name": "preprocessor_config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/preprocessor_config.json",
+      "bytes": 390,
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+    },
+    {
+      "profile": "max_quality",
+      "repo": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "name": "LICENSE",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE",
+      "bytes": 11544,
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+    },
+    {
+      "profile": "max_quality",
+      "repo": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "name": "config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/config.json",
+      "bytes": 3126,
+      "sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05"
+    },
+    {
+      "profile": "max_quality",
+      "repo": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "name": "preprocessor_config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/preprocessor_config.json",
+      "bytes": 390,
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+    }
+  ],
+  "scope": "Official config/processor/license only; no tokenizer/template/weights fetched."
+}

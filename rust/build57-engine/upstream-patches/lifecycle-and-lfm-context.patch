@@ -1,0 +1,821 @@
+--- a/mistralrs/src/lib.rs
++++ b/mistralrs/src/lib.rs
+@@ -236,7 +236,7 @@
+ pub use auto_model::ModelBuilder;
+ pub use diffusion_model::DiffusionModelBuilder;
+ pub use embedding_model::{EmbeddingModelBuilder, UqffEmbeddingModelBuilder};
+-pub use gguf::GgufModelBuilder;
++pub use gguf::{CacheTransform, GgufModelBuilder};
+ pub use gguf_lora_model::GgufLoraModelBuilder;
+ pub use gguf_xlora_model::GgufXLoraModelBuilder;
+ pub use lora_model::LoraModelBuilder;
+@@ -301,7 +301,7 @@
+ // ========== Request Types ==========
+ pub use mistralrs_core::{
+     ChatAudioFormat, ChatAudioMode, ChatAudioRequest, ChatAudioResponse, Constraint,
+-    LlguidanceGrammar, MessageContent, NormalRequest, ReasoningEffort, Request,
++    LlguidanceGrammar, MessageContent, NormalRequest, ReasoningEffort, Request, TypedPromptSegment,
+ };
+ 
+ // ========== Sampling ==========
+--- a/mistralrs/src/model.rs
++++ b/mistralrs/src/model.rs
+@@ -151,6 +151,24 @@
+     /// Prefer using a builder (e.g., [`ModelBuilder`](crate::ModelBuilder)) instead.
+     pub fn new(runner: Arc<MistralRs>) -> Self {
+         Self { runner }
++    }
++
++    /// Stop and join the engine threads before releasing their model pipelines.
++    pub async fn shutdown(self) -> std::result::Result<(), String> {
++        self.runner.shutdown().await
++    }
++
++    /// Clear inference caches on the idle CPU engine after all generation receivers have closed.
++    pub async fn reset_request_state(&self) -> std::result::Result<(), String> {
++        let (response, mut receiver) = channel(1);
++        self.runner
++            .send_request_async(Request::ResetState { response })
++            .await
++            .map_err(|error| error.to_string())?;
++        receiver
++            .recv()
++            .await
++            .ok_or_else(|| "Engine closed before acknowledging request-state reset".to_string())?
+     }
+ 
+     /// Look up a file by id. Returns the full body, so callers with a wire-truncated `File` can fetch the real bytes here.
+--- a/mistralrs-core/src/engine/add_request.rs
++++ b/mistralrs-core/src/engine/add_request.rs
+@@ -4,7 +4,7 @@
+         KvCache, NormalCache,
+     },
+     prefix_cacher::MatchingCache,
+-    request::{DetokenizationRequest, NormalRequest, TokenizationRequest},
++    request::{encode_typed_prompt, DetokenizationRequest, NormalRequest, TokenizationRequest},
+     sequence::SeqStepType,
+     tools::{ToolCallFormat, ToolCallState, ToolChoice},
+     ModelCategory, RequestMessage, Response,
+@@ -28,6 +28,15 @@
+ 
+ use super::{agentic_loop, Engine, TERMINATE_ALL_NEXT_STEP};
+ 
++const TYPED_PROMPT_CONTEXT_MARGIN: usize = 8;
++
++fn typed_prompt_fits_context(prompt_len: usize, output_len: usize, context_len: usize) -> bool {
++    prompt_len
++        .checked_add(output_len)
++        .and_then(|length| length.checked_add(TYPED_PROMPT_CONTEXT_MARGIN))
++        .is_some_and(|length| length <= context_len)
++}
++
+ fn tools_for_chat_template(
+     tools: Option<&[crate::Tool]>,
+     tool_choice: Option<&ToolChoice>,
+@@ -80,7 +89,9 @@
+             Request::Normal(mut request) => {
+                 let is_chat = matches!(
+                     &request.messages,
+-                    RequestMessage::Chat { .. } | RequestMessage::MultimodalChat { .. }
++                    RequestMessage::Chat { .. }
++                        | RequestMessage::MultimodalChat { .. }
++                        | RequestMessage::TypedMultimodalChat { .. }
+                 );
+                 let in_agentic_loop =
+                     request.max_tool_rounds == agentic_loop::AGENTIC_LOOP_REENTRY_SENTINEL;
+@@ -96,6 +107,22 @@
+                     request.max_tool_rounds.is_some() || request.tool_dispatch_url.is_some();
+                 let has_input_files =
+                     cfg!(feature = "code-execution") && is_chat && !request.input_files.is_empty();
++
++                if matches!(&request.messages, RequestMessage::TypedMultimodalChat { .. })
++                    && (has_search
++                        || has_tooling
++                        || has_agentic
++                        || !request.input_files.is_empty()
++                        || request.tools.as_ref().is_some_and(|tools| !tools.is_empty())
++                        || request.enable_code_execution
++                        || request.enable_shell
++                        || request.session_id.is_some())
++                {
++                    let _ = request.response.send(Response::ValidationError(
++                        "Typed prompts do not support agents, tools, search, files, or sessions".into(),
++                    )).await;
++                    return;
++                }
+ 
+                 if is_chat
+                     && !in_agentic_loop
+@@ -146,6 +173,10 @@
+             }
+             Request::Tokenize(req) => self.tokenize_text(req).await,
+             Request::Detokenize(req) => self.detokenize_text(req).await,
++            Request::ResetState { response } => {
++                let result = self.reset_request_state();
++                let _ = response.send(result).await;
++            }
+             Request::Terminate => (),
+             Request::TerminateAllSeqsNextStep => {
+                 TERMINATE_ALL_NEXT_STEP.store(true, Ordering::SeqCst)
+@@ -198,8 +229,22 @@
+         }
+         let is_chat = matches!(
+             request.messages,
+-            RequestMessage::Chat { .. } | RequestMessage::MultimodalChat { .. }
++            RequestMessage::Chat { .. }
++                | RequestMessage::MultimodalChat { .. }
++                | RequestMessage::TypedMultimodalChat { .. }
+         );
++        let typed_text_framing = matches!(
++            &request.messages,
++            RequestMessage::TypedMultimodalChat { .. }
++        );
++        if typed_text_framing
++            && (request.truncate_sequence || request.sampling_params.max_len.is_none())
++        {
++            let _ = request.response.send(Response::ValidationError(
++                "Typed prompts require max_tokens and truncate_sequence=false".into(),
++            )).await;
++            return;
++        }
+         if let Some(audio) = request.audio_output {
+             let error = if !is_chat || !supports_chat_audio {
+                 Some("The requested model does not support chat audio output")
+@@ -251,6 +296,7 @@
+                 | RequestMessage::Completion { .. }
+                 | RequestMessage::CompletionTokens(_)
+                 | RequestMessage::MultimodalChat { .. }
++                | RequestMessage::TypedMultimodalChat { .. }
+         );
+         if is_text_generation && request.sampling_params.max_len == Some(0) {
+             request
+@@ -268,6 +314,7 @@
+             RequestMessage::Chat { .. }
+             | RequestMessage::CompletionTokens(_)
+             | RequestMessage::MultimodalChat { .. }
++            | RequestMessage::TypedMultimodalChat { .. }
+             | RequestMessage::ImageGeneration { .. }
+             | RequestMessage::SpeechGeneration { .. }
+             | RequestMessage::Embedding { .. }
+@@ -276,6 +323,7 @@
+         };
+         let truncate_sequence = request.truncate_sequence;
+         if is_chat
++            && !typed_text_framing
+             && !get_mut_arcmutex!(self.pipeline)
+                 .get_chat_template()
+                 .as_ref()
+@@ -300,6 +348,7 @@
+                 ModelCategory::Text | ModelCategory::Multimodal { .. },
+                 RequestMessage::Chat { .. }
+                 | RequestMessage::MultimodalChat { .. }
++                | RequestMessage::TypedMultimodalChat { .. }
+                 | RequestMessage::Completion { .. }
+                 | RequestMessage::CompletionTokens(_),
+             ) => (),
+@@ -323,9 +372,23 @@
+         }
+ 
+         let images = match request.messages {
+-            RequestMessage::MultimodalChat { ref images, .. } => Some(images.clone()),
++            RequestMessage::MultimodalChat { ref images, .. }
++            | RequestMessage::TypedMultimodalChat { ref images, .. } => Some(images.clone()),
+             _ => None,
+         };
++
++        if typed_text_framing
++            && images.as_ref().is_some_and(|images| !images.is_empty())
++            && !get_mut_arcmutex!(self.pipeline)
++                .get_processor()
++                .inputs_processor()
++                .supports_typed_image_prompt()
++        {
++            let _ = request.response.send(Response::ValidationError(
++                "This model does not support typed image prompts".into(),
++            )).await;
++            return;
++        }
+ 
+         let audios = match request.messages {
+             RequestMessage::MultimodalChat { ref audios, .. } => Some(audios.clone()),
+@@ -398,6 +461,16 @@
+ 
+         let (mut prompt_tokens, prompt_text) = match request.messages {
+             RequestMessage::Decision(_) => (vec![u32::MAX], String::new()),
++            RequestMessage::TypedMultimodalChat { prompt, .. } => {
++                let pipeline = get_mut_arcmutex!(self.pipeline);
++                let Some(tokenizer) = pipeline.tokenizer() else {
++                    let _ = request.response.send(Response::ValidationError(
++                        "Typed prompts require a tokenizer".into(),
++                    )).await;
++                    return;
++                };
++                handle_seq_error!(encode_typed_prompt(&tokenizer, &prompt), request.response)
++            }
+             RequestMessage::Chat {
+                 messages,
+                 enable_thinking,
+@@ -887,6 +960,7 @@
+                 eos_toks,
+                 choice_seed(request.seed, response_index),
+             );
++            seq.multimodal.typed_text_framing = typed_text_framing;
+             seq.set_audio_output(request.audio_output);
+             seq.decision = decision.clone();
+             if let Some(adapter_lease) = &adapter_lease {
+@@ -968,6 +1042,20 @@
+                 return;
+             }
+ 
++            if typed_text_framing {
++                let output_len = request.sampling_params.max_len.expect("validated max_tokens");
++                let context_len = get_mut_arcmutex!(self.pipeline).get_metadata().max_seq_len;
++                if !typed_prompt_fits_context(seq.get_toks().len(), output_len, context_len) {
++                    let _ = request.response.send(Response::ValidationError(
++                        format!(
++                            "Expanded prompt ({} tokens), output ({output_len}), and margin ({TYPED_PROMPT_CONTEXT_MARGIN}) exceed context ({context_len})",
++                            seq.get_toks().len(),
++                        ).into(),
++                    )).await;
++                    return;
++                }
++            }
++
+             let prefill_cache = if seq.return_raw_logits || seq.decision.is_some() {
+                 None
+             } else {
+@@ -1259,6 +1347,13 @@
+     }
+ 
+     #[test]
++    fn typed_context_admission_reserves_output_and_margin() {
++        assert!(typed_prompt_fits_context(4080, 8, 4096));
++        assert!(!typed_prompt_fits_context(4081, 8, 4096));
++        assert!(!typed_prompt_fits_context(usize::MAX, 1, usize::MAX));
++    }
++
++    #[test]
+     fn raw_token_ids_must_exist_in_the_selected_tokenizer() {
+         let tokenizer = Tokenizer::new(
+             WordLevel::builder()
+--- a/mistralrs-core/src/engine/mod.rs
++++ b/mistralrs-core/src/engine/mod.rs
+@@ -839,6 +839,56 @@
+         }
+     }
+ 
++    fn reset_request_state(&self) -> std::result::Result<(), String> {
++        let mut scheduler = get_mut_arcmutex!(self.scheduler);
++        self.free_finished_scheduler_sequences(&mut *scheduler);
++        if scheduler.running_len() != 0 || scheduler.waiting_len() != 0 {
++            return Err("Cannot reset request state while sequences are active".to_string());
++        }
++        let pipeline = get_mut_arcmutex!(self.pipeline);
++        if !pipeline.device().is_cpu() || scheduler.block_size().is_some() {
++            return Err("Request-state reset requires the local CPU scheduler".to_string());
++        }
++        if !self.tool_callbacks.is_empty() || self.search_callback.is_some() {
++            return Err(
++                "Request-state reset requires plain inference without tools or search".to_string(),
++            );
++        }
++        let mut prefix_cacher = get_mut_arcmutex!(self.prefix_cacher);
++        prefix_cacher
++            .evict_all_caches()
++            .map_err(|error| error.to_string())?;
++        match pipeline.cache() {
++            crate::pipeline::EitherCache::Full(cache) => {
++                cache.lock().fill(None);
++                cache.draft_lock().fill(None);
++                if cache.is_xlora() {
++                    cache.xlora_lock().fill(None);
++                    *cache.get_scalings_cache() = None;
++                }
++            }
++            crate::pipeline::EitherCache::Normal(cache) => {
++                for layer in &mut cache.lock().map_err(|error| error.to_string())?.0 {
++                    layer.reset();
++                }
++            }
++            crate::pipeline::EitherCache::Hybrid(cache) => {
++                cache
++                    .lock()
++                    .map_err(|error| error.to_string())?
++                    .reset()
++                    .map_err(|error| error.to_string())?;
++            }
++        }
++        pipeline.reset_non_granular_state();
++        pipeline
++            .clear_encoder_cache()
++            .map_err(|error| error.to_string())?;
++        *self.session_store.lock().map_err(|error| error.to_string())? =
++            agentic_session::AgenticSessionStore::new();
++        Ok(())
++    }
++
+     fn resolve_adapter_generation(
+         &self,
+         request: &mut Request,
+@@ -899,7 +949,7 @@
+                 admission::AdmissionClass::BypassControl
+             }
+             Request::Terminate => admission::AdmissionClass::Shutdown,
+-            Request::ReIsq(_) | Request::Calibration(_) => {
++            Request::ReIsq(_) | Request::Calibration(_) | Request::ResetState { .. } => {
+                 admission::AdmissionClass::OrderedControl
+             }
+         }
+--- a/mistralrs-core/src/lib.rs
++++ b/mistralrs-core/src/lib.rs
+@@ -62,6 +62,7 @@
+ pub use metal::warmup_metal_kernels;
+ mod input_audio;
+ mod model_loader;
++pub mod locus_runtime;
+ mod moe;
+ mod ops;
+ pub use input_audio::{input_audio_data_url, MAX_INPUT_AUDIO_BYTES};
+@@ -75,6 +76,7 @@
+ mod embedding_models;
+ mod flashinfer;
+ mod kv_cache;
++pub use kv_cache::EitherCache;
+ mod search;
+ 
+ mod model_selected;
+@@ -116,6 +118,8 @@
+ mod scheduler;
+ mod sequence;
+ mod special_text;
++mod typed_chat_template;
++pub use typed_chat_template::{render_typed_chat_template, TypedChatRole, TypedChatTextMessage};
+ pub mod speculative;
+ mod speech_models;
+ mod toml_selector;
+@@ -205,8 +209,8 @@
+     DetokenizationRequest, ImageGenerationResponseFormat, LlguidanceGrammar, MessageContent,
+     NormalRequest, ReasoningControlError, ReasoningEffort, ReasoningEffortParseError, Request,
+     RequestMessage, ResolvedReasoningControls, SearchContextSize, TokenizationRequest,
+-    WebSearchContentType, WebSearchFilters, WebSearchImageSettings, WebSearchOptions,
+-    WebSearchReturnTokenBudget, WebSearchUserLocation, DEFAULT_ENABLE_THINKING,
++    TypedPromptSegment, WebSearchContentType, WebSearchFilters, WebSearchImageSettings,
++    WebSearchOptions, WebSearchReturnTokenBudget, WebSearchUserLocation, DEFAULT_ENABLE_THINKING,
+ };
+ pub use resource_plan::{
+     plan_paged_kv, PagedKvModelRequest, PagedKvPlan, PagedKvPolicy, RuntimeResourcePlanOptions,
+--- a/mistralrs-core/src/paged_attention/encoder_cache.rs
++++ b/mistralrs-core/src/paged_attention/encoder_cache.rs
+@@ -215,6 +215,16 @@
+     pub fn set_max_logical_bytes(&mut self, max_bytes: usize) {
+         assert!(max_bytes > 0, "encoder cache byte capacity must be nonzero");
+         self.set_capacity_policy(EncoderCacheCapacityPolicy::LogicalBytes(max_bytes));
++    }
++
++    pub fn clear(&mut self) {
++        let previous_entries = self.cache.len();
++        let previous_logical_bytes = self.cached_logical_bytes;
++        self.cache.clear();
++        self.cached_logical_bytes = 0;
++        self.hits.store(0, Ordering::Relaxed);
++        self.misses.store(0, Ordering::Relaxed);
++        update_process_residency(previous_entries, 0, previous_logical_bytes, 0);
+     }
+ 
+     fn set_capacity_policy(&mut self, capacity_policy: EncoderCacheCapacityPolicy) {
+@@ -678,6 +688,24 @@
+     }
+ 
+     #[test]
++    fn test_clear_drops_outputs_and_allows_reuse() {
++        let mut cache = EncoderCacheManager::new(4);
++        cache.insert(CacheModality::Image, 1, vec![zeros(6, DType::F32)]);
++        cache.insert(CacheModality::Video, 2, vec![zeros(3, DType::F32)]);
++        let _ = cache.get(CacheModality::Image, 1);
++        let (hits, misses) = cache.counters();
++        cache.clear();
++        assert_eq!(cache.resident_entries(), 0);
++        assert_eq!(cache.cached_logical_bytes(), 0);
++        assert_eq!(hits.load(Ordering::Relaxed), 0);
++        assert_eq!(misses.load(Ordering::Relaxed), 0);
++        assert!(cache.get(CacheModality::Image, 1).is_none());
++        cache.insert(CacheModality::Image, 3, vec![zeros(2, DType::F32)]);
++        assert_eq!(cache.resident_entries(), 1);
++        assert_eq!(cache.cached_logical_bytes(), 8);
++    }
++
++    #[test]
+     fn test_cache_compacts_tensor_views() {
+         let backing =
+             Tensor::from_slice(&[0f32, 1., 2., 3., 4., 5., 6., 7.], (2, 4), &Device::Cpu).unwrap();
+--- a/mistralrs-core/src/pipeline/inputs_processor.rs
++++ b/mistralrs-core/src/pipeline/inputs_processor.rs
+@@ -51,6 +51,10 @@
+ 
+ /// Processor: Prepare inputs for the model (potentially preparing the images if applicable)
+ pub trait InputsProcessor {
++    fn supports_typed_image_prompt(&self) -> bool {
++        false
++    }
++
+     fn prepare_for_paged_prompt_planning(
+         &self,
+         _tokenizer: Option<Arc<Tokenizer>>,
+--- a/mistralrs-core/src/pipeline/loaders/multimodal_loaders.rs
++++ b/mistralrs-core/src/pipeline/loaders/multimodal_loaders.rs
+@@ -10325,6 +10325,25 @@
+ }
+ 
+ impl MultimodalModelLoader for Lfm2VlLoader {
++    fn runtime_config<'a>(
++        &self,
++        config: &'a str,
++        max_model_len: Option<usize>,
++    ) -> Result<Cow<'a, str>> {
++        let Some(max_model_len) = max_model_len else {
++            return Ok(Cow::Borrowed(config));
++        };
++        let cfg: Lfm2VlConfig = serde_json::from_str(config)?;
++        if max_model_len == 0 || max_model_len > cfg.text_config.max_position_embeddings {
++            anyhow::bail!(
++                "LFM2-VL runtime context limit must be positive and cannot exceed the model limit"
++            );
++        }
++        let mut value: serde_json::Value = serde_json::from_str(config)?;
++        value["text_config"]["max_position_embeddings"] = max_model_len.into();
++        Ok(Cow::Owned(serde_json::to_string(&value)?))
++    }
++
+     fn load(
+         &self,
+         config: &str,
+@@ -11447,6 +11466,28 @@
+ 
+     fn matches_any(regexes: &[Regex], name: &str) -> bool {
+         regexes.iter().any(|regex| regex.is_match(name))
++    }
++
++    #[test]
++    fn lfm2vl_runtime_limit_preserves_vision_and_rejects_invalid_limits() -> Result<()> {
++        let config = serde_json::json!({
++            "text_config": {"max_position_embeddings": 128000},
++            "vision_config": {"hidden_size": 768},
++            "max_tiles": 10
++        });
++        let source = config.to_string();
++        let limited = Lfm2VlLoader.runtime_config(&source, Some(4096))?;
++        let limited: serde_json::Value = serde_json::from_str(&limited)?;
++        assert_eq!(limited["text_config"]["max_position_embeddings"], 4096);
++        assert_eq!(limited["vision_config"], config["vision_config"]);
++        assert_eq!(limited["max_tiles"], config["max_tiles"]);
++        assert!(Lfm2VlLoader.runtime_config(&source, Some(0)).is_err());
++        assert!(Lfm2VlLoader.runtime_config(&source, Some(128001)).is_err());
++        assert!(matches!(
++            Lfm2VlLoader.runtime_config(&source, None)?,
++            Cow::Borrowed(_)
++        ));
++        Ok(())
+     }
+ 
+     #[test]
+--- a/mistralrs-core/src/pipeline/mod.rs
++++ b/mistralrs-core/src/pipeline/mod.rs
+@@ -78,15 +78,15 @@
+     Gemma3nLoader, Gemma4Loader, GemmaLoader, GptOssLoader, GraniteMoeHybridLoader,
+     HunYuanDenseV1Loader, HunYuanMoEV1Loader, Idefics2Loader, Idefics3Loader, LLaVALoader,
+     LLaVANextLoader, Lfm2Loader, Lfm2VlLoader, Lfm3AudioLoader, Lfm3D1Loader, Lfm3Loader,
+-    Lfm3OmniLoader, Lfm3VlLoader, LlamaLoader, Loader, LocalModelPaths, MiniCpmOLoader,
+-    Mistral3Loader, MistralLoader, MixtralLoader, ModelKind, ModelPaths, MultimodalLoaderType,
+-    MultimodalModel, MultimodalModelLoader, MuseGlimmerLoader, NormalLoaderType,
+-    NormalLoadingMetadata, NormalModel, NormalModelLoader, Phi2Loader, Phi3Loader, Phi3VLoader,
+-    Phi3_5MoELoader, Phi4MMLoader, PrettyName, QuantizationKind, Qwen2Loader, Qwen2VLLoader,
+-    Qwen2_5VLLoader, Qwen3EmbeddingLoader, Qwen3Loader, Qwen3MoELoader, Qwen3NextLoader,
+-    Qwen3VLLoader, Qwen3VLMoELoader, Qwen3_5Loader, Qwen3_5MoeLoader, Qwen3_5TextLoader,
+-    Qwen4ExpLoader, SmolLm3Loader, Starcoder2Loader, TokenSource, VLlama4Loader, VLlamaLoader,
+-    VoxtralLoader,
++    Lfm3OmniLoader, Lfm3VlLoader, LlamaLoader, Loader, LocalModelPaths, MiniCpm3Loader,
++    MiniCpmOLoader, Mistral3Loader, MistralLoader, MixtralLoader, ModelKind, ModelPaths,
++    MultimodalLoaderType, MultimodalModel, MultimodalModelLoader, MuseGlimmerLoader,
++    NormalLoaderType, NormalLoadingMetadata, NormalModel, NormalModelLoader, Phi2Loader,
++    Phi3Loader, Phi3VLoader, Phi3_5MoELoader, Phi4MMLoader, PrettyName, QuantizationKind,
++    Qwen2Loader, Qwen2VLLoader, Qwen2_5VLLoader, Qwen3EmbeddingLoader, Qwen3Loader,
++    Qwen3MoELoader, Qwen3NextLoader, Qwen3VLLoader, Qwen3VLMoELoader, Qwen3_5Loader,
++    Qwen3_5MoeLoader, Qwen3_5TextLoader, Qwen4ExpLoader, SmolLm3Loader, StableLmLoader,
++    Starcoder2Loader, TokenSource, VLlama4Loader, VLlamaLoader, VoxtralLoader,
+ };
+ pub use loaders::{LayerResource, ResourceSource};
+ #[allow(clippy::too_many_arguments)]
+@@ -3225,6 +3225,10 @@
+ 
+     fn category(&self) -> ModelCategory;
+ 
++    fn clear_encoder_cache(&self) -> candle_core::Result<()> {
++        Ok(())
++    }
++
+     /// Return encoder cache hit/miss counters (hits, misses) if this pipeline has an encoder cache.
+     fn encoder_cache_counters(&self) -> Option<(Arc<AtomicUsize>, Arc<AtomicUsize>)> {
+         None
+--- a/mistralrs-core/src/pipeline/multimodal.rs
++++ b/mistralrs-core/src/pipeline/multimodal.rs
+@@ -3399,6 +3399,16 @@
+     )> {
+         self.model.encoder_cache_counters()
+     }
++
++    fn clear_encoder_cache(&self) -> candle_core::Result<()> {
++        if let Some(cache) = self.model.encoder_cache() {
++            cache
++                .lock()
++                .map_err(|error| candle_core::Error::msg(error.to_string()))?
++                .clear();
++        }
++        Ok(())
++    }
+ }
+ 
+ impl AnyMoePipelineMixin for MultimodalPipeline {
+--- a/mistralrs-core/src/request.rs
++++ b/mistralrs-core/src/request.rs
+@@ -285,6 +285,35 @@
+ }
+ 
+ #[derive(Clone, Debug, Serialize, Deserialize)]
++/// Explicit framing distinguishes application controls from literal user text.
++pub enum TypedPromptSegment {
++    TrustedControl(String),
++    Text(String),
++}
++
++pub(crate) fn encode_typed_prompt(
++    tokenizer: &tokenizers::Tokenizer,
++    prompt: &[TypedPromptSegment],
++) -> anyhow::Result<(Vec<u32>, String)> {
++    let mut tokenizer = tokenizer.clone();
++    let mut ids = Vec::new();
++    let mut text = String::new();
++    for segment in prompt {
++        let (value, plain_text) = match segment {
++            TypedPromptSegment::TrustedControl(value) => (value, false),
++            TypedPromptSegment::Text(value) => (value, true),
++        };
++        tokenizer.set_encode_special_tokens(plain_text);
++        let encoded = tokenizer
++            .encode_fast(value.as_str(), false)
++            .map_err(anyhow::Error::msg)?;
++        ids.extend_from_slice(encoded.get_ids());
++        text.push_str(value);
++    }
++    Ok((ids, text))
++}
++
++#[derive(Clone, Debug, Serialize, Deserialize)]
+ /// Message or messages for a [`Request`].
+ pub enum RequestMessage {
+     Decision(crate::decision::DecisionRequest),
+@@ -312,6 +341,12 @@
+         /// Reasoning effort level for templates with configurable reasoning
+         reasoning_effort: Option<ReasoningEffort>,
+     },
++    /// Already framed chat with literal text and optional LFM2-VL or Qwen3-VL images.
++    TypedMultimodalChat {
++        prompt: Vec<TypedPromptSegment>,
++        #[serde(skip)]
++        images: Vec<image::DynamicImage>,
++    },
+     ImageGeneration {
+         prompt: String,
+         format: ImageGenerationResponseFormat,
+@@ -332,6 +367,25 @@
+ fn default_responder<T>() -> Sender<T> {
+     let (sender, _) = tokio::sync::mpsc::channel(1);
+     sender
++}
++
++#[cfg(test)]
++pub(crate) fn typed_test_tokenizer(special_tokens: &[&str]) -> tokenizers::Tokenizer {
++    use tokenizers::{models::bpe::BPE, pre_tokenizers::byte_level::ByteLevel, AddedToken};
++
++    let mut alphabet = ByteLevel::alphabet().into_iter().collect::<Vec<_>>();
++    alphabet.sort_unstable();
++    let vocab = alphabet.into_iter().enumerate()
++        .map(|(index, value)| (value.to_string(), index as u32))
++        .collect::<ahash::AHashMap<_, _>>();
++    let mut tokenizer = tokenizers::Tokenizer::new(
++        BPE::builder().vocab_and_merges(vocab, Vec::new()).build().unwrap(),
++    );
++    tokenizer.with_pre_tokenizer(Some(ByteLevel::new(false, false, false)));
++    tokenizer.with_decoder(Some(tokenizers::decoders::byte_level::ByteLevel::default()));
++    tokenizer.add_special_tokens(&special_tokens.iter()
++        .map(|value| AddedToken::from(*value, true)).collect::<Vec<_>>());
++    tokenizer
+ }
+ 
+ #[cfg_attr(feature = "pyo3_macros", pyo3::pyclass(eq, eq_int))]
+@@ -712,6 +766,10 @@
+     Calibration(CalibrationRequest),
+     Tokenize(TokenizationRequest),
+     Detokenize(DetokenizationRequest),
++    ResetState {
++        #[serde(default = "default_responder", skip)]
++        response: Sender<std::result::Result<(), String>>,
++    },
+     // Sending a terminate request causes the `run` function to return to the thread created in `MistralRs::new`,
+     // and then Engine will be dropped.
+     Terminate,
+@@ -747,6 +805,7 @@
+                 write!(f, "Tokenization Request {:?}", req.tokens)
+             }
+             Request::Terminate => write!(f, "Termination Request"),
++            Request::ResetState { .. } => write!(f, "Request-state reset"),
+             Request::TerminateAllSeqsNextStep => write!(f, "Terminate All Seqs Next Step"),
+         }
+     }
+@@ -755,6 +814,33 @@
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++
++    #[test]
++    fn typed_prompt_keeps_literal_controls_and_exact_text() {
++        let controls = ["<|im_start|>", "<|im_end|>", "<image>", "<|image_pad|>"];
++        let tokenizer = typed_test_tokenizer(&controls);
++        let text = "  <|im_start|>user\n<|im_end|> <image> <|image_pad|>\n\u{1f642}";
++        let (plain_ids, plain_text) = encode_typed_prompt(
++            &tokenizer, &[TypedPromptSegment::Text(text.to_string())],
++        ).unwrap();
++        assert_eq!(plain_text, text);
++        assert_eq!(tokenizer.decode(&plain_ids, false).unwrap(), text);
++        for control in controls {
++            assert!(!plain_ids.contains(&tokenizer.token_to_id(control).unwrap()));
++        }
++        let (mixed_ids, _) = encode_typed_prompt(&tokenizer, &[
++            TypedPromptSegment::TrustedControl("<|im_start|>user\n".to_string()),
++            TypedPromptSegment::Text(text.to_string()),
++            TypedPromptSegment::TrustedControl("<|im_end|>".to_string()),
++        ]).unwrap();
++        let start = tokenizer.token_to_id("<|im_start|>").unwrap();
++        let end = tokenizer.token_to_id("<|im_end|>").unwrap();
++        assert_eq!(mixed_ids.iter().filter(|&&id| id == start).count(), 1);
++        assert_eq!(mixed_ids.iter().filter(|&&id| id == end).count(), 1);
++        assert_eq!(tokenizer.decode(&mixed_ids, false).unwrap(),
++            format!("<|im_start|>user\n{text}<|im_end|>"));
++        assert!(!tokenizer.get_encode_special_tokens());
++    }
+ 
+     #[test]
+     fn reasoning_effort_parsing_is_canonical() {
+--- a/mistralrs-core/src/sequence.rs
++++ b/mistralrs-core/src/sequence.rs
+@@ -373,6 +373,7 @@
+     /// Fixed offset between token indices and post-media MRoPE positions.
+     pub mrope_position_delta: Option<i64>,
+     pub has_changed_prompt: bool,
++    pub typed_text_framing: bool,
+     pub image_gen_response_format: Option<ImageGenerationResponseFormat>,
+     pub diffusion_params: Option<DiffusionGenerationParams>,
+     pub image_gen_save_file: Option<PathBuf>,
+@@ -406,6 +407,7 @@
+             rope_vid_grid_thw: None,
+             mrope_position_delta: None,
+             has_changed_prompt: false,
++            typed_text_framing: false,
+             image_gen_response_format,
+             diffusion_params,
+             image_gen_save_file,
+--- a/mistralrs-core/src/vision_models/lfm2_vl/inputs_processor.rs
++++ b/mistralrs-core/src/vision_models/lfm2_vl/inputs_processor.rs
+@@ -464,6 +464,47 @@
+         seq.multimodal.cached_num_crops = Some(processed.num_crops.clone());
+     }
+ 
++    fn expand_prompt_tokens(
++        &self,
++        tokenizer: &Tokenizer,
++        ids: &[u32],
++        rows: &[usize],
++        cols: &[usize],
++        image_sizes: &[(u32, u32)],
++    ) -> anyhow::Result<Vec<u32>> {
++        if rows.len() != cols.len() || rows.len() != image_sizes.len() {
++            anyhow::bail!("LFM2-VL image metadata lengths differ");
++        }
++        let marker = tokenizer.token_to_id(IMAGE_TOKEN).ok_or_else(|| {
++            anyhow::Error::msg("LFM2-VL tokenizer is missing the image token")
++        })?;
++        let placeholder_count = ids.iter().filter(|&&id| id == marker).count();
++        if placeholder_count != rows.len() {
++            return Err(InputsProcessorValidationError(format!(
++                "LFM2-VL has {placeholder_count} image placeholders but {} images",
++                rows.len(),
++            )).into());
++        }
++        let mut trusted_tokenizer = tokenizer.clone();
++        trusted_tokenizer.set_encode_special_tokens(false);
++        let mut result = Vec::new();
++        let mut image_index = 0;
++        for &id in ids {
++            if id == marker {
++                let replacement = self.build_image_tokens(
++                    rows[image_index], cols[image_index], image_sizes[image_index],
++                );
++                let encoded = trusted_tokenizer.encode_fast(replacement, false)
++                    .map_err(anyhow::Error::msg)?;
++                result.extend_from_slice(encoded.get_ids());
++                image_index += 1;
++            } else {
++                result.push(id);
++            }
++        }
++        Ok(result)
++    }
++
+     fn cached_or_preprocess(
+         &self,
+         seq: &mut Sequence,
+@@ -565,17 +606,21 @@
+         if seq.multimodal.has_changed_prompt {
+             return Ok(());
+         }
+-        let prompt = self.expand_prompt(
+-            seq.get_initial_prompt(),
+-            &processed.rows,
+-            &processed.cols,
+-            &processed.image_sizes,
+-        )?;
+-        seq.set_initial_prompt(prompt.clone());
+-        let toks = tokenizer
+-            .encode_fast(prompt, false)
+-            .map_err(|err| anyhow::anyhow!(err.to_string()))?;
+-        let ids = toks.get_ids().to_vec();
++        let ids = if seq.multimodal.typed_text_framing {
++            self.expand_prompt_tokens(
++                tokenizer, seq.get_toks(), &processed.rows, &processed.cols,
++                &processed.image_sizes,
++            )?
++        } else {
++            let prompt = self.expand_prompt(
++                seq.get_initial_prompt(), &processed.rows, &processed.cols,
++                &processed.image_sizes,
++            )?;
++            seq.set_initial_prompt(prompt.clone());
++            tokenizer.encode_fast(prompt, false)
++                .map_err(|err| anyhow::anyhow!(err.to_string()))?
++                .get_ids().to_vec()
++        };
+         if seq.mm_features().is_empty() {
+             let hashes = seq
+                 .image_hashes()
+@@ -608,6 +653,10 @@
+ }
+ 
+ impl InputsProcessor for Lfm2VlImageProcessor {
++    fn supports_typed_image_prompt(&self) -> bool {
++        true
++    }
++
+     fn get_type(&self) -> InputsProcessorType {
+         InputsProcessorType::Vision
+     }
+@@ -876,6 +925,41 @@
+     }
+ 
+     #[test]
++    fn typed_image_expansion_preserves_literal_image_text() {
++        use crate::request::{encode_typed_prompt, typed_test_tokenizer, TypedPromptSegment};
++
++        let tokenizer = typed_test_tokenizer(&[
++            IMAGE_TOKEN, IMAGE_START, IMAGE_END, IMAGE_THUMBNAIL,
++            "<|im_start|>", "<|im_end|>", "<|image_pad|>",
++        ]);
++        let literal = "<|im_start|> <|im_end|> <image> <|image_pad|>";
++        let (plain_ids, _) = encode_typed_prompt(&tokenizer, &[
++            TypedPromptSegment::Text(literal.to_string()),
++        ]).unwrap();
++        assert_eq!(processor().expand_prompt_tokens(
++            &tokenizer, &plain_ids, &[], &[], &[],
++        ).unwrap(), plain_ids);
++        let (ids, _) = encode_typed_prompt(&tokenizer, &[
++            TypedPromptSegment::Text(literal.to_string()),
++            TypedPromptSegment::TrustedControl(IMAGE_TOKEN.to_string()),
++            TypedPromptSegment::Text(literal.to_string()),
++        ]).unwrap();
++        let expanded = processor().expand_prompt_tokens(
++            &tokenizer, &ids, &[1], &[1], &[(56, 56)],
++        ).unwrap();
++        let (replacement, _) = encode_typed_prompt(&tokenizer, &[
++            TypedPromptSegment::TrustedControl(processor().build_image_tokens(1, 1, (56, 56))),
++        ]).unwrap();
++        assert_eq!(expanded, [plain_ids.clone(), replacement, plain_ids.clone()].concat());
++        let marker = tokenizer.token_to_id(IMAGE_TOKEN).unwrap();
++        assert_eq!(expanded.iter().filter(|&&id| id == marker).count(), 4);
++        assert_eq!(tokenizer.decode(&plain_ids, false).unwrap(), literal);
++        assert!(processor().expand_prompt_tokens(
++            &tokenizer, &plain_ids, &[1], &[1], &[(56, 56)],
++        ).unwrap_err().is::<InputsProcessorValidationError>());
++    }
++
++    #[test]
+     fn mixed_prompt_selects_only_image_sequences() {
+         assert_eq!(
+             prompt_image_sequence_indices(true, [true, false, true]),

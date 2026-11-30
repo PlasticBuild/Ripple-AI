@@ -1,0 +1,33 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+# Android build outputs
+*.apk
+*.aab
+*.dm
+/app/release/
+
+# Local browser fixture dependencies and output
+/validation/node_modules/
+/validation/profiles/
+/validation/reports/
+
+# Rebuild optional native inference from the pinned source script.
+/app/src/main/jniLibs/*/libripple_vision.so
+/app/src/debug/jniLibs/*/libripple_vision.so
+
+# Locally generated promotion records are explicitly pinned into the signed snapshot.
+/native/direct-hexagon/RELEASE-PROMOTION.json
+/native/direct-hexagon/UNQUALIFIED-QUALIFICATION.json

@@ -1,0 +1,2 @@
+-keep class com.plasticbuild.ripple.GenieXNativeBridge { *; }
+-keep interface com.plasticbuild.ripple.GenieXNativeBridge$TokenCallback { *; }

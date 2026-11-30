@@ -1,0 +1,584 @@
+{
+  "schema": 1,
+  "passed": true,
+  "version": "157.0.20261005135250",
+  "releaseSourceRevision": "737ec77d798755890b062aab541a90d6c75afd19",
+  "sourceRevisionKind": "Mercurial",
+  "recordedUtc": "2026-10-09T11:01:10Z",
+  "artifacts": [
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250.pom",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a/157.0.20261005135250/geckoview-arm64-v8a-157.0.20261005135250.pom",
+      "bytes": 3927,
+      "sha256": "54600fee528c408bd4d8619383ed4d168c26145f764202f960f0a96767ed35a8",
+      "sha512": "cac943651e0f93e520ad45062d4ca14f1a97824440a93a77619a66b03fd5183cbd7d63a4d23dbae443f9f59b393079941666bcb8a64866da70fa7378e9273aca",
+      "sha1": "9bb677104c7bd39784817afa2070dd1e4a9751f5",
+      "publisherChecksums": {
+        "sha256": "54600fee528c408bd4d8619383ed4d168c26145f764202f960f0a96767ed35a8"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250.module",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a/157.0.20261005135250/geckoview-arm64-v8a-157.0.20261005135250.module",
+      "bytes": 5012,
+      "sha256": "e3f4b6b076f4c1771b7ea21b96b06a1b2a2c078b69ef93e7da80bafdf0dc2268",
+      "sha512": "ac7df1366d7ee8f5e6cb7aea943fae37e641f08b6b36e126be25be568cb487c44b101b586171d6b99990e206c123968ea23b29cfd3c249f75608b334dc007f08",
+      "sha1": "fbaf7f140d26ca37f58f36157d5de60f23ffe970",
+      "publisherChecksums": {
+        "sha256": "e3f4b6b076f4c1771b7ea21b96b06a1b2a2c078b69ef93e7da80bafdf0dc2268"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250-sources.jar",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a/157.0.20261005135250/geckoview-arm64-v8a-157.0.20261005135250-sources.jar",
+      "bytes": 887966,
+      "sha256": "278bdd1a453b932088e312289c5f658addf65f8613e4657be3dfabbe58cf245d",
+      "sha512": "f2f3d44a98c19375e032e89fc9140ac5fe7af82c862aabfed79ff6851161ec8b5347e8c68a8affcde52bc3700dd701e96e885557313bb8ecbe21d4acd0ada5e2",
+      "sha1": "5930ef962ca5e42faba2063dc3a5f71d22a119a2",
+      "publisherChecksums": {
+        "sha1": "5930ef962ca5e42faba2063dc3a5f71d22a119a2"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250.pom",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-x86_64/157.0.20261005135250/geckoview-x86_64-157.0.20261005135250.pom",
+      "bytes": 3924,
+      "sha256": "e56bab06d1db98ec5e909b19082562236d044f6d3154525cc343b2d432d113be",
+      "sha512": "49ded0293e04db9994ee2ef68e8037d030d982c21ae04550afee5eeebe950fe512079668532902be57ec271a81db76ca97984e7612c0b398b6f9557bc61bb1df",
+      "sha1": "fd630ede7f50967041c24b8d06b224e5de48a488",
+      "publisherChecksums": {
+        "sha256": "e56bab06d1db98ec5e909b19082562236d044f6d3154525cc343b2d432d113be"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250.module",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-x86_64/157.0.20261005135250/geckoview-x86_64-157.0.20261005135250.module",
+      "bytes": 4991,
+      "sha256": "2f42fa28cbd12ac0f6f523f6331a16afeff8b5140b366995f2d9cc106562557b",
+      "sha512": "2685b68ac2aa6e0fa66691498e5e39db3e623ea9b0a1bf17cbf3cc021ed9ec0b5ee5e2741cdd66db421105f28ac0a0206a7d1d8ff25206b929a1e5f39b661a45",
+      "sha1": "6035dbd5120a1be58cb7b24aa62699f56567ce3a",
+      "publisherChecksums": {
+        "sha256": "2f42fa28cbd12ac0f6f523f6331a16afeff8b5140b366995f2d9cc106562557b"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250-sources.jar",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-x86_64/157.0.20261005135250/geckoview-x86_64-157.0.20261005135250-sources.jar",
+      "bytes": 887995,
+      "sha256": "eb4f25d9b57ac709c5c59c5203058d47b86ded1927fcec1796e2b0796c4b10f0",
+      "sha512": "50235e9debbd56b20cab42ae1201a2160201f2ac78ecd12e8fb3d128a8882108669907e9c4151ca0467064b06459cd76d0a156b5721e080020f90f9765564021",
+      "sha1": "1b058391989aa06f764ed19e19ea2a22cd278750",
+      "publisherChecksums": {
+        "sha1": "1b058391989aa06f764ed19e19ea2a22cd278750"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250.aar",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a/157.0.20261005135250/geckoview-arm64-v8a-157.0.20261005135250.aar",
+      "bytes": 90433476,
+      "sha256": "ca83e82e11a15d0881b02206a67a9e0b7210a142fd0f281e8d018e4ae849d9b4",
+      "sha512": "512332a7a2d7e2f5232a6a8c1ed86b2e65e9c91375993d0b608a5494fc4129be82be283fac8f10bcab014e7b8fe2ebd9b4278aa005a48ae3194a9a92256f4929",
+      "sha1": "46396fc13433ea17f1564d9aeb86bb079ad2f3c0",
+      "publisherChecksums": {
+        "sha256": "ca83e82e11a15d0881b02206a67a9e0b7210a142fd0f281e8d018e4ae849d9b4",
+        "sha512": "512332a7a2d7e2f5232a6a8c1ed86b2e65e9c91375993d0b608a5494fc4129be82be283fac8f10bcab014e7b8fe2ebd9b4278aa005a48ae3194a9a92256f4929"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250.aar",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-x86_64/157.0.20261005135250/geckoview-x86_64-157.0.20261005135250.aar",
+      "bytes": 95432347,
+      "sha256": "b8252f275e2d0b56b45d0ef2a6856a18421716aeeaa2a71cabc3c553a314434f",
+      "sha512": "4cabb58b4bea947119b02f4936be17bef1753bd33467b5f95d5382d86f6a7b070bf38c40fdee0bb6699961e9a316ce751c3a4f3e621912d7b4d97132691b387f",
+      "sha1": "30b64b41075f658ca3d541d1aeb86477be1b8680",
+      "publisherChecksums": {
+        "sha256": "b8252f275e2d0b56b45d0ef2a6856a18421716aeeaa2a71cabc3c553a314434f",
+        "sha512": "4cabb58b4bea947119b02f4936be17bef1753bd33467b5f95d5382d86f6a7b070bf38c40fdee0bb6699961e9a316ce751c3a4f3e621912d7b4d97132691b387f"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "firefox-157.0.source.tar.xz",
+      "url": "https://archive.mozilla.org/pub/firefox/releases/157.0/source/firefox-157.0.source.tar.xz",
+      "bytes": 813871236,
+      "sha256": "259c564dd4bbd56bbe8a9a6cf001fc8812853567fd3a78e77c9ddf10d7d4e982",
+      "sha512": "d0c1788102904fe83bfbeecdbdfbd4033743e9bb791ff7063ca4a2a72146c722e0c87fb7531b32be9491f5b1529960364197150c27742e0aea3cefcd13ed0dde",
+      "sha1": "5078ed007d33b1ca83972a5af54d085090ed2985",
+      "publisherChecksums": {
+        "sha512": "d0c1788102904fe83bfbeecdbdfbd4033743e9bb791ff7063ca4a2a72146c722e0c87fb7531b32be9491f5b1529960364197150c27742e0aea3cefcd13ed0dde"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "mozilla-third-party-license.html",
+      "url": "https://hg.mozilla.org/releases/mozilla-release/raw-file/737ec77d798755890b062aab541a90d6c75afd19/toolkit/content/license.html",
+      "bytes": 343691,
+      "sha256": "254d8bf132427da65f8a83f38788ecc5d3cecd5b0a546d6d0967c1e6de32fdf9",
+      "sha512": "6d4370034a13abfc832044dea972d8c1462a5be63247136d513156765a412a6a375a89ab2ed10534dd33a549534ab6079c65390d5cdbcd08139fb67e64e2f2f5",
+      "sha1": "93a1bdc7289d19779889eaff92b08c1a67765050",
+      "publisherChecksums": {},
+      "publisherVerified": false
+    },
+    {
+      "file": "mozilla-source-LICENSE.txt",
+      "url": "https://hg.mozilla.org/releases/mozilla-release/raw-file/737ec77d798755890b062aab541a90d6c75afd19/LICENSE",
+      "bytes": 389,
+      "sha256": "a799adf18bfb1911f16086dc0e2a6d1cd0e31272f47e7ee6841b465b74d249de",
+      "sha512": "f2899a4bb6068c4075633a2710bc029a889c699b523c397bfde6428567264f75f03477a11e148b08484a15864b62220634b4b51d54925af34c56750aac145d33",
+      "sha1": "87aef4e6ea5654284fb53fc81d4a087abbe1636a",
+      "publisherChecksums": {},
+      "publisherVerified": false
+    },
+    {
+      "file": "MPL-2.0.txt",
+      "url": "https://www.mozilla.org/media/MPL/2.0/index.815ca599c9df.txt",
+      "bytes": 16726,
+      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+      "sha512": "200821d8e18270b50208764e1263206d3566b1fc2ed6cf3731d308f690fac0d7333a3e06189ee011dd849a3142fe60e9c5b4a7c599351639715ea3e6df148437",
+      "sha1": "9744cedce099f727b327cd9913a1fdc58a7f5599",
+      "publisherChecksums": {},
+      "publisherVerified": false
+    }
+  ],
+  "aars": [
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250.aar",
+      "native": [
+        {
+          "path": "jni/arm64-v8a/libclearkey.so",
+          "bytes": 134288,
+          "aarCompressedBytes": 52499,
+          "sha256": "48b88e56c716eb7ce34aa452183ea884002d9cc6aef8a05deadd222cd63cf4a4",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libcrashhelper.so",
+          "bytes": 3370832,
+          "aarCompressedBytes": 1407106,
+          "sha256": "0e88b545b6f170e8c9e0aaec5052e47b4b2249d2c1371f137470077195853a42",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libcrashtools.so",
+          "bytes": 5951504,
+          "aarCompressedBytes": 2502113,
+          "sha256": "d858e14115910e08a115f1efb2e05933221088d0c93e2b1cfbe64e697e607e6f",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libfreebl3.so",
+          "bytes": 854688,
+          "aarCompressedBytes": 420484,
+          "sha256": "88da64408da293b5ac4c70d773091870fecf718d179789c1c6505552f1415adc",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libgkcodecs.so",
+          "bytes": 5120424,
+          "aarCompressedBytes": 2315882,
+          "sha256": "83c10a5be3a3d93038c767fe98af03a6a1e60abd77f0ed854aecbc8514511b51",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/liblgpllibs.so",
+          "bytes": 192312,
+          "aarCompressedBytes": 82508,
+          "sha256": "c7dab71285a1c8d57f8c0cc6e7191aff22c892b1062062c2a30d4a988fbd67f1",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libmozavcodec.so",
+          "bytes": 2093760,
+          "aarCompressedBytes": 932684,
+          "sha256": "9ecb1e57fb8828b4bc5b9903c50e8ab5eebc90dcb9f2eeba6269a40a426dd9d6",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libmozavutil.so",
+          "bytes": 453808,
+          "aarCompressedBytes": 188973,
+          "sha256": "26cd4347b6bb0c487c6ae9a3bfedf129bda96a860c812ac51e2a54e8e125962f",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libmozglue.so",
+          "bytes": 1295160,
+          "aarCompressedBytes": 473676,
+          "sha256": "1b7c0259da6ce2c7e37197328f4cf21a9f9155fa53fc2bbf1b0c2687da7509e6",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libnss3.so",
+          "bytes": 2874944,
+          "aarCompressedBytes": 1396045,
+          "sha256": "9e3466854ccf8b483575a598f896f2ee895c277b3872ec43d0b92a2bf5e78abd",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libplugin-container.so",
+          "bytes": 4800,
+          "aarCompressedBytes": 1711,
+          "sha256": "7f0ee4ed8b060f1ed4c0a0623a1d4a14fcd53ddc41fd10aa8a75ae25afc4bee8",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libsoftokn3.so",
+          "bytes": 325896,
+          "aarCompressedBytes": 139416,
+          "sha256": "6a13bc1d01164a154adcaf0f7966b8900510d68453d00d6472e8e88caa1c774c",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/arm64-v8a/libxul.so",
+          "bytes": 152395616,
+          "aarCompressedBytes": 64543788,
+          "sha256": "8266740e0d678493d3a1a9b83f3411ba73c919de29800496f351945c343f1a69",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        }
+      ],
+      "aarMetadata": "aarFormatVersion=1.0\naarMetadataVersion=1.0\nminCompileSdk=37\nminCompileMinorSdk=1\nminCompileSdkExtension=0\nminAndroidGradlePluginVersion=1.0.0\ncoreLibraryDesugaringEnabled=false\n",
+      "consumerRules": {
+        "file": "geckoview-arm64-v8a-consumer-proguard-rules.pro",
+        "bytes": 5600,
+        "sha256": "77b464ff3d351776db90d0dc4c50ac261fa126c3c6e08f0d984b2652ba674136"
+      },
+      "classMajorVersionCounts": {
+        "61": 1273
+      },
+      "nativeRawBytes": 175068032,
+      "nativeAarCompressedBytes": 74456885
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250.aar",
+      "native": [
+        {
+          "path": "jni/x86_64/libclearkey.so",
+          "bytes": 130600,
+          "aarCompressedBytes": 53564,
+          "sha256": "c0f2abeff7254e2ee59e34bb77be337253afcdd6b20dd10a4f246a2292b5dfbf",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libcrashhelper.so",
+          "bytes": 3674648,
+          "aarCompressedBytes": 1499068,
+          "sha256": "de6a71c355caec01fc96d8735c05feeb9426f148c48a6178899fa027d70301af",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libcrashtools.so",
+          "bytes": 6427096,
+          "aarCompressedBytes": 2662995,
+          "sha256": "90d205cd52f0ed83cd3509981f83e5636d20a587463dfc6c0415c1f732dbe472",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libfreebl3.so",
+          "bytes": 1238376,
+          "aarCompressedBytes": 461131,
+          "sha256": "31989685f2a0bbbf2349b66179fb5b2cf2154fc5d6647719038a5b5e5aabf263",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libgkcodecs.so",
+          "bytes": 8213544,
+          "aarCompressedBytes": 3180037,
+          "sha256": "0a742e8a10648f2715c1dae22055962216163db2b659895016420bb01166008a",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/liblgpllibs.so",
+          "bytes": 186496,
+          "aarCompressedBytes": 81168,
+          "sha256": "222361e75208bbab0578a83742fd55bb75a235bfb4cd82501144b4a7fd58fa54",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libmozavcodec.so",
+          "bytes": 3882432,
+          "aarCompressedBytes": 1457494,
+          "sha256": "4384013f26d965d0d16a6f76d9820f066693476b0e73a70b9c74eda060243d86",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libmozavutil.so",
+          "bytes": 579040,
+          "aarCompressedBytes": 208364,
+          "sha256": "6f2285d325cd25f3d10fa18923c32f7b6b5ccbf15ebcd82b82a2055dc0deabd8",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libmozglue.so",
+          "bytes": 1290632,
+          "aarCompressedBytes": 487698,
+          "sha256": "3790998d74ac27c419a3cbc25e478e4872a7c968428ba29f0a5bd84e1d901f6e",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libnss3.so",
+          "bytes": 3001704,
+          "aarCompressedBytes": 1451305,
+          "sha256": "b77b896e1ab042d6a1c9ee207c77e1fc39b904438cd589b919d18aa3e087075a",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libplugin-container.so",
+          "bytes": 4696,
+          "aarCompressedBytes": 1667,
+          "sha256": "421ecdf4bad0696fd5ce4ffc65d0d442747ce8c24ee03f4280d32f155ca30505",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libsoftokn3.so",
+          "bytes": 358520,
+          "aarCompressedBytes": 148247,
+          "sha256": "14419d373721c76e7be69b3a48beef48ae7bc9742f39e7af7efefa78b6b7394d",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        },
+        {
+          "path": "jni/x86_64/libxul.so",
+          "bytes": 165479808,
+          "aarCompressedBytes": 67774479,
+          "sha256": "35df0fcda5964b011f7f5d25f2b209e96e880b15534afe76d1b85754a341e42c",
+          "loadAlignments": [
+            16384,
+            16384,
+            16384
+          ]
+        }
+      ],
+      "aarMetadata": "aarFormatVersion=1.0\naarMetadataVersion=1.0\nminCompileSdk=37\nminCompileMinorSdk=1\nminCompileSdkExtension=0\nminAndroidGradlePluginVersion=1.0.0\ncoreLibraryDesugaringEnabled=false\n",
+      "consumerRules": {
+        "file": "geckoview-x86_64-consumer-proguard-rules.pro",
+        "bytes": 5600,
+        "sha256": "77b464ff3d351776db90d0dc4c50ac261fa126c3c6e08f0d984b2652ba674136"
+      },
+      "classMajorVersionCounts": {
+        "61": 1273
+      },
+      "nativeRawBytes": 194467592,
+      "nativeAarCompressedBytes": 79467217
+    }
+  ],
+  "oldNativeBasenames": [
+    "libandroidx.graphics.path.so",
+    "libcts_vision.so",
+    "libjpeg.so",
+    "liblanguage_id_l2c_jni.so",
+    "libleptonica.so",
+    "libmaplibre.so",
+    "libmlkit_google_ocr_pipeline.so",
+    "libpngx.so",
+    "libripple_whisper.so",
+    "libtensorflowlite_jni.so",
+    "libtesseract.so",
+    "libtranslate_jni.so"
+  ],
+  "addedNativeBasenames": [
+    "libclearkey.so",
+    "libcrashhelper.so",
+    "libcrashtools.so",
+    "libfreebl3.so",
+    "libgkcodecs.so",
+    "liblgpllibs.so",
+    "libmozavcodec.so",
+    "libmozavutil.so",
+    "libmozglue.so",
+    "libnss3.so",
+    "libplugin-container.so",
+    "libsoftokn3.so",
+    "libxul.so"
+  ],
+  "nativeBasenameIntersection": [],
+  "expectedDirectNativeCount": 25,
+  "scope": "Pinned official artifact download/full publisher hash verification, exact source notices, class and ELF inspection only. No Gradle, APK rebuild, device, runtime, APK zip alignment, or feature execution.",
+  "notes": [
+    "Java sources jars expose publisher SHA1 only; local SHA256/SHA512 also recorded.",
+    "POM/module validated against publisher SHA256; AARs against publisher SHA256 and SHA512; full Firefox source against publisher SHA512.",
+    "Revision-addressed license files use HTTPS plus local full hashes; no separate publisher checksum was supplied.",
+    "13 Gecko native libraries are additive to the existing12; all PT_LOAD alignments are16384. APK packaging/runtime must be checked after build."
+  ],
+  "fullFileReadbackPassed": true,
+  "fullReadback": [
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250.pom",
+      "bytes": 3927,
+      "sha256": "54600fee528c408bd4d8619383ed4d168c26145f764202f960f0a96767ed35a8",
+      "passed": true
+    },
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250.module",
+      "bytes": 5012,
+      "sha256": "e3f4b6b076f4c1771b7ea21b96b06a1b2a2c078b69ef93e7da80bafdf0dc2268",
+      "passed": true
+    },
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250-sources.jar",
+      "bytes": 887966,
+      "sha256": "278bdd1a453b932088e312289c5f658addf65f8613e4657be3dfabbe58cf245d",
+      "passed": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250.pom",
+      "bytes": 3924,
+      "sha256": "e56bab06d1db98ec5e909b19082562236d044f6d3154525cc343b2d432d113be",
+      "passed": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250.module",
+      "bytes": 4991,
+      "sha256": "2f42fa28cbd12ac0f6f523f6331a16afeff8b5140b366995f2d9cc106562557b",
+      "passed": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250-sources.jar",
+      "bytes": 887995,
+      "sha256": "eb4f25d9b57ac709c5c59c5203058d47b86ded1927fcec1796e2b0796c4b10f0",
+      "passed": true
+    },
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250.aar",
+      "bytes": 90433476,
+      "sha256": "ca83e82e11a15d0881b02206a67a9e0b7210a142fd0f281e8d018e4ae849d9b4",
+      "passed": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250.aar",
+      "bytes": 95432347,
+      "sha256": "b8252f275e2d0b56b45d0ef2a6856a18421716aeeaa2a71cabc3c553a314434f",
+      "passed": true
+    },
+    {
+      "file": "firefox-157.0.source.tar.xz",
+      "bytes": 813871236,
+      "sha256": "259c564dd4bbd56bbe8a9a6cf001fc8812853567fd3a78e77c9ddf10d7d4e982",
+      "passed": true
+    },
+    {
+      "file": "mozilla-third-party-license.html",
+      "bytes": 343691,
+      "sha256": "254d8bf132427da65f8a83f38788ecc5d3cecd5b0a546d6d0967c1e6de32fdf9",
+      "passed": true
+    },
+    {
+      "file": "mozilla-source-LICENSE.txt",
+      "bytes": 389,
+      "sha256": "a799adf18bfb1911f16086dc0e2a6d1cd0e31272f47e7ee6841b465b74d249de",
+      "passed": true
+    },
+    {
+      "file": "MPL-2.0.txt",
+      "bytes": 16726,
+      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+      "passed": true
+    }
+  ],
+  "supersedes": "artifact-receipt.initial.json (license root pointer renamed; full official MPL text added; independent complete file readback added)"
+}

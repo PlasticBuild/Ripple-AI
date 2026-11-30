@@ -1,0 +1,11 @@
+Ripple optional conversion network client
+
+OkHttp 4.12.0 and its Okio dependency are projects by Square, Inc. under the Apache License, Version 2.0.
+OkHttp is also used by the existing MapLibre dependency. The optional conversion adapter now declares OkHttp 4.12.0 explicitly.
+
+Captured upstream license text:
+https://github.com/square/okhttp/blob/parent-4.12.0/LICENSE.txt
+https://github.com/square/okio/blob/parent-3.6.0/LICENSE.txt
+
+Both captured license files have SHA256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.
+The names of the captured Okio license files identify the version declared by the OkHttp 4.12.0 POM; the Android build's resolved dependency report remains authoritative for the packaged Okio version.

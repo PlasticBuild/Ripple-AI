@@ -1,0 +1,88 @@
+{
+  "revision": "87416418657359cb625c412a48b6e1d6d41c29bd",
+  "models": [
+    {
+      "name": "Arabic.traineddata",
+      "size": 9311038,
+      "sha256": "47c262ac4e843c024df87ffa1363b77a821a843c069c71ef7650f4d2ecfea1e8",
+      "asset": "circle-ocr-v25/Arabic.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/script/Arabic.traineddata"
+    },
+    {
+      "name": "Cyrillic.traineddata",
+      "size": 29252466,
+      "sha256": "a80325ebb1c7aa2dca5002ec05b15052a51dcb2e9e65373c264a3df7ac284358",
+      "asset": "circle-ocr-v25/Cyrillic.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/script/Cyrillic.traineddata"
+    },
+    {
+      "name": "ben.traineddata",
+      "size": 855841,
+      "sha256": "31163084c279aaebd376216f0c3d5c17ad4b5fee8db49dae79c20000b5de5964",
+      "asset": "circle-ocr-v25/ben.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/ben.traineddata"
+    },
+    {
+      "name": "ell.traineddata",
+      "size": 1419514,
+      "sha256": "4fba8a0b461038d51f1c20d043d4f2ac38c4e778f1b90830847f7bd8fa3ba726",
+      "asset": "circle-ocr-v25/ell.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/ell.traineddata"
+    },
+    {
+      "name": "guj.traineddata",
+      "size": 1418394,
+      "sha256": "fa69658614b4946a9afae8853d67e0689838803dfa3d12c2e35ec53ee6f8df34",
+      "asset": "circle-ocr-v25/guj.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/guj.traineddata"
+    },
+    {
+      "name": "heb.traineddata",
+      "size": 961404,
+      "sha256": "11f9e43ab227f786352a50f75c94c2e9906f1baba86d93276da19da7ce0904db",
+      "asset": "circle-ocr-v25/heb.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/heb.traineddata"
+    },
+    {
+      "name": "kat.traineddata",
+      "size": 2524769,
+      "sha256": "557abb6f1c68bc1b286f1bdd00bb6b82f85a427a91899807dab6c2f6c7986731",
+      "asset": "circle-ocr-v25/kat.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/kat.traineddata"
+    },
+    {
+      "name": "kan.traineddata",
+      "size": 3608331,
+      "sha256": "bd31e6b6ae93271e3bcf5383d306d8eefbb91542937cd6d735a5930c970e61d8",
+      "asset": "circle-ocr-v25/kan.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/kan.traineddata"
+    },
+    {
+      "name": "tam.traineddata",
+      "size": 3237963,
+      "sha256": "d02fbec24be4b07e32e80d0ccfc3b6b67a3c5d61c9d0a7c8532677990912c6ec",
+      "asset": "circle-ocr-v25/tam.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/tam.traineddata"
+    },
+    {
+      "name": "tel.traineddata",
+      "size": 2769654,
+      "sha256": "d10691fddd5b67802e1c12800ebb321d3b8bcd8d24a2ac3ff206f93188c04ab5",
+      "asset": "circle-ocr-v25/tel.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/tel.traineddata"
+    },
+    {
+      "name": "tha.traineddata",
+      "size": 1072600,
+      "sha256": "294227cc2d1292b0acb28d61d4115c88252b96d466ca90b417cf4cf0c67bf07c",
+      "asset": "circle-ocr-v25/tha.traineddata",
+      "source": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/tha.traineddata"
+    },
+    {
+      "name": "eng.traineddata",
+      "size": 4113088,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "asset": "tessdata/eng.traineddata"
+    }
+  ]
+}

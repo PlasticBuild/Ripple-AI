@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "build": 57,
+  "passed": true,
+  "abi": "arm64-v8a",
+  "wireAbi": 2,
+  "createdUtc": "2026-11-27T23:02:18.8866905Z",
+  "scope": "Static Rust ELF/JNI/alignment and input hash gate; runtime status is inherited from the linked-artifact receipt",
+  "elf64": true,
+  "alignment16K": true,
+  "jniExportsPassed": true,
+  "releaseOptimized": true,
+  "runtimeTested": true,
+  "inputs": [
+    {
+      "path": "app/src/main/jniLibs/arm64-v8a/libripple_inference.so",
+      "bytes": 56720056,
+      "sha256": "75d773feb048f6afe5c5ca42a86e8c62a0b1663b849050320c6d3c20854c838f"
+    },
+    {
+      "path": "rust/inference-build/arm64-v8a.json",
+      "bytes": 518354,
+      "sha256": "3eb3a9ef25c4eb22905fd293537d300961eb44b6e934924d42d7f445385dc8ed"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "bytes": 83001,
+      "sha256": "51b5ef7c5b7c75cb8bffe24115e944980180a2eea48d0a2ebf7e464e4d1d4195"
+    },
+    {
+      "path": "app/geniex-keep.pro",
+      "bytes": 142,
+      "sha256": "3721e6d146ec1bac31478b1af068e1bc8d1558e1549f7da06374d04d56d13f88"
+    },
+    {
+      "path": "app/litertlm-keep.pro",
+      "bytes": 577,
+      "sha256": "61b8f57bf5404fe5df821c3de36e764754a5bfb6efed2eee02c77db4097ccb6a"
+    },
+    {
+      "path": "app/src/main/assets/local-backends/geniex-runtime.json",
+      "bytes": 6582,
+      "sha256": "b9e0397bb968c8961441523634b33e19933286527980a4accacd2db27bbbd204"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "bytes": 18853,
+      "sha256": "7b85a3ac80e2007d276a08b735c8fcbb118b688ac37b79341bf8939041fa72cd"
+    },
+    {
+      "path": "scripts/verify-build57-rust-inference.ps1",
+      "bytes": 7134,
+      "sha256": "ff9f8d099d33b71150ab8b85549fbc05aa93d69b3e3b50445a6ed5ce6af502d2"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/ui/LocalInferenceSettings.kt",
+      "bytes": 11277,
+      "sha256": "c7670b2c3dd02466f3321cd3ded579e58891b126f4656712da52579506816586"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/ui/LocalAiSettings.kt",
+      "bytes": 40795,
+      "sha256": "b45f6eca59f0cf3057125b737037a631d3ffd4040b81765cffe2defbf14edd14"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/ui/GenieXRuntimeSettings.kt",
+      "bytes": 6610,
+      "sha256": "650dc717ef02a6f16a853b744b4a70878d55be95f85e31fdf1d352db12c14b6e"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RippleApplication.kt",
+      "bytes": 891,
+      "sha256": "144bfd8d81da4cc51330943094923639b12a8a9cee40f322eb1df375523c872e"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalVisionRuntime.kt",
+      "bytes": 119107,
+      "sha256": "dfab5953f103b79fbb20fc23823a36da62b403a05a50e3f04cb0b508d7854b3b"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalAiRequestGate.kt",
+      "bytes": 10104,
+      "sha256": "feb3775bcb1ef32fc794ab127927910b5ecd79393fd5013e33a98a45a9be7ef3"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceTaskerService.kt",
+      "bytes": 3922,
+      "sha256": "6609c09114e9733930ba5c6b9f4c2b20abaccc899fe4562b730650880430b353"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalExperimentSession.kt",
+      "bytes": 4566,
+      "sha256": "b11bb0478dd7345aac9643a2c0f979500c692de234887a93036191ae44c847cb"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalExperimentDiagnostics.kt",
+      "bytes": 3271,
+      "sha256": "20b83136c454016f358c6f52d653936625b3c796122cfcbc964dbcc2318b1490"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalHeterogeneousExperiment.kt",
+      "bytes": 5540,
+      "sha256": "119d2415ed10dd29029355863b80f80ac3bc073a1db15253abdcca77a70e13c8"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalModelPreparation.kt",
+      "bytes": 3875,
+      "sha256": "9e2fdd7e7703cbe507903acfa0ca39d029be60802f281054b0437970d88d50b0"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/ModelChoiceMenus.kt",
+      "bytes": 10547,
+      "sha256": "c84ece24401ab71293cbf60aa7a1bbc05cd2130b6df5b0db219231c79abf9264"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalModelManager.kt",
+      "bytes": 49779,
+      "sha256": "8f9344f5b6cbfed33fc9c502527ff2ef497ec6826682182f73634db0b226a8d6"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/ImportedLocalModels.kt",
+      "bytes": 9608,
+      "sha256": "329d760edd0991260b5117ceb089205f8c242aee29e50256cb92a003ccf8a481"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalInferencePreferences.kt",
+      "bytes": 6190,
+      "sha256": "295042b85b2c98a8d5145ffc66281179c456428e12c075b89a4e4dab1ab0e195"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalComputePolicy.kt",
+      "bytes": 3124,
+      "sha256": "aa2d8a12c175e3594493cf16cf97d83853d9cbefd55a6c741d7c215632bdd697"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/SettingsSearch.kt",
+      "bytes": 37621,
+      "sha256": "8957d44f304f3a30b74c949ad29ac2a4a78ee5c3baf18774a0a6f8581b213583"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceModelAssets.kt",
+      "bytes": 8213,
+      "sha256": "a6c5115dc226529e14990eac88e43ebecfac62cfa289c637ddedb39842dbb7d1"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RocketTokenizerAssets.kt",
+      "bytes": 4152,
+      "sha256": "af52745031f6f7918b929c40cba8e256c41cce633e40dac1c2d4eed46419ccba"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/PinnedTextModelMetadata.kt",
+      "bytes": 9610,
+      "sha256": "bfb0e95694a5c9dedeca128cfd17c0023f06f6e5c99b2af930306135565728da"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/MiniCpm3MemoryBudget.kt",
+      "bytes": 782,
+      "sha256": "739248f3be4ed2d4924336f4a009db45408a8800f7a2905a9117d0d116f33f23"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceWorkerProtocol.kt",
+      "bytes": 22645,
+      "sha256": "4bdf2d5e51091605d3353cd68ce44725fcfeec8f60a5919f41e1a8b7c1ab5d3b"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceWorkerNative.kt",
+      "bytes": 4873,
+      "sha256": "63d67026dc1386746c732348c6693ef290aa2555752c23b43d796d52c3b4d46a"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceWorkerService.kt",
+      "bytes": 35704,
+      "sha256": "efb307a38542bbaaa8d4078de0d7d96507b4c13277b2908a3ad50209261da11f"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceWorkerModelPaths.kt",
+      "bytes": 1095,
+      "sha256": "2c4c7ee5ab2d6c00cca99dc1972d933f5426eb43942f10712a30a9a754c6c1b8"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceWorkerClient.kt",
+      "bytes": 48068,
+      "sha256": "ff671c12fd94a4806406c80db7f3862db83b097bc4eb3b43e80d6382252fbd9a"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceNpuPolicy.kt",
+      "bytes": 4001,
+      "sha256": "145cef4153c2c7d4bf846d901e6a2b6ad31ef98f94fcab21b133e17823c6f26a"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/CoreTestFeatures.kt",
+      "bytes": 311,
+      "sha256": "a71a78a7e8df4782981cccd1d06f2586b9f75d195ff06fbb211e4d86bc334a26"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceWorkerNpuEngine.kt",
+      "bytes": 6774,
+      "sha256": "82eeec4a08e5e96294d1d6cb1ae04628a82312b2955588ede2304350a27082cb"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/GenieXNativeBridge.kt",
+      "bytes": 1093,
+      "sha256": "0aa0fd5e88e57961cc60b53bda5e9f6f583ba1700f5e141b444813301ccfd6cc"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/GenieXRuntimePack.kt",
+      "bytes": 12525,
+      "sha256": "098873c8fefa19a18069c04b00bf435be2fedd6e1faf7b75f6a53b79effca213"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustInferenceWorkerObservation.kt",
+      "bytes": 4045,
+      "sha256": "71fe9e4ddbd29f92a6a8d22c7a103bc7392589a2af27f2043619357e5dd0debd"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/DebugDiagnostics.kt",
+      "bytes": 21765,
+      "sha256": "0be2cb8604c29d695f4f84f5f3c28bd3647bfe3a0a80f766fc85910372e2038c"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/DiagnosticJournal.kt",
+      "bytes": 12231,
+      "sha256": "2881a8995b92d89de9173ebdabb0f0f339af10f6ab4fa1fdcbe057c2fdb7c52a"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LiteRtNpuPolicy.kt",
+      "bytes": 8949,
+      "sha256": "9c127b3a06ebb247a99fdee73dbac66bbd8462e46275b465eb2ab998b45b6d0e"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LiteRtLmNpuEngine.kt",
+      "bytes": 16051,
+      "sha256": "8ba0fc514f43cb367442216afb2a9a1dd947828675aed6e012d1cfab690f206c"
+    }
+  ]
+}

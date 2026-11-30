@@ -1,0 +1,12 @@
+Rocket derived tokenizer metadata - CC BY-SA 4.0
+
+Attribution: pansophic / Rocket, Stability AI (StableLM base), and TheBloke (GGUF conversion).
+Original tokenizer and added tokens: https://huggingface.co/pansophic/rocket-3B/tree/66ef431af73efd42d6ba5f7a1f144eaf7ef36e7c
+Selected GGUF conversion: https://huggingface.co/TheBloke/rocket-3B-GGUF/tree/23c0500471cb5e466aab7e9ade9b4da32dea43d2
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
+Ripple modification: derived a GGUF-compatible tokenizer JSON from the original tokenizer JSON, added_tokens.json and exact selected GGUF token inventory. The original NFC normalizer, ByteLevel settings, 50009 ordered merges, existing token IDs and added-space flags are preserved. Added only the three declared HF ChatML tokens and 24 exact converter padding labels, yielding 50304 IDs. This is derived metadata, not the raw upstream tokenizer. The derived file is distributed under CC BY-SA 4.0.
+
+Derived tokenizer.json: 1363063 bytes; SHA256 89b3acb9dad55b2b647ad874bf09caa30ce15639cb7f9326f49788100bff66cb.
+Raw original tokenizer.json: 2113738 bytes; SHA256 3cf430678137c8491ca82fb7092ee49e44ad38857fffe1e4a4a5ed860139a5b8.
+Reproducible derivation and exact selected inventory are retained in build59-rocket-stablelm-port-r1/parse_evidence.py and its evidence/ receipts. No model weights are included in this metadata asset.

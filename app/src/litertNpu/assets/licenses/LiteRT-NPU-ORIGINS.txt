@@ -1,0 +1,14 @@
+Ripple Build59 optional LiteRT NPU integration.
+
+SDK: com.google.ai.edge.litertlm:litertlm-android:0.18.0. Its unmodified LICENSE and THIRD_PARTY_NOTICE are included alongside this file.
+
+Qualcomm runtime: QAIRT 2.49.0.260730. Its unmodified LICENSE.pdf, NOTICE.txt and QNN_NOTICE.txt are included.
+
+Qualcomm dispatch: official Google LiteRT GCS Android ARM64 artifact, SHA256 2b39ecf83cc15dd492a4cc0ac8d619582a6ff6a08950ee80625fa63b6c9cc445. The Google LiteRT source is Apache 2.0; its licence is included. A source-to-binary build identity is not established for this prebuilt.
+
+Optional model: gemma-4-E2B-it_qualcomm_sm8750.litertlm, obtained separately from litert-community/gemma-4-E2B-it-litert-lm at revision b3ca0d2f076785a8f4b2219ddbd2bdb99954eae1. The pinned model card declares Apache 2.0. The 3GB model is not bundled in this APK.
+
+Sources:
+https://raw.githubusercontent.com/google-ai-edge/LiteRT/e156fd3e19beb06228a88841773599d581e633fe/LICENSE
+https://raw.githubusercontent.com/google-ai-edge/LiteRT/e156fd3e19beb06228a88841773599d581e633fe/litert/vendors/qualcomm/dispatch/dispatch_api.cc
+https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/raw/b3ca0d2f076785a8f4b2219ddbd2bdb99954eae1/README.md

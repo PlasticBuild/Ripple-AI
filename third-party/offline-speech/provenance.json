@@ -1,0 +1,96 @@
+{
+  "source_revision": "4979e04f5dcaccb36057e059bbaed8a2f5288315",
+  "source_archive_sha256": "2680e3f147301f5497682e29642541f7355170a369ff5fe6207db4141a153194",
+  "model_revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+  "models": [
+    {
+      "rfilename": "ggml-large-v3-turbo-q5_0.bin",
+      "size": 574041195,
+      "lfs": {
+        "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+        "size": 574041195
+      },
+      "bundled": false
+    },
+    {
+      "rfilename": "ggml-medium-q5_0.bin",
+      "size": 539212467,
+      "lfs": {
+        "sha256": "19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f",
+        "size": 539212467
+      },
+      "bundled": false
+    },
+    {
+      "rfilename": "ggml-medium.en-q5_0.bin",
+      "size": 539225533,
+      "lfs": {
+        "sha256": "76733e26ad8fe1c7a5bf7531a9d41917b2adc0f20f2e4f5531688a8c6cd88eb0",
+        "size": 539225533
+      },
+      "bundled": false
+    },
+    {
+      "rfilename": "ggml-base-q5_1.bin",
+      "size": 59707625,
+      "lfs": {
+        "sha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+        "size": 59707625
+      },
+      "bundled": false
+    },
+    {
+      "rfilename": "ggml-base.en-q5_1.bin",
+      "size": 59721011,
+      "lfs": {
+        "sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+        "size": 59721011
+      },
+      "bundled": false
+    },
+    {
+      "rfilename": "ggml-small-q5_1.bin",
+      "size": 190085487,
+      "lfs": {
+        "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+        "size": 190085487
+      },
+      "bundled": false
+    },
+    {
+      "rfilename": "ggml-small.en-q5_1.bin",
+      "size": 190098681,
+      "lfs": {
+        "sha256": "bfdff4894dcb76bbf647d56263ea2a96645423f1669176f4844a1bf8e478ad30",
+        "size": 190098681
+      },
+      "bundled": false
+    },
+    {
+      "rfilename": "ggml-tiny-q5_1.bin",
+      "size": 32152673,
+      "lfs": {
+        "sha256": "818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7",
+        "size": 32152673
+      },
+      "bundled": false
+    },
+    {
+      "rfilename": "ggml-tiny.en-q5_1.bin",
+      "size": 32166155,
+      "lfs": {
+        "sha256": "c77c5766f1cef09b6b7d47f21b546cbddd4157886b3b5d6d4f709e91e66c7c2b",
+        "size": 32166155
+      },
+      "bundled": true
+    }
+  ],
+  "local_patch": {
+    "purpose": "Propagate full-call cancellation into scheduled CPU graphs, including automatic language detection",
+    "script": "scripts/patch-whisper-cancellation.ps1",
+    "original_whisper_cpp_sha256": "02566a39137a14e0798ec0d88e78bd626f21e7549bc27d1cb5e4a30b101a0f7e",
+    "patched_whisper_cpp_sha256": "714911f512fa6acb36920130d082ffd7cfe817bec153a7155140633aeec80928"
+  },
+  "default_model": "ggml-tiny.en-q5_1.bin",
+  "model_metadata_source": "https://huggingface.co/api/models/ggerganov/whisper.cpp?blobs=true"
+}

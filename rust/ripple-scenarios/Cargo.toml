@@ -1,0 +1,18 @@
+[package]
+name = "ripple-scenarios"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-or-later"
+description = "Build 58 bounded on-device scenario orchestration; no inference or I/O"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1

@@ -1,0 +1,35 @@
+{
+  "id": "text_minicpm3_4b_q4",
+  "weightBytes": 2469791584,
+  "weightSha256": "64913247e927414ecf47fd3e9ea8e3f0c9acae293f583dfa7e24b8872e20fa4c",
+  "repo": "openbmb/MiniCPM3-4B-GGUF",
+  "revision": "816dc79b35f92827e0d2d87aacea3567e49661a8",
+  "filename": "minicpm3-4b-q4_k_m.gguf",
+  "originalRepo": "openbmb/MiniCPM3-4B",
+  "originalRevision": "d6b14ddaefdb11c624dd75c3c779549bc90b08cb",
+  "schema": 1,
+  "license": {
+    "scope": "Separate MiniCPM model terms and Apache2 code license; not an Apache2 weight claim.",
+    "retainedOfficialRevision": "7124549596b6e35cdc8a214cbd19f1f68e25699e",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/OpenBMB/MiniCPM/7124549596b6e35cdc8a214cbd19f1f68e25699e/MiniCPM%20Model%20License.md",
+        "revision": "7124549596b6e35cdc8a214cbd19f1f68e25699e",
+        "path": "MiniCPM-Model-License.md",
+        "bytes": 5655,
+        "sha256": "8603ca877636626b927fbed6fef315f854f6fc78588c1ad282d57bd465fd37df"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/OpenBMB/MiniCPM/7124549596b6e35cdc8a214cbd19f1f68e25699e/LICENSE",
+        "revision": "7124549596b6e35cdc8a214cbd19f1f68e25699e",
+        "path": "MiniCPM-Code-LICENSE",
+        "bytes": 11335,
+        "sha256": "202d02b14796563546e1a1d1e761410fa9e399bf7e1b85d8b43c972658341202"
+      }
+    ]
+  },
+  "originalConfigSha256": "cf1d08cb7c1815c676e685bd6ce94eb8b85a57d53871e6e159ee8c650717d98a",
+  "tokenizerSource": "Embedded tokenizer from exactly the selected managed GGUF",
+  "chatTemplateSource": "Exactly retained selected GGUF template; authoritative embedded template is used at inference",
+  "inferenceScope": "Manual CPU/F32 text only; no Auto, Fusion, image, audio or vision parity claim"
+}

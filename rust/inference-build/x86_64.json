@@ -1,0 +1,114 @@
+{
+ "kind": "optimized-rust-fast-cpu-worker-rebuilt-x86_64-qualification-pending",
+ "abi": "x86_64",
+ "wireAbi": 2,
+ "features": [
+  "engine",
+  "vulkan"
+ ],
+ "originalBytes": 82684208,
+ "originalSha256": "ce07b8baedd260941115468158e0c82eecf0f547230ec62b33d7a69a7bd9a986",
+ "installedBytes": 66596048,
+ "installedSha256": "69696b2070756a84e35eddaddfd997e93d0600fd4048d17e54ffcebbeabf5bb8",
+ "releaseBuild": true,
+ "runtimeTested": false,
+ "strip": "llvm-strip --strip-unneeded on retained copy only",
+ "scope": "CPU attention derives its value/output width from V, including MiniCPM3's differing query and value widths. Exact isolated old-kernel failure and corrected CPU module tests passed; installed-app acceptance is pending.",
+ "rebuild": {
+  "date": "2026-11-14",
+  "reason": "Correct CPU attention value/output width for MiniCPM3 and other asymmetric attention heads.",
+  "sourceCommit": "3969f337fcc903cfdade5914ff619a81629463d3",
+  "toolchain": "Rust 1.99.0; Android NDK 28.2.13676358; x86_64-linux-android; locked offline release build",
+  "beforeRegressionReceipt": {
+   "path": "H:\\Ripple-Work\\b75\\diagnostics\\minicpm-cpu-attention-before-r4\\result.json",
+   "bytes": 9788,
+   "sha256": "24da5a1f742e627c19e44efe77cb72fc4aac412dbd17aebf62f23a411dae3729"
+  },
+  "afterRegressionReceipt": {
+   "path": "H:\\Ripple-Work\\b75\\diagnostics\\minicpm-cpu-attention-after-r5\\result.json",
+   "bytes": 10152,
+   "sha256": "a3c99aec32f0e42704823951012d8eaf1995c45dd8d2ab4715e74ee28196ad2b"
+  },
+  "runtimeTested": false,
+  "releaseQualified": false
+ },
+ "priorArtifact": {
+  "originalBytes": 64130832,
+  "originalSha256": "412deae57f9c3d26ebe799c6a9fd417a0a481a6447aed07b489b93e0653c1dfb",
+  "installedBytes": 54276392,
+  "installedSha256": "9c6388b85fa8d9365741220ac29eed1cdc1bdcc63dd9b0f4c9f384cbe153055d",
+  "backup": {
+   "path": "H:\\Ripple-Work\\b75\\native-cpu-attention-r3\\x86_64\\previous-artifact\\libripple_inference.so",
+   "bytes": 54276392,
+   "sha256": "9c6388b85fa8d9365741220ac29eed1cdc1bdcc63dd9b0f4c9f384cbe153055d"
+  }
+ },
+ "priorArtifactEvidence": {
+  "runtimeQualification": {
+   "cleanRebuildRequalification": "2026-11-09: RustInferenceWorkerInstrumentedTest 4/4 on Ripple70UiQa emulator-5554 after the native-binding whitelist fix."
+  },
+  "earlierArtifactEvidence": {
+   "runtimeQualification": {
+    "schema": 1,
+    "abi": "x86_64",
+    "wireAbi": 2,
+    "backend": "cpu",
+    "cache": "dense",
+    "profile": "fast",
+    "modelSha256": "263aca93039e22140d55e046831c700c796affa8143d7638581c488a30c712bc",
+    "projectorSha256": "ebfc428baa37efad8bae93864f914b2634a09009f91ad59f974fe1a1565d8561",
+    "jni": {
+     "bytes": 56107856,
+     "sha256": "4daa7110766d6ddf4b54bedafdd63c0a8dfa6ada8cb9116b2cfcd842695fea13"
+    },
+    "methods": [
+     "actualPrivateServiceHelloRejectsOldVersionAndAcknowledgesIdleClose",
+     "abi2NativeTextStreamsExactlyAndFreshClientRebindsAfterJoinedClose",
+     "actualStreamingCancellationIsOwnerScopedAndNextClientCanGenerate",
+     "actualNativeDeadlineRetiresOnlyWorkerAndAllowsFreshClient"
+    ],
+    "instrumentation": "am instrument -w -r -e rustWorkerFixture synthetic -e rustWorkerFixtureId b57-ndk70sam -e class com.plasticbuild.ripple.RustInferenceWorkerInstrumentedTest com.plasticbuild.ripple.app.test/androidx.test.runner.AndroidJUnitRunner",
+    "device": "emulator-5554 (Ripple70UiQa, Android 16 x86_64), network disabled by root for the fixture",
+    "result": "OK (4 tests), 14.662 s. One earlier full-class attempt failed the deadline test precondition (first token beyond the 1000 ms bound right after install); the deadline test then passed standalone (6.584 s) and the full class passed clean. Recorded as transient emulator cold timing, not a regression.",
+    "evidenceDirectory": "session-notes/2026-11-06/logs/ndk70sam-qualification",
+    "evidenceSha256": {
+     "ndk70sam-qual-final.log": "82824d28b0ddc322ff239a3e1f77a910bac331623ec789de27ad2924e765837a",
+     "ndk70sam-deadline-rerun.log": "c7d3b6ebd1d0f191808b426ef536e8549e22b0fa3025ac425583ff1eb1524510",
+     "ndk70sam-qual-run1.log": "3d1cba67ab37d646249bdeb96d7fa2f9b5a5b1b8385e9ead67c82141c664d8a0"
+    },
+    "scope": "Actual private Service/Binder/JNI text lifecycle for Fast LFM2.5-VL-450M-Q8_0 only; CPU backend and dense KV cache. HELLO/ABI rejection, streamed text/rebind, owner-scoped cancellation and worker deadline/rebind. No Vulkan/GPU, TurboQuant, vision/image, other-model or complete app-orchestration qualification.",
+    "vulkanRuntimeTested": false,
+    "turboQuantRuntimeTested": false,
+    "visionRuntimeTested": false,
+    "allModelsRuntimeTested": false,
+    "fullAppOrchestrationTested": false
+   },
+   "rebuild": {
+    "date": "2026-11-06",
+    "reason": "Rebuild with the build70 sampler mask-allocation removal (commit 84a9934) on the pinned toolchain",
+    "sourceCommit": "847bcf5",
+    "toolchain": "rustup 1.99.0-x86_64-pc-windows-gnu target x86_64-linux-android; Android NDK 28.2.13676358 (r28c, SHA-1 verified); cmake 3.31.6; Build-Provider.ps1 -RootCompileGo -EnableVulkan -Which BuildReleaseJni, exitCode 0 in 23m48s",
+    "runtimeTested": "qualified 2026-11-06 on emulator-5554; see runtimeQualification"
+   }
+  }
+ },
+ "runtimeQualification": {
+  "status": "PENDING_EXACT_PRODUCTION_APK_ACCEPTANCE",
+  "sourceCommit": "3969f337fcc903cfdade5914ff619a81629463d3",
+  "installedSha256": "69696b2070756a84e35eddaddfd997e93d0600fd4048d17e54ffcebbeabf5bb8",
+  "priorEvidenceNotInherited": true
+ },
+ "sourceBuilt": true,
+ "sourceCommit": "3969f337fcc903cfdade5914ff619a81629463d3",
+ "releaseQualified": false,
+ "finalApkReleaseQualified": false,
+ "vulkanRuntimeTested": false,
+ "legacyRuntimeQualified": false,
+ "compiledRustSourceSha256": {
+  "rust/build57-engine/upstream/mistral.rs-eec0d063e8375e9d6958483122e35047d385a39d/mistralrs-core/src/attention/backends/cpu/full.rs": "0ae3b66e947499bd325c82a13238581f2ff9bfff4284ebe90c14e5e8745e864c",
+  "rust/build57-engine/upstream/mistral.rs-eec0d063e8375e9d6958483122e35047d385a39d/mistralrs-core/src/attention/backends/cpu/single_q.rs": "a6bfab2852b443505cec9bcc906a8085b87c6e6ff4b4bba6b81f2e871f91cff7",
+  "rust/build57-engine/upstream/mistral.rs-eec0d063e8375e9d6958483122e35047d385a39d/mistralrs-core/src/attention/backends/cpu/tests.rs": "fa8a23b9f810bae2168f447974c6735122126ffa1f6ec8c68b99e8b7f95067ce"
+ },
+ "compiledSourceIslandScope": "Changed CPU attention sources; the legacy x86_64 receipt did not contain a full source map",
+ "compiledSourceIslandSha256": "55b81358c4fe6a781ddea75e4a4d637dec81321bf51cfc9db7b64c26a7563655"
+}

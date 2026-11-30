@@ -1,0 +1,21 @@
+[package]
+name = "ripple-android"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-or-later"
+publish = false
+description = "Bounded borrowed UTF-16 adapter for the Ripple Android JNI bridge"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+ripple-scenarios = { path = "../ripple-scenarios" }
+ripple-core = { path = "../ripple-core" }
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+strip = "debuginfo"

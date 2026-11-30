@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1254" android:viewportHeight="1254">
+    <!-- Transparent foreground; preserve the full mark within adaptive icon safe bounds. -->
+    <group android:pivotX="627" android:pivotY="627" android:scaleX="0.69" android:scaleY="0.69">
+        <path android:pathData="M935,739 C955,697 971,647 971,595 C971,408 814,256 621,256 C428,256 271,408 271,595 C271,782 428,934 621,934 C710,934 790,902 848,843 L982,976"
+            android:fillColor="@android:color/transparent" android:strokeWidth="108"
+            android:strokeLineCap="round" android:strokeLineJoin="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="217" android:startY="627" android:endX="1038" android:endY="627">
+                    <item android:offset="0" android:color="#00E5EB" />
+                    <item android:offset="0.5" android:color="#0B7BFF" />
+                    <item android:offset="1" android:color="#BC2EFA" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M726,410 C741,469 766,494 826,508 C766,523 741,547 726,607 C711,547 686,523 626,508 C686,494 711,469 726,410 Z" />
+    </group>
+</vector>

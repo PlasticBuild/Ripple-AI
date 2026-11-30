@@ -1,0 +1,1646 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "id": "add-blank-page",
+      "name": "Add Blank Page",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "blankPosition": {
+          "type": "string",
+          "default": "end",
+          "enum": [
+            "start",
+            "end",
+            "after"
+          ]
+        },
+        "afterPage": {
+          "type": "number",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 100
+        },
+        "count": {
+          "type": "number",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 20
+        }
+      }
+    },
+    {
+      "id": "add-watermark",
+      "name": "Watermark",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "fontSize": {
+          "type": "number",
+          "default": 72,
+          "minimum": 4,
+          "maximum": 144
+        },
+        "color": {
+          "type": "string",
+          "default": "#808080"
+        },
+        "opacity": {
+          "type": "number",
+          "default": 30,
+          "minimum": 1,
+          "maximum": 100
+        },
+        "angle": {
+          "type": "number",
+          "default": -45,
+          "minimum": -360,
+          "maximum": 360
+        },
+        "position": {
+          "type": "string",
+          "default": "center",
+          "enum": [
+            "center",
+            "top-left",
+            "top-center",
+            "top-right",
+            "bottom-left",
+            "bottom-center",
+            "bottom-right"
+          ]
+        },
+        "tile": {
+          "type": "boolean",
+          "default": false
+        },
+        "tileGapX": {
+          "type": "number",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 500
+        },
+        "tileGapY": {
+          "type": "number",
+          "default": 75,
+          "minimum": 1,
+          "maximum": 500
+        },
+        "pages": {
+          "type": "string",
+          "default": "all"
+        },
+        "flatten": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "adjust-colors",
+      "name": "Adjust Colors",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "brightness": {
+          "type": "number",
+          "default": 0,
+          "minimum": -100,
+          "maximum": 100
+        },
+        "contrast": {
+          "type": "number",
+          "default": 0,
+          "minimum": -100,
+          "maximum": 100
+        },
+        "saturation": {
+          "type": "number",
+          "default": 0,
+          "minimum": -100,
+          "maximum": 100
+        },
+        "hueShift": {
+          "type": "number",
+          "default": 0,
+          "minimum": -180,
+          "maximum": 180
+        },
+        "temperature": {
+          "type": "number",
+          "default": 0,
+          "minimum": -100,
+          "maximum": 100
+        },
+        "tint": {
+          "type": "number",
+          "default": 0,
+          "minimum": -100,
+          "maximum": 100
+        },
+        "gamma": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.1,
+          "maximum": 3
+        },
+        "sepia": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    {
+      "id": "alternate-merge",
+      "name": "Alternate Merge",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "retainPageLabels": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "requiredInputs": 2
+    },
+    {
+      "id": "background-color",
+      "name": "Background Color",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "color": {
+          "type": "string",
+          "default": "#ffffff"
+        }
+      }
+    },
+    {
+      "id": "bmp-to-pdf",
+      "name": "BMP to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "cbz-to-pdf",
+      "name": "CBZ to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "combine-single-page",
+      "name": "Combine to Single Page",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "orientation": {
+          "type": "string",
+          "default": "vertical",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "spacing": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 100
+        },
+        "backgroundColor": {
+          "type": "string",
+          "default": "#ffffff"
+        },
+        "separator": {
+          "type": "boolean",
+          "default": false
+        },
+        "separatorThickness": {
+          "type": "number",
+          "default": 0.5,
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "separatorColor": {
+          "type": "string",
+          "default": "#000000"
+        }
+      }
+    },
+    {
+      "id": "compress-pdf",
+      "name": "Compress",
+      "aliases": [
+        "compress",
+        "reduce pdf size"
+      ],
+      "input": "pdf",
+      "params": {
+        "algorithm": {
+          "type": "string",
+          "default": "condense",
+          "enum": [
+            "condense",
+            "photon"
+          ]
+        },
+        "compressionLevel": {
+          "type": "string",
+          "default": "balanced",
+          "enum": [
+            "light",
+            "balanced",
+            "aggressive",
+            "extreme",
+            "custom"
+          ]
+        },
+        "imageQuality": {
+          "type": "number",
+          "default": 75,
+          "minimum": 10,
+          "maximum": 100
+        },
+        "dpiTarget": {
+          "type": "number",
+          "default": 96,
+          "minimum": 72,
+          "maximum": 150
+        },
+        "dpiThreshold": {
+          "type": "number",
+          "default": 150,
+          "minimum": 72,
+          "maximum": 300
+        },
+        "removeMetadata": {
+          "type": "boolean",
+          "default": true
+        },
+        "subsetFonts": {
+          "type": "boolean",
+          "default": true
+        },
+        "convertToGrayscale": {
+          "type": "boolean",
+          "default": false
+        },
+        "removeThumbnails": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "id": "crop-pdf",
+      "name": "Crop",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "top": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "bottom": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "left": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "right": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    },
+    {
+      "id": "csv-to-pdf",
+      "name": "CSV to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "delete-pages",
+      "name": "Delete Pages",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "pages": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "deskew-pdf",
+      "name": "Deskew",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "skewThreshold": {
+          "type": "number",
+          "default": 0.5,
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "processingDpi": {
+          "type": "number",
+          "default": 150,
+          "minimum": 72,
+          "maximum": 150
+        }
+      }
+    },
+    {
+      "id": "divide-pages",
+      "name": "Divide Pages",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "direction": {
+          "type": "string",
+          "default": "vertical",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        },
+        "pages": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    {
+      "id": "edit-metadata",
+      "name": "Edit Metadata",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "title": {
+          "type": "string",
+          "default": ""
+        },
+        "author": {
+          "type": "string",
+          "default": ""
+        },
+        "subject": {
+          "type": "string",
+          "default": ""
+        },
+        "keywords": {
+          "type": "string",
+          "default": ""
+        },
+        "creator": {
+          "type": "string",
+          "default": ""
+        },
+        "producer": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    {
+      "id": "email-to-pdf",
+      "name": "Email to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {
+        "pageSize": {
+          "type": "string",
+          "default": "a4"
+        },
+        "includeCcBcc": {
+          "type": "boolean",
+          "default": true
+        },
+        "includeAttachments": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "id": "epub-to-pdf",
+      "name": "EPUB to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "excel-to-pdf",
+      "name": "Excel to PDF",
+      "aliases": [
+        "xlsx to pdf",
+        "xls to pdf"
+      ],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "extract-images",
+      "name": "Extract Images",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "extract-pages",
+      "name": "Extract Pages",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "pages": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "fb2-to-pdf",
+      "name": "FB2 to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "fix-page-size",
+      "name": "Fix Page Size",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "targetSize": {
+          "type": "string",
+          "default": "A4",
+          "enum": [
+            "A3",
+            "A4",
+            "A5",
+            "Letter",
+            "Legal",
+            "Tabloid",
+            "Custom"
+          ]
+        },
+        "orientation": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "portrait",
+            "landscape"
+          ]
+        },
+        "scalingMode": {
+          "type": "string",
+          "default": "fit",
+          "enum": [
+            "fit",
+            "fill"
+          ]
+        },
+        "backgroundColor": {
+          "type": "string",
+          "default": "#ffffff"
+        },
+        "customWidth": {
+          "type": "number",
+          "default": 210,
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "customHeight": {
+          "type": "number",
+          "default": 297,
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "customUnits": {
+          "type": "string",
+          "default": "mm",
+          "enum": [
+            "mm",
+            "in",
+            "pt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "flatten-pdf",
+      "name": "Flatten",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "font-to-outline",
+      "name": "Font to Outline",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "header-footer",
+      "name": "Header & Footer",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "headerLeft": {
+          "type": "string",
+          "default": ""
+        },
+        "headerCenter": {
+          "type": "string",
+          "default": ""
+        },
+        "headerRight": {
+          "type": "string",
+          "default": ""
+        },
+        "footerLeft": {
+          "type": "string",
+          "default": ""
+        },
+        "footerCenter": {
+          "type": "string",
+          "default": ""
+        },
+        "footerRight": {
+          "type": "string",
+          "default": ""
+        },
+        "fontSize": {
+          "type": "number",
+          "default": 10,
+          "minimum": 4,
+          "maximum": 144
+        },
+        "color": {
+          "type": "string",
+          "default": "#000000"
+        }
+      }
+    },
+    {
+      "id": "heic-to-pdf",
+      "name": "HEIC to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "image-to-pdf",
+      "name": "Image Input",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "invert-colors",
+      "name": "Invert Colors",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "jpg-to-pdf",
+      "name": "JPG to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "json-to-pdf",
+      "name": "JSON to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "linearize-pdf",
+      "name": "Linearize",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "markdown-to-pdf",
+      "name": "Markdown to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "merge-pdf",
+      "name": "Merge PDFs",
+      "aliases": [
+        "combine pdfs",
+        "join pdfs"
+      ],
+      "input": "pdf",
+      "params": {
+        "retainPageLabels": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "requiredInputs": 2
+    },
+    {
+      "id": "mobi-to-pdf",
+      "name": "MOBI to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "n-up-pdf",
+      "name": "N-Up",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "pagesPerSheet": {
+          "type": "number",
+          "default": 4,
+          "minimum": 2,
+          "maximum": 16,
+          "enum": [
+            2,
+            4,
+            9,
+            16
+          ]
+        },
+        "orientation": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "portrait",
+            "landscape"
+          ]
+        },
+        "margins": {
+          "type": "boolean",
+          "default": true
+        },
+        "border": {
+          "type": "boolean",
+          "default": false
+        },
+        "borderColor": {
+          "type": "string",
+          "default": "#000000"
+        }
+      }
+    },
+    {
+      "id": "ocr-pdf",
+      "name": "OCR",
+      "aliases": [
+        "make searchable",
+        "recognize text"
+      ],
+      "input": "pdf",
+      "params": {
+        "language": {
+          "type": "string",
+          "default": "eng",
+          "enum": [
+            "eng",
+            "tur",
+            "eng+tur"
+          ]
+        },
+        "resolution": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 2
+        },
+        "binarize": {
+          "type": "boolean",
+          "default": false
+        },
+        "whitelist": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    {
+      "id": "odg-to-pdf",
+      "name": "ODG to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "odp-to-pdf",
+      "name": "ODP to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "ods-to-pdf",
+      "name": "ODS to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "odt-to-pdf",
+      "name": "ODT to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "overlay-pdf",
+      "name": "Overlay",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "mode": {
+          "type": "string",
+          "default": "overlay",
+          "enum": [
+            "overlay",
+            "underlay"
+          ]
+        }
+      },
+      "requiredInputs": 2
+    },
+    {
+      "id": "page-dimensions",
+      "name": "Page dimensions",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "page-numbers",
+      "name": "Page Numbers",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "position": {
+          "type": "string",
+          "default": "bottom-center",
+          "enum": [
+            "top-left",
+            "top-center",
+            "top-right",
+            "bottom-left",
+            "bottom-center",
+            "bottom-right"
+          ]
+        },
+        "fontSize": {
+          "type": "number",
+          "default": 12,
+          "minimum": 4,
+          "maximum": 144
+        },
+        "numberFormat": {
+          "type": "string",
+          "default": "simple",
+          "enum": [
+            "simple",
+            "page_x_of_y"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "default": "#000000"
+        }
+      }
+    },
+    {
+      "id": "pages-to-pdf",
+      "name": "Pages to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "pdf-booklet",
+      "name": "Booklet",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "gridMode": {
+          "type": "string",
+          "default": "1x2",
+          "enum": [
+            "1x2",
+            "2x2",
+            "2x4",
+            "4x4"
+          ]
+        },
+        "paperSize": {
+          "type": "string",
+          "default": "Letter",
+          "enum": [
+            "Letter",
+            "Legal",
+            "A4",
+            "A3",
+            "Tabloid"
+          ]
+        },
+        "orientation": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "portrait",
+            "landscape"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pdf-to-csv",
+      "name": "PDF to CSV",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "pdf-to-excel",
+      "name": "PDF to XLSX",
+      "aliases": [
+        "pdf to xlsx"
+      ],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "pdf-to-greyscale",
+      "name": "Greyscale",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "pdf-to-jpg",
+      "name": "PDF to Images",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "format": {
+          "type": "string",
+          "default": "jpg",
+          "enum": [
+            "jpg",
+            "png",
+            "webp",
+            "svg"
+          ]
+        },
+        "quality": {
+          "type": "number",
+          "default": 90,
+          "minimum": 10,
+          "maximum": 100
+        },
+        "dpi": {
+          "type": "number",
+          "default": 150,
+          "minimum": 72,
+          "maximum": 150
+        }
+      }
+    },
+    {
+      "id": "pdf-to-markdown",
+      "name": "PDF to Markdown",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "pdf-to-pdfa",
+      "name": "PDF to PDF/A",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "level": {
+          "type": "string",
+          "default": "PDF/A-2b",
+          "enum": [
+            "PDF/A-1b",
+            "PDF/A-2b",
+            "PDF/A-3b"
+          ]
+        },
+        "preFlatten": {
+          "type": "boolean",
+          "default": false,
+          "enum": [
+            false
+          ]
+        }
+      }
+    },
+    {
+      "id": "pdf-to-png",
+      "name": "PDF to PNG",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "format": {
+          "type": "string",
+          "default": "png",
+          "enum": [
+            "png"
+          ]
+        },
+        "quality": {
+          "type": "number",
+          "default": 90,
+          "minimum": 10,
+          "maximum": 100
+        },
+        "dpi": {
+          "type": "number",
+          "default": 150,
+          "minimum": 72,
+          "maximum": 150
+        }
+      }
+    },
+    {
+      "id": "pdf-to-svg",
+      "name": "PDF to SVG",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "pdf-to-text",
+      "name": "PDF to Text",
+      "aliases": [
+        "extract text"
+      ],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "pdf-to-webp",
+      "name": "PDF to WebP",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "format": {
+          "type": "string",
+          "default": "webp",
+          "enum": [
+            "webp"
+          ]
+        },
+        "quality": {
+          "type": "number",
+          "default": 90,
+          "minimum": 10,
+          "maximum": 100
+        },
+        "dpi": {
+          "type": "number",
+          "default": 150,
+          "minimum": 72,
+          "maximum": 150
+        }
+      }
+    },
+    {
+      "id": "pdf-to-word",
+      "name": "PDF to DOCX",
+      "aliases": [
+        "pdf to docx"
+      ],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "pdf-to-zip",
+      "name": "PDF to ZIP",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "png-to-pdf",
+      "name": "PNG to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "posterize-pdf",
+      "name": "Posterize",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "rows": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 4
+        },
+        "cols": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 4
+        }
+      }
+    },
+    {
+      "id": "powerpoint-to-pdf",
+      "name": "PowerPoint to PDF",
+      "aliases": [
+        "pptx to pdf",
+        "ppt to pdf"
+      ],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "protect-pdf",
+      "name": "Encrypt",
+      "aliases": [
+        "encrypt pdf"
+      ],
+      "input": "pdf",
+      "params": {
+        "userPassword": {
+          "type": "string",
+          "required": true
+        },
+        "ownerPassword": {
+          "type": "string",
+          "default": ""
+        }
+      }
+    },
+    {
+      "id": "pub-to-pdf",
+      "name": "PUB to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "rasterize-pdf",
+      "name": "Rasterize",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "rasterizeDpi": {
+          "type": "number",
+          "default": 150,
+          "minimum": 72,
+          "maximum": 150
+        },
+        "imageFormat": {
+          "type": "string",
+          "default": "png",
+          "enum": [
+            "png",
+            "jpeg"
+          ]
+        },
+        "grayscale": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "remove-annotations",
+      "name": "Remove Annotations",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "remove-blank-pages",
+      "name": "Remove Blank Pages",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "threshold": {
+          "type": "number",
+          "default": 250,
+          "minimum": 200,
+          "maximum": 255
+        }
+      }
+    },
+    {
+      "id": "remove-metadata",
+      "name": "Remove metadata",
+      "aliases": [
+        "strip metadata"
+      ],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "repair-pdf",
+      "name": "Repair",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "reverse-pages",
+      "name": "Reverse Pages",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "rotate-pdf",
+      "name": "Rotate",
+      "aliases": [
+        "rotate pages"
+      ],
+      "input": "pdf",
+      "params": {
+        "angle": {
+          "type": "number",
+          "default": 90,
+          "minimum": -360,
+          "maximum": 360,
+          "enum": [
+            90,
+            180,
+            270
+          ]
+        }
+      }
+    },
+    {
+      "id": "rtf-to-pdf",
+      "name": "RTF to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "sanitize-pdf",
+      "name": "Sanitize",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "flattenForms": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeMetadata": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeAnnotations": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeJavascript": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeEmbeddedFiles": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeLayers": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeLinks": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeStructureTree": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeMarkInfo": {
+          "type": "boolean",
+          "default": true
+        },
+        "removeFonts": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "scanner-effect",
+      "name": "Scanner Effect",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "grayscale": {
+          "type": "boolean",
+          "default": false
+        },
+        "border": {
+          "type": "boolean",
+          "default": false
+        },
+        "rotation": {
+          "type": "number",
+          "default": 0,
+          "minimum": -10,
+          "maximum": 10
+        },
+        "rotationVariance": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 5
+        },
+        "brightness": {
+          "type": "number",
+          "default": 0,
+          "minimum": -100,
+          "maximum": 100
+        },
+        "contrast": {
+          "type": "number",
+          "default": 0,
+          "minimum": -100,
+          "maximum": 100
+        },
+        "blur": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 3
+        },
+        "noise": {
+          "type": "number",
+          "default": 10,
+          "minimum": 0,
+          "maximum": 30
+        },
+        "yellowish": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 50
+        },
+        "resolution": {
+          "type": "number",
+          "default": 150,
+          "minimum": 72,
+          "maximum": 150
+        }
+      }
+    },
+    {
+      "id": "split-pdf",
+      "name": "Split PDF",
+      "aliases": [
+        "split pdf"
+      ],
+      "input": "pdf",
+      "params": {
+        "pages": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "svg-to-pdf",
+      "name": "SVG to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "table-of-contents",
+      "name": "Table of Contents",
+      "aliases": [],
+      "input": "pdf",
+      "params": {
+        "title": {
+          "type": "string",
+          "default": "Table of Contents"
+        },
+        "fontSize": {
+          "type": "number",
+          "default": 12,
+          "minimum": 4,
+          "maximum": 144
+        },
+        "fontFamily": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 13
+        },
+        "addBookmark": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    {
+      "id": "tiff-to-pdf",
+      "name": "TIFF to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "txt-to-pdf",
+      "name": "Text to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {
+        "fontSize": {
+          "type": "number",
+          "default": 12,
+          "minimum": 4,
+          "maximum": 144
+        },
+        "fontFamily": {
+          "type": "string",
+          "default": "helv"
+        },
+        "fontColor": {
+          "type": "string",
+          "default": "#000000"
+        }
+      }
+    },
+    {
+      "id": "unlock-pdf",
+      "name": "Decrypt",
+      "aliases": [
+        "decrypt pdf"
+      ],
+      "input": "pdf",
+      "params": {
+        "password": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "id": "view-metadata",
+      "name": "View metadata",
+      "aliases": [],
+      "input": "pdf",
+      "params": {}
+    },
+    {
+      "id": "vsd-to-pdf",
+      "name": "VSD to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "webp-to-pdf",
+      "name": "WebP to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "word-to-pdf",
+      "name": "Word to PDF",
+      "aliases": [
+        "docx to pdf",
+        "doc to pdf"
+      ],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "wpd-to-pdf",
+      "name": "WPD to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "wps-to-pdf",
+      "name": "WPS to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "xml-to-pdf",
+      "name": "XML to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    },
+    {
+      "id": "xps-to-pdf",
+      "name": "XPS to PDF",
+      "aliases": [],
+      "input": "files",
+      "params": {}
+    }
+  ],
+  "interactive": [
+    {
+      "id": "add-attachments",
+      "name": "Add Attachments",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "add-page-labels",
+      "name": "Add Page Labels",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "add-stamps",
+      "name": "Add Stamps",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "bates-numbering",
+      "name": "Bates Numbering",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "bookmark",
+      "name": "Edit Bookmarks",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "change-permissions",
+      "name": "Change Permissions",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "compare-pdfs",
+      "name": "Compare PDFs",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "digital-sign-pdf",
+      "name": "Digital Sign",
+      "reason": "A signing certificate and explicit private key authorization are required."
+    },
+    {
+      "id": "duplex-collate",
+      "name": "Duplex Collate",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "edit-attachments",
+      "name": "Edit Attachments",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "edit-pdf",
+      "name": "Edit PDF",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "edit-pdf-text",
+      "name": "Edit PDF Text",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "extract-attachments",
+      "name": "Extract Attachments",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "extract-tables",
+      "name": "Extract Tables",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "form-creator",
+      "name": "Create PDF Form",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "form-filler",
+      "name": "PDF Form Filler",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "organize-pdf",
+      "name": "Organize & Duplicate",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "pdf-layers",
+      "name": "PDF OCG",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "pdf-multi-tool",
+      "name": "PDF Multi Tool",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "pdf-to-bmp",
+      "name": "PDF to BMP",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "pdf-to-cbz",
+      "name": "PDF to CBZ",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "pdf-to-json",
+      "name": "PDF to JSON",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "pdf-to-tiff",
+      "name": "PDF to TIFF",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "pdf-workflow",
+      "name": "PDF Workflow Builder",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "prepare-pdf-for-ai",
+      "name": "Prepare PDF for AI",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "psd-to-pdf",
+      "name": "PSD to PDF",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "remove-restrictions",
+      "name": "Remove Restrictions",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    },
+    {
+      "id": "rotate-custom",
+      "name": "Rotate by Custom Degrees",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "sign-pdf",
+      "name": "Sign PDF",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "text-color",
+      "name": "Change Text Color",
+      "reason": "This tool needs visual selection or an interactive document editor."
+    },
+    {
+      "id": "timestamp-pdf",
+      "name": "Timestamp",
+      "reason": "Trusted timestamps require an external authority and are unavailable offline."
+    },
+    {
+      "id": "validate-signature-pdf",
+      "name": "Validate Signature",
+      "reason": "Available in the document tools; its automatic result adapter is not yet exposed."
+    }
+  ]
+}
