@@ -1,0 +1,4 @@
+Retained/derived application copyright (C) 2025 AKS-Labs.
+PlasticBuild Ripple modifications remain GPL-3.0-or-later.
+The corresponding source distribution preserves the original notices and ancestry.
+See the root LICENSE and source-origin.json. Independent engines/models retain their own licenses.

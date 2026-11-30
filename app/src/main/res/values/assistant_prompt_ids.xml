@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="assistant_prompt_general" />
+    <item type="id" name="assistant_prompt_chat" />
+    <item type="id" name="assistant_prompt_voice" />
+    <item type="id" name="assistant_prompt_visual" />
+    <item type="id" name="assistant_prompt_copy" />
+    <item type="id" name="assistant_prompt_translate" />
+</resources>

@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "build": 59,
+  "passed": true,
+  "abi": "arm64-v8a",
+  "createdUtc": "2026-11-27T23:02:19.2442088Z",
+  "scope": "Static exact compiled-source, ELF64, JNI and 16 KiB alignment gate; independent from Rust inference proof",
+  "elf64": true,
+  "alignment16K": true,
+  "jniExportsPassed": true,
+  "releaseOptimized": true,
+  "appRuntimeQualified": false,
+  "operatorExecutionProven": false,
+  "inputs": [
+    {
+      "path": "app/src/main/jniLibs/arm64-v8a/libripple_geniex.so",
+      "bytes": 439760,
+      "sha256": "fb372b06ea8c0974e1e849a24c6be2b414f81c8a8ff85b41c2dbad543a97750d"
+    },
+    {
+      "path": "rust/geniex-build/arm64-v8a.json",
+      "bytes": 3408,
+      "sha256": "6d32298a1140b22618daabd454c6512de76a5fa3a8bbe19f5f133e74616de5c6"
+    },
+    {
+      "path": "rust/geniex/Cargo.lock",
+      "bytes": 6950,
+      "sha256": "c318e356c72bc42741b180b6d19ecb1d41d632f475bf7015e3bd1f45279c95f9"
+    },
+    {
+      "path": "rust/geniex/Cargo.toml",
+      "bytes": 408,
+      "sha256": "00546a42e7a58a665b6ea7a9456de391637aa69955bd7a7c691ec7240804623f"
+    },
+    {
+      "path": "rust/geniex/src/android.rs",
+      "bytes": 4768,
+      "sha256": "c39073e12f72c1475a0f46b8e383c4d4bb38db06622163a0dacabdb742110254"
+    },
+    {
+      "path": "rust/geniex/src/bin/npu_probe.rs",
+      "bytes": 1810,
+      "sha256": "52078aec79973abedb2563c31fce25c2f3c9922950b1a023919d48b0db89afda"
+    },
+    {
+      "path": "rust/geniex/src/ffi.rs",
+      "bytes": 5018,
+      "sha256": "4eb3ea6aa216f1cdb7eb8f205520cbdef8b865168ac87d846af01c45c68e2f37"
+    },
+    {
+      "path": "rust/geniex/src/lib.rs",
+      "bytes": 26207,
+      "sha256": "613d6a60a5de6dda28d85e903b249827c5508c4dc76459059191ec15c54988b7"
+    },
+    {
+      "path": "rust/geniex/src/policy.rs",
+      "bytes": 1870,
+      "sha256": "1251f561c03a2a36a5ec63e44c5b82c21068bbe22123113a3d59e18e5ed1dac1"
+    },
+    {
+      "path": "rust/geniex/tests/abi_layout.c",
+      "bytes": 1574,
+      "sha256": "6faeda4006dc994c5971916f694b55f6849ddeacbbeb8ecc7a5a89df3b58eebf"
+    },
+    {
+      "path": "rust/geniex/vendor/geniex.h",
+      "bytes": 40620,
+      "sha256": "29e2cf0fd4a04250a72cf704d36db3a9bf5b8567390e50028d27b1b31d5d3149"
+    },
+    {
+      "path": "rust/geniex/vendor/LICENSE.GenieX",
+      "bytes": 1565,
+      "sha256": "3a1d5f5b391581a14dd06df9859a327ca26f07452a0aa2cfd2008f173d3acbba"
+    },
+    {
+      "path": "rust/geniex/vendor/NOTICE.GenieX",
+      "bytes": 8436,
+      "sha256": "9461561a735065da88239a46ba1cafbe2a4d5b7d3b3e37825d2ebe9b0e88f9d9"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "bytes": 83001,
+      "sha256": "51b5ef7c5b7c75cb8bffe24115e944980180a2eea48d0a2ebf7e464e4d1d4195"
+    },
+    {
+      "path": "app/geniex-keep.pro",
+      "bytes": 142,
+      "sha256": "3721e6d146ec1bac31478b1af068e1bc8d1558e1549f7da06374d04d56d13f88"
+    },
+    {
+      "path": "scripts/verify-build59-geniex.ps1",
+      "bytes": 6301,
+      "sha256": "b400854abc2dc567bda758016ae029ff4135d6dc0095359d9c9e06cb217d7631"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/GenieXNativeBridge.kt",
+      "bytes": 1093,
+      "sha256": "0aa0fd5e88e57961cc60b53bda5e9f6f583ba1700f5e141b444813301ccfd6cc"
+    }
+  ]
+}

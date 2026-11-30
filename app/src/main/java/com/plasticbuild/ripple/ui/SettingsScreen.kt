@@ -1,0 +1,329 @@
+/*
+ *
+ *  * Copyright (C) 2025 AKS-Labs (original author)
+ *  *
+ *  * This program is free software: you can redistribute it and/or modify
+ *  * it under the terms of the GNU General Public License as published by
+ *  * the Free Software Foundation, either version 3 of the License, or
+ *  * (at your option) any later version.
+ *  *
+ *  * This program is distributed in the hope that it will be useful,
+ *  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  * GNU General Public License for more details.
+ *  *
+ *  * You should have received a copy of the GNU General Public License
+ *  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ */
+
+package com.plasticbuild.ripple.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.plasticbuild.ripple.R
+import com.plasticbuild.ripple.data.SearchEngine
+import com.plasticbuild.ripple.utils.UIPreferences
+import com.plasticbuild.ripple.ui.components.UnifiedSearchMethodSelector
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    uiPreferences: UIPreferences,
+    onDismissRequest: () -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    
+    var showFriendlyMessages by remember { mutableStateOf(uiPreferences.isShowFriendlyMessages()) }
+    val context = LocalContext.current
+    val providerRecords by com.plasticbuild.ripple.ProviderRegistry.records.collectAsState()
+    val browserRecords by com.plasticbuild.ripple.CustomBrowserEngines.records.collectAsState()
+    var routesLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        try { com.plasticbuild.ripple.ProviderRegistry.refresh(context); routesLoaded = true }
+        catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: Exception) { /* Preserve the saved order if its connections cannot be read. */ }
+    }
+    val initialOrderString = uiPreferences.getSearchEngineOrder()
+    val allEngines = remember(providerRecords, browserRecords) { SearchEngine.ordered(context, enabledOnly = false) }
+    
+    // Parse order from preferences or use default
+    val engineOrder = remember(allEngines) {
+        val preferredNames = initialOrderString?.split(",") ?: emptyList()
+        val ordered = mutableListOf<SearchEngine>()
+        
+        // Add existing engines in preferred order
+        preferredNames.forEach { name ->
+            allEngines.find { it.name == name }?.let { ordered.add(it) }
+        }
+        
+        // Add any remaining engines
+        allEngines.forEach { engine ->
+            if (!ordered.contains(engine)) ordered.add(engine)
+        }
+        mutableStateListOf(*ordered.toTypedArray())
+    }
+
+    LaunchedEffect(showFriendlyMessages) {
+        uiPreferences.setShowFriendlyMessages(showFriendlyMessages)
+    }
+
+    LaunchedEffect(engineOrder.toList(), routesLoaded) {
+        if (routesLoaded) uiPreferences.setSearchEngineOrder(engineOrder.joinToString(",") { it.name })
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        dragHandle = { BottomSheetDefaults.DragHandle() }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 32.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.settings),
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.5).sp
+                ),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // General Section
+            SettingsSectionHeader(title = stringResource(R.string.general))
+            
+            SettingsToggleItem(
+                title = stringResource(R.string.setting_friendly_messages_title),
+                subtitle = stringResource(R.string.setting_friendly_messages_subtitle),
+                icon = Icons.Default.ChatBubbleOutline,
+                checked = showFriendlyMessages,
+                onCheckedChange = { showFriendlyMessages = it }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            UnifiedSearchMethodSelector(uiPreferences = uiPreferences)
+
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            // Explanatory Note
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(R.string.info_lens_mode_note),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        lineHeight = 16.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            CustomBrowserEngineSettings()
+            Spacer(modifier = Modifier.height(16.dp))
+            // Search Engines Section
+            SettingsSectionHeader(title = stringResource(R.string.section_search_engines))
+            Text(
+                text = stringResource(R.string.hint_tab_sequence),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp)),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+            ) {
+                Column {
+                    engineOrder.forEachIndexed { index, engine ->
+                        EngineOrderItem(
+                            engine = engine,
+                            isFirst = index == 0,
+                            isLast = index == engineOrder.size - 1,
+                            onMoveUp = {
+                                if (index > 0) {
+                                    val temp = engineOrder[index]
+                                    engineOrder[index] = engineOrder[index - 1]
+                                    engineOrder[index - 1] = temp
+                                }
+                            },
+                            onMoveDown = {
+                                if (index < engineOrder.size - 1) {
+                                    val temp = engineOrder[index]
+                                    engineOrder[index] = engineOrder[index + 1]
+                                    engineOrder[index + 1] = temp
+                                }
+                            }
+                        )
+                        if (index < engineOrder.size - 1) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                thickness = 0.5.dp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsSectionHeader(title: String) {
+    Text(
+        text = title.uppercase(),
+        style = MaterialTheme.typography.labelLarge.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp
+        ),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(bottom = 12.dp)
+    )
+}
+
+@Composable
+fun SettingsToggleItem(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .clickable { onCheckedChange(!checked) }
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            modifier = Modifier.size(48.dp),
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(12.dp)
+                    .size(24.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+        
+        Spacer(modifier = Modifier.width(16.dp))
+        
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                checkedTrackColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        )
+    }
+}
+
+@Composable
+fun EngineOrderItem(
+    engine: SearchEngine,
+    isFirst: Boolean,
+    isLast: Boolean,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit
+) {
+    val context = LocalContext.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = engine.getDisplayName(context),
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            modifier = Modifier.weight(1f)
+        )
+        
+        IconButton(
+            onClick = onMoveUp,
+            enabled = !isFirst
+        ) {
+            Icon(
+                Icons.Default.KeyboardArrowUp,
+                contentDescription = stringResource(R.string.cd_move_up),
+                tint = if (!isFirst) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+            )
+        }
+        
+        IconButton(
+            onClick = onMoveDown,
+            enabled = !isLast
+        ) {
+            Icon(
+                Icons.Default.KeyboardArrowDown,
+                contentDescription = stringResource(R.string.cd_move_down),
+                tint = if (!isLast) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+            )
+        }
+    }
+}

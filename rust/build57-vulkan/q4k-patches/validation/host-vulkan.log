@@ -1,0 +1,4 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running `work\build57-vulkan\target\x86_64-pc-windows-gnu\debug\examples\validate.exe`
+backend=Vulkan info=VulkanInfo { name: "NVIDIA GeForce RTX 5090 Laptop GPU", driver: "NVIDIA", device_type: "DiscreteGpu", software: false, max_storage_buffer_bytes: 134217728, admitted_bytes: 67108864 }
+PASS q8Cases=12 q4kCases=13 submittedCancellationCases=2 worstAbsoluteError=0.000038146973 residentBytes=0

@@ -1,0 +1,57 @@
+[
+  {
+    "profile": "fast",
+    "repo": "LiquidAI/LFM2.5-VL-450M",
+    "revision": "fc6221ca597f3315e4f82fc2df606783267b34ba",
+    "candidates": [
+      "LICENSE",
+      "chat_template.jinja",
+      "config.json",
+      "processor_config.json"
+    ]
+  },
+  {
+    "profile": "balanced",
+    "repo": "Qwen/Qwen3.5-0.8B",
+    "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "candidates": [
+      "LICENSE",
+      "chat_template.jinja",
+      "config.json",
+      "preprocessor_config.json"
+    ]
+  },
+  {
+    "profile": "quality",
+    "repo": "LiquidAI/LFM2.5-VL-3B",
+    "revision": "35a118d938ce6d123ac2d371649f24a8efb69058",
+    "candidates": [
+      "LICENSE",
+      "chat_template.jinja",
+      "config.json",
+      "processor_config.json"
+    ]
+  },
+  {
+    "profile": "high_quality",
+    "repo": "Qwen/Qwen3.5-4B",
+    "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "candidates": [
+      "LICENSE",
+      "chat_template.jinja",
+      "config.json",
+      "preprocessor_config.json"
+    ]
+  },
+  {
+    "profile": "max_quality",
+    "repo": "Qwen/Qwen3.5-9B",
+    "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "candidates": [
+      "LICENSE",
+      "chat_template.jinja",
+      "config.json",
+      "preprocessor_config.json"
+    ]
+  }
+]

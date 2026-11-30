@@ -1,0 +1,1 @@
+package com.google.mlkit.common.model; public class RemoteModel {}

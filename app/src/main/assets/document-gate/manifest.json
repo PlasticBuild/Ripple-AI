@@ -1,0 +1,8 @@
+{
+  "manifest_version": 2,
+  "name": "Ripple local document request gate",
+  "version": "2.0",
+  "browser_specific_settings": { "gecko": { "id": "ripple-document-gate@local.invalid" } },
+  "permissions": ["webRequest", "webRequestBlocking", "<all_urls>", "nativeMessaging", "geckoViewAddons"],
+  "background": { "scripts": ["background.js"] }
+}

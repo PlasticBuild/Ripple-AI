@@ -1,0 +1,139 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 9 0 R /MediaBox [ 0 0 612 792 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/Contents 10 0 R /MediaBox [ 0 0 612 792 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author (Ripple validation) /CreationDate (D:20000101000000+00'00') /Creator (Ripple deterministic fixture generator / ReportLab) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (Non-sensitive two-page text edit and export verification) /Title (Ripple Beta127 synthetic BentoPDF fixture) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 2 /Kids [ 4 0 R 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Length 907
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.090196 .235294 .27451 rg
+BT /F2 22 Tf 26.4 TL ET
+BT 1 0 0 1 54 732 Tm (Ripple Beta127 PDF test) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 708 Tm (Synthetic validation data only - no personal information.) Tj T* ET
+.4 .647059 .678431 RG
+1 w
+n 54 688 m 558 688 l S
+.101961 .141176 .164706 rg
+BT /F2 16 Tf 19.2 TL ET
+BT 1 0 0 1 54 642 Tm (RIPPLE127PAGEONE) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 612 Tm (This page has a distinct marker that must survive export.) Tj T* ET
+BT 1 0 0 1 54 590 Tm (Replace the standalone token below on both pages.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 54 536 Tm (RIPPLE127ORIGINAL) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 492 Tm (Retain this surrounding sentence and the page order.) Tj T* ET
+.313725 .380392 .415686 rg
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 60 Tm (Page 1 of 2 - Ripple synthetic fixture) Tj T* ET
+ 
+endstream
+endobj
+10 0 obj
+<<
+/Length 907
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.090196 .235294 .27451 rg
+BT /F2 22 Tf 26.4 TL ET
+BT 1 0 0 1 54 732 Tm (Ripple Beta127 PDF test) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 708 Tm (Synthetic validation data only - no personal information.) Tj T* ET
+.4 .647059 .678431 RG
+1 w
+n 54 688 m 558 688 l S
+.101961 .141176 .164706 rg
+BT /F2 16 Tf 19.2 TL ET
+BT 1 0 0 1 54 642 Tm (RIPPLE127PAGETWO) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 612 Tm (This page has a distinct marker that must survive export.) Tj T* ET
+BT 1 0 0 1 54 590 Tm (Replace the standalone token below on both pages.) Tj T* ET
+BT /F1 20 Tf 24 TL ET
+BT 1 0 0 1 54 536 Tm (RIPPLE127ORIGINAL) Tj T* ET
+BT /F1 12 Tf 14.4 TL ET
+BT 1 0 0 1 54 492 Tm (Retain this surrounding sentence and the page order.) Tj T* ET
+.313725 .380392 .415686 rg
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 60 Tm (Page 2 of 2 - Ripple synthetic fixture) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000514 00000 n 
+0000000708 00000 n 
+0000000776 00000 n 
+0000001164 00000 n 
+0000001229 00000 n 
+0000002186 00000 n 
+trailer
+<<
+/ID 
+[<24bfb33ebf346481cd994bbe4daf7eee><24bfb33ebf346481cd994bbe4daf7eee>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 11
+>>
+startxref
+3144
+%%EOF

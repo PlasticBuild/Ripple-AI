@@ -1,0 +1,11 @@
+{
+  "frozenUtc": "2026-10-11T00:28:10.455648+00:00",
+  "source": "upstream-patches\\vision-trim\\vision.after.rs",
+  "sha256": "2d7335a2cee2a721f962e4c9a8db784a0fc36c699ea2a4fc488799d136d7d8ef",
+  "baselineSha256": "54baabb7b34d22ba285756779ad29e95da3bf0e4213dd9d921e0ed49aabcb78a",
+  "compiled": false,
+  "executed": false,
+  "testFilter": "patch_trim_tests",
+  "tolerance": "abs <= 2e-4 + 2e-4*abs(reference)",
+  "scope": "only LFM vision.rs; baseline old padded flow vs same nonzero weights; no processor/token/projector production changes"
+}

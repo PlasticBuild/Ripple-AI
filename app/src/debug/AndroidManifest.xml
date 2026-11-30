@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug-only visibility of the separately installed, fixed-public experiment. -->
+    <queries><package android:name="com.plasticbuild.ripple.qa59tasker" /></queries>
+    <!-- Test-only CTS host: production theme and IME policy before ViewRoot attachment. -->
+    <application>
+        <activity android:name="com.plasticbuild.ripple.ui.CaptureGhostKeyboardTestActivity"
+            android:exported="false" android:theme="@style/Theme.Ripple.Transparent"
+            android:windowSoftInputMode="adjustNothing" />
+        <!-- Debug-only adb entry for the developer benchmark suite; never shipped in release builds. -->
+        <receiver android:name="com.plasticbuild.ripple.BenchmarkTriggerReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="com.plasticbuild.ripple.DEBUG_RUN_BENCHMARK" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

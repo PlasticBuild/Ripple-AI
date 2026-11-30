@@ -1,0 +1,51 @@
+{
+  "target": "Android",
+  "gpuExecutionRequested": false,
+  "exitCode": 0,
+  "environment": [
+    {
+      "key": "CARGO_HOME",
+      "restored": true
+    },
+    {
+      "key": "RUSTUP_HOME",
+      "restored": true
+    },
+    {
+      "key": "RUSTC",
+      "restored": true
+    },
+    {
+      "key": "RUSTDOC",
+      "restored": true
+    },
+    {
+      "key": "CARGO_TARGET_DIR",
+      "restored": true
+    },
+    {
+      "key": "RUSTFLAGS",
+      "restored": true
+    },
+    {
+      "key": "CARGO_ENCODED_RUSTFLAGS",
+      "restored": true
+    },
+    {
+      "key": "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER",
+      "restored": true
+    },
+    {
+      "key": "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS",
+      "restored": true
+    },
+    {
+      "key": "CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER",
+      "restored": true
+    },
+    {
+      "key": "CARGO_TARGET_X86_64_LINUX_ANDROID_RUSTFLAGS",
+      "restored": true
+    }
+  ]
+}

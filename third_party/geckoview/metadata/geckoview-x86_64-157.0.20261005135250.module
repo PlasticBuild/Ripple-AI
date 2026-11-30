@@ -1,0 +1,186 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.mozilla.geckoview",
+    "module": "geckoview-x86_64",
+    "version": "157.0.20261005135250",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.7.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "debugVariantDebugApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "geckoview-x86_64-157.0.20261005135250.aar",
+          "url": "geckoview-x86_64-157.0.20261005135250.aar",
+          "size": 95432347,
+          "sha512": "4cabb58b4bea947119b02f4936be17bef1753bd33467b5f95d5382d86f6a7b070bf38c40fdee0bb6699961e9a316ce751c3a4f3e621912d7b4d97132691b387f",
+          "sha256": "b8252f275e2d0b56b45d0ef2a6856a18421716aeeaa2a71cabc3c553a314434f",
+          "sha1": "30b64b41075f658ca3d541d1aeb86477be1b8680",
+          "md5": "932e83427ea54ec622fa8fc754ca2dbe"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "org.mozilla.geckoview",
+          "name": "geckoview-x86_64",
+          "version": "68.0.1"
+        }
+      ]
+    },
+    {
+      "name": "debugVariantDebugRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.10.0"
+          }
+        },
+        {
+          "group": "androidx.annotation",
+          "module": "annotation-experimental",
+          "version": {
+            "requires": "1.6.0"
+          }
+        },
+        {
+          "group": "androidx.collection",
+          "module": "collection",
+          "version": {
+            "requires": "1.6.0"
+          }
+        },
+        {
+          "group": "androidx.core",
+          "module": "core",
+          "version": {
+            "requires": "1.19.0"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-common",
+          "version": {
+            "requires": "2.11.0"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-process",
+          "version": {
+            "requires": "2.11.0"
+          }
+        },
+        {
+          "group": "com.google.android.gms",
+          "module": "play-services-fido",
+          "version": {
+            "requires": "21.3.1"
+          }
+        },
+        {
+          "group": "org.yaml",
+          "module": "snakeyaml",
+          "version": {
+            "requires": "2.2"
+          }
+        },
+        {
+          "group": "androidx.media3",
+          "module": "media3-common",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "androidx.media3",
+          "module": "media3-datasource",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "androidx.media3",
+          "module": "media3-decoder",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "androidx.media3",
+          "module": "media3-exoplayer",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "androidx.media3",
+          "module": "media3-exoplayer-hls",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "geckoview-x86_64-157.0.20261005135250.aar",
+          "url": "geckoview-x86_64-157.0.20261005135250.aar",
+          "size": 95432347,
+          "sha512": "4cabb58b4bea947119b02f4936be17bef1753bd33467b5f95d5382d86f6a7b070bf38c40fdee0bb6699961e9a316ce751c3a4f3e621912d7b4d97132691b387f",
+          "sha256": "b8252f275e2d0b56b45d0ef2a6856a18421716aeeaa2a71cabc3c553a314434f",
+          "sha1": "30b64b41075f658ca3d541d1aeb86477be1b8680",
+          "md5": "932e83427ea54ec622fa8fc754ca2dbe"
+        }
+      ],
+      "capabilities": [
+        {
+          "group": "org.mozilla.geckoview",
+          "name": "geckoview-x86_64",
+          "version": "68.0.1"
+        },
+        {
+          "group": "org.mozilla.geckoview",
+          "name": "geckoview",
+          "version": "68.0.1"
+        }
+      ]
+    }
+  ]
+}

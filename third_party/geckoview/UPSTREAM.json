@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "version": "157.0.20261005135250",
+  "sourceRevision": "737ec77d798755890b062aab541a90d6c75afd19",
+  "revisionKind": "Mercurial",
+  "officialArtifactReceiptSha256": "f156a0a2e23fa7483837c4bb47015fbe3d29cca2488626b48b343c8eded30b68",
+  "sourceArchive": {
+    "file": "firefox-157.0.source.tar.xz",
+    "url": "https://archive.mozilla.org/pub/firefox/releases/157.0/source/firefox-157.0.source.tar.xz",
+    "bytes": 813871236,
+    "sha256": "259c564dd4bbd56bbe8a9a6cf001fc8812853567fd3a78e77c9ddf10d7d4e982",
+    "sha512": "d0c1788102904fe83bfbeecdbdfbd4033743e9bb791ff7063ca4a2a72146c722e0c87fb7531b32be9491f5b1529960364197150c27742e0aea3cefcd13ed0dde",
+    "sha1": "5078ed007d33b1ca83972a5af54d085090ed2985",
+    "publisherChecksums": {
+      "sha512": "d0c1788102904fe83bfbeecdbdfbd4033743e9bb791ff7063ca4a2a72146c722e0c87fb7531b32be9491f5b1529960364197150c27742e0aea3cefcd13ed0dde"
+    },
+    "publisherVerified": true
+  },
+  "javaSources": [
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250-sources.jar",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a/157.0.20261005135250/geckoview-arm64-v8a-157.0.20261005135250-sources.jar",
+      "bytes": 887966,
+      "sha256": "278bdd1a453b932088e312289c5f658addf65f8613e4657be3dfabbe58cf245d",
+      "sha512": "f2f3d44a98c19375e032e89fc9140ac5fe7af82c862aabfed79ff6851161ec8b5347e8c68a8affcde52bc3700dd701e96e885557313bb8ecbe21d4acd0ada5e2",
+      "sha1": "5930ef962ca5e42faba2063dc3a5f71d22a119a2",
+      "publisherChecksums": {
+        "sha1": "5930ef962ca5e42faba2063dc3a5f71d22a119a2"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250-sources.jar",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-x86_64/157.0.20261005135250/geckoview-x86_64-157.0.20261005135250-sources.jar",
+      "bytes": 887995,
+      "sha256": "eb4f25d9b57ac709c5c59c5203058d47b86ded1927fcec1796e2b0796c4b10f0",
+      "sha512": "50235e9debbd56b20cab42ae1201a2160201f2ac78ecd12e8fb3d128a8882108669907e9c4151ca0467064b06459cd76d0a156b5721e080020f90f9765564021",
+      "sha1": "1b058391989aa06f764ed19e19ea2a22cd278750",
+      "publisherChecksums": {
+        "sha1": "1b058391989aa06f764ed19e19ea2a22cd278750"
+      },
+      "publisherVerified": true
+    }
+  ],
+  "publishedBinaries": [
+    {
+      "file": "geckoview-arm64-v8a-157.0.20261005135250.aar",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a/157.0.20261005135250/geckoview-arm64-v8a-157.0.20261005135250.aar",
+      "bytes": 90433476,
+      "sha256": "ca83e82e11a15d0881b02206a67a9e0b7210a142fd0f281e8d018e4ae849d9b4",
+      "sha512": "512332a7a2d7e2f5232a6a8c1ed86b2e65e9c91375993d0b608a5494fc4129be82be283fac8f10bcab014e7b8fe2ebd9b4278aa005a48ae3194a9a92256f4929",
+      "sha1": "46396fc13433ea17f1564d9aeb86bb079ad2f3c0",
+      "publisherChecksums": {
+        "sha256": "ca83e82e11a15d0881b02206a67a9e0b7210a142fd0f281e8d018e4ae849d9b4",
+        "sha512": "512332a7a2d7e2f5232a6a8c1ed86b2e65e9c91375993d0b608a5494fc4129be82be283fac8f10bcab014e7b8fe2ebd9b4278aa005a48ae3194a9a92256f4929"
+      },
+      "publisherVerified": true
+    },
+    {
+      "file": "geckoview-x86_64-157.0.20261005135250.aar",
+      "url": "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-x86_64/157.0.20261005135250/geckoview-x86_64-157.0.20261005135250.aar",
+      "bytes": 95432347,
+      "sha256": "b8252f275e2d0b56b45d0ef2a6856a18421716aeeaa2a71cabc3c553a314434f",
+      "sha512": "4cabb58b4bea947119b02f4936be17bef1753bd33467b5f95d5382d86f6a7b070bf38c40fdee0bb6699961e9a316ce751c3a4f3e621912d7b4d97132691b387f",
+      "sha1": "30b64b41075f658ca3d541d1aeb86477be1b8680",
+      "publisherChecksums": {
+        "sha256": "b8252f275e2d0b56b45d0ef2a6856a18421716aeeaa2a71cabc3c553a314434f",
+        "sha512": "4cabb58b4bea947119b02f4936be17bef1753bd33467b5f95d5382d86f6a7b070bf38c40fdee0bb6699961e9a316ce751c3a4f3e621912d7b4d97132691b387f"
+      },
+      "publisherVerified": true
+    }
+  ],
+  "metadataAndNoticeAssociation": "Original exact-revision source template retained; actual preprocessed runtime license identical in both ABI omni.ja archives.",
+  "runtimeLicense": {
+    "member": "chrome/toolkit/content/global/license.html",
+    "bytes": 311202,
+    "sha256": "6f8a3c4d875cef77365f726fcc73f186f64846530e80db1ff9226547d35685b3"
+  },
+  "binaryRebuildVerified": false,
+  "scope": "Published source/notices association and byte verification, not a native binary rebuild or complete offline toolchain claim."
+}

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "tokenizer": "embedded-selected-GGUF",
+  "weightSha256": "64913247e927414ecf47fd3e9ea8e3f0c9acae293f583dfa7e24b8872e20fa4c",
+  "weightBytes": 2469791584,
+  "metadata": {
+    "tokenizer.ggml.model": "llama",
+    "tokenizer.ggml.pre": "default",
+    "tokenizer.ggml.bos_token_id": 1,
+    "tokenizer.ggml.eos_token_id": 73440,
+    "tokenizer.ggml.add_bos_token": true,
+    "tokenizer.ggml.add_eos_token": false,
+    "tokenizer.ggml.tokens": {
+      "arrayLength": 73448,
+      "source": "selected GGUF; no regenerated tokenizer"
+    },
+    "tokenizer.ggml.scores": {
+      "arrayLength": 73448,
+      "source": "selected GGUF; no regenerated tokenizer"
+    },
+    "tokenizer.ggml.token_type": {
+      "arrayLength": 73448,
+      "source": "selected GGUF; no regenerated tokenizer"
+    }
+  },
+  "chatTemplateSha256": "153280e3ff55d19da1398bdb3914ee2a51b80429bfaedde11d7d216c39db80f3",
+  "note": "The full pinned GGUF carries tokenizer arrays. This manifest is a binding, not an HF tokenizer.json."
+}

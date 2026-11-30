@@ -1,0 +1,31 @@
+{
+  "license": "Apache-2.0 (embedded model metadata)",
+  "default": "fast",
+  "on_device_only": true,
+  "profiles": [
+    {
+      "id": "fast",
+      "model": "EfficientDet-Lite0 INT8",
+      "input_size": 320,
+      "bytes": 4563519,
+      "sha256": "2e04c53bfeac0ac2a30c057c7e2a777594ce39baaac35a92f74fb1e8c4fc4e0b",
+      "source": "https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/object_detection/android/lite-model_efficientdet_lite0_detection_metadata_1.tflite"
+    },
+    {
+      "id": "balanced",
+      "model": "EfficientDet-Lite1 INT8",
+      "input_size": 384,
+      "bytes": 6077535,
+      "sha256": "183afa66aad648b0dc16519ae1f55646d9cd38d2b544b917a9ab1da320ebed75",
+      "source": "https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/object_detection/android/lite-model_efficientdet_lite1_detection_metadata_1.tflite"
+    },
+    {
+      "id": "quality",
+      "model": "EfficientDet-Lite2 INT8",
+      "input_size": 448,
+      "bytes": 7557887,
+      "sha256": "6fd32c84ab1eb0f7e7f3a7a20a20d7df1530daa8378728f7c79571096286bd52",
+      "source": "https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/object_detection/android/lite-model_efficientdet_lite2_detection_metadata_1.tflite"
+    }
+  ]
+}

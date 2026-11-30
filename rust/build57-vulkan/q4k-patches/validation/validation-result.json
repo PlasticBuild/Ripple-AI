@@ -1,0 +1,82 @@
+{
+  "recordedUtc": "2026-10-10T23:57:28.0621559Z",
+  "hostPassed": true,
+  "hostUnitTests": 9,
+  "hostQ8Products": 12,
+  "hostQ4KProducts": 13,
+  "submittedCancellationRetirementCases": 2,
+  "worstAbsoluteError": 3.8146973E-05,
+  "logicalResidentBytesAfterDrop": 0,
+  "backend": "Vulkan",
+  "adapter": "NVIDIA GeForce RTX 5090 Laptop GPU",
+  "software": false,
+  "androidCrossCompilationPassed": true,
+  "androidTarget": "x86_64-linux-android",
+  "androidApi": 29,
+  "androidProfile": "dev",
+  "androidGpuExecuted": false,
+  "fullModelVulkanExecuted": false,
+  "allEnvironmentRestored": true,
+  "adaptiveSourceFixRequired": false,
+  "terminalReadbackCancellationDeterministicallyTested": false,
+  "source": [
+    {
+      "path": "src/lib.rs",
+      "sha256": "980eceae4b7c68e61878d3131559049ea3cd9a522d144651d8076956facc8af9"
+    },
+    {
+      "path": "src/gpu.rs",
+      "sha256": "43085c174c51b64c20d38d382c7541cd8c2c9d5eb8f7e579f751a94533f8bfe4"
+    },
+    {
+      "path": "src/q4k.rs",
+      "sha256": "d026df4ba986c246b87329bc25c5a3683ca8f17f9f05a2bc6e9bec5f04e6fe00"
+    },
+    {
+      "path": "src/q4k_matmul.wgsl",
+      "sha256": "48410732f375168f89cccbc028da7525790d09c11d6582b8716796f5f5ae337a"
+    },
+    {
+      "path": "src/q8_matmul.wgsl",
+      "sha256": "e318d08ddb8e44a224d85852855a161653d59ad1ec772aeb03d0ef0ec8a19b10"
+    },
+    {
+      "path": "examples/validate.rs",
+      "sha256": "60f46a9b00acf9eceafecb31d97fea3ad623856b6a1b59b24cb1d88caf260e0d"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "58a209c7e58f6676b86cc0d80bf9b56dbd8dd20a54ab68afab7cebed347a8281"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "a5e4bbab90bb46e6655671c69f6a579f5266c36845101d642a7d9d359a176799"
+    },
+    {
+      "path": "README.md",
+      "sha256": "8154515ccf20cda54bc21604f215e58bb67e35c1e103013df69497b3d67d05e1"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "host-tests.log",
+      "sha256": "9ffbfb10cdd098d1da88ab3d8a5a77226f4c49572ffe57425e9c2a0da35a5539"
+    },
+    {
+      "path": "host-vulkan.log",
+      "sha256": "9ac9e8a089b339b9150146b30814296540b7a8cc811800a22632393d45836edd"
+    },
+    {
+      "path": "result-Host.json",
+      "sha256": "2d68b92a68e7f8c345f4f612cc32f0356d9dfcddd107eeb119e0ebec6e041959"
+    },
+    {
+      "path": "android-build.log",
+      "sha256": "c9994216085e5bc43596a545b15b76664cb860acfc56de47d3c50aa3ed8e8d6f"
+    },
+    {
+      "path": "result-Android.json",
+      "sha256": "e6ed88a895287fcaf7a909594709e5e502331980531e9c0026a9a2d50af177d1"
+    }
+  ]
+}

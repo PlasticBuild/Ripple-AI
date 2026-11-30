@@ -1,0 +1,95 @@
+{
+ "upstream_commit": "eec0d063e8375e9d6958483122e35047d385a39d",
+ "compiled": true,
+ "files": [
+  {
+   "path": "mistralrs/src/lib.rs",
+   "before_sha256": "76f8c47ab46cfea3f17d12555f0316fde7252dba0015628137095235707119af",
+   "after_sha256": "acd5854496452a5aaa38c9bc355ec66d219d534f5cf9684eb36fa8f1d563a00d",
+   "changed": true
+  },
+  {
+   "path": "mistralrs/src/model.rs",
+   "before_sha256": "973ab3af5c9971ec36cec7b1f5a3cd79930214e4009a944bac8cbb6e7225075a",
+   "after_sha256": "9309ddd3177bcd965e6b224b5472d31af4aa21c247a4f0515d183813b2463fa9",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/engine/add_request.rs",
+   "before_sha256": "de6af663bf4832cf77dc4970f898ba1d92c479876d8b3ae547480fc6007d898e",
+   "after_sha256": "c0abb9c53cb1f4fa1ca22c477860ca57d94c670d3161022aa16f5176a6d78e82",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/engine/mod.rs",
+   "before_sha256": "e16cbb15f54f05518a21549e87684ce29e0a9992f28120c76332cc1a01d28904",
+   "after_sha256": "9c12675240cf47f14e97b02cb74d63c43719817bc3c42ecf3abdfeaabf09443b",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/lib.rs",
+   "before_sha256": "5214301e033cdb75349578b789be21726b7ed7e42c7c8f2300a2c2d2e18dd47e",
+   "after_sha256": "d649678d23cc3a104a25fc0e36659cad1f52f2b225bdac63f0914561749930ee",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/paged_attention/encoder_cache.rs",
+   "before_sha256": "aea667f0bbe2c45e5fa88977805ed125ca119fa7ac5d50975c1c31161ba271d0",
+   "after_sha256": "07f5bba875592db95a3b4e92a63b6d6a3cc62c7de1d9f5b2cb2dde77b2f6db4e",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/pipeline/inputs_processor.rs",
+   "before_sha256": "5b383eb9bca9df159ed66afb2b43eea933563703b7e3315a01b64a6b39af59b5",
+   "after_sha256": "236a338d9e44d935c578cce8c08c00d8e0930c4b16f2e7a48e2d386887857fe3",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/pipeline/loaders/multimodal_loaders.rs",
+   "before_sha256": "9f0514b2f403a95e125632bc1c46658f1668695374a9b7e567f45c8e355ee888",
+   "after_sha256": "49782bf8b59c94dffd327baab85eb58145755823bccb1ac6d02e1b21bf3d92b1",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/pipeline/mod.rs",
+   "before_sha256": "ef732892a7a28c1b7bdac43fbe1e3ee6da26607d1f41ebb77d47b5561adbad86",
+   "after_sha256": "f01ef063aa5b454d994e685c642bf2ad104311e85303c701b08e428b3e0e6bf7",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/pipeline/multimodal.rs",
+   "before_sha256": "b479e435284268aa6d0ccb8b4ff269b9cc8e5c7a2c7702034f796217fcf6e6e6",
+   "after_sha256": "c8ae90c0f42c2b00fbe50de0e8d931bec6615395bef43c285b3a247975745304",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/request.rs",
+   "before_sha256": "035a219b018b1adac2a0e707abe6431a49ab88db2fedbfac9ac2fa567ed53dab",
+   "after_sha256": "9f56732e5f8de5011c6aad6b74304fb67028ec1d40d185571769b40fb88ff8ee",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/sequence.rs",
+   "before_sha256": "a32ea262d1ac54360017b2ddd9849a1127aa0699cab4d0c2cd4dbf46a036fe5d",
+   "after_sha256": "9b6ea2ddcaa5eb90b89d2c49d96b0900ec509e744511bc170b2ee1be2e496856",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/vision_models/lfm2_vl/inputs_processor.rs",
+   "before_sha256": "77748ead293f86cf7f6a7e6dc5cbc4a443fe32b501e176ea1d2636dadf001be1",
+   "after_sha256": "08c190acd210129ddfa366ef8cbc9b9243e59453fadd1b3b5d8422e335f80988",
+   "changed": true
+  },
+  {
+   "path": "mistralrs-core/src/vision_models/qwen3_vl/inputs_processor.rs",
+   "before_sha256": null,
+   "after_sha256": null,
+   "changed": false,
+   "note": "file removed upstream at eec0d063e8375e9d6958483122e35047d385a39d"
+  }
+ ],
+ "patch_sha256": "d0217d717ee0b946b0e66520b36163895014a13c4f7bbcbbc6a93639f2f39de5",
+ "tests_executed": false,
+ "production_source_frozen": true,
+ "note": "compiled refers to the provider CheckJni aarch64 build against this tree (exit 0, 2026-11-08); the patch's focused unit tests were not executed."
+}

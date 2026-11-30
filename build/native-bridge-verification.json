@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "passed": true,
+  "createdUtc": "2026-11-27T23:02:18.6022022Z",
+  "rustWireAbi": 1,
+  "scope": "Six-library ELF/JNI/hash prebuild gate including Rust routing and bounded image kernels; actual Android execution remains a separate required gate",
+  "files": [
+    {
+      "path": "app/src/main/jniLibs/arm64-v8a/libripple_vision.so",
+      "bytes": 5091728,
+      "sha256": "2e472283bfe5810ca4b69cd3e2438bc895d3af49c0ed07b3a4e29f028eb87dbe",
+      "machine": 183,
+      "elf64": true,
+      "alignment16K": true,
+      "requiredExports": [
+        "Java_com_plasticbuild_ripple_LocalVisionNative_generate",
+        "Java_com_plasticbuild_ripple_LocalVisionNative_cancel",
+        "Java_com_plasticbuild_ripple_LocalVisionNative_release"
+      ],
+      "oldJniExportsAbsent": true
+    },
+    {
+      "path": "app/src/debug/jniLibs/x86_64/libripple_vision.so",
+      "bytes": 5593880,
+      "sha256": "21341fafd3138dd3b431c36cc5865c9c22e8923fe0619f6e11daac16098a9567",
+      "machine": 62,
+      "elf64": true,
+      "alignment16K": true,
+      "requiredExports": [
+        "Java_com_plasticbuild_ripple_LocalVisionNative_generate",
+        "Java_com_plasticbuild_ripple_LocalVisionNative_cancel",
+        "Java_com_plasticbuild_ripple_LocalVisionNative_release"
+      ],
+      "oldJniExportsAbsent": true
+    },
+    {
+      "path": "app/src/main/jniLibs/arm64-v8a/libripple_whisper.so",
+      "bytes": 1490680,
+      "sha256": "81ad25d50abe60c56d95310e6efc238d59158fc02de808109cc3ec2c1db08cb0",
+      "machine": 183,
+      "elf64": true,
+      "alignment16K": true,
+      "requiredExports": [
+        "Java_com_plasticbuild_ripple_WhisperNative_load",
+        "Java_com_plasticbuild_ripple_WhisperNative_transcribe",
+        "Java_com_plasticbuild_ripple_WhisperNative_cancel",
+        "Java_com_plasticbuild_ripple_WhisperNative_release"
+      ],
+      "oldJniExportsAbsent": true
+    },
+    {
+      "path": "app/src/debug/jniLibs/x86_64/libripple_whisper.so",
+      "bytes": 1700928,
+      "sha256": "1e97bb04b1508befab9cd12cb86098f0a931afc559c5b345dcae671fa74b4300",
+      "machine": 62,
+      "elf64": true,
+      "alignment16K": true,
+      "requiredExports": [
+        "Java_com_plasticbuild_ripple_WhisperNative_load",
+        "Java_com_plasticbuild_ripple_WhisperNative_transcribe",
+        "Java_com_plasticbuild_ripple_WhisperNative_cancel",
+        "Java_com_plasticbuild_ripple_WhisperNative_release"
+      ],
+      "oldJniExportsAbsent": true
+    },
+    {
+      "path": "app/src/main/jniLibs/arm64-v8a/libripple_core.so",
+      "bytes": 556864,
+      "sha256": "cf452fabedf484a60b971561de1206ade8f8b08462dbb6acabcded7bb570b8a0",
+      "machine": 183,
+      "elf64": true,
+      "alignment16K": true,
+      "requiredExports": [
+        "Java_com_plasticbuild_ripple_RustCoreNative_abiVersion",
+        "Java_com_plasticbuild_ripple_RustCoreNative_acceptable",
+        "Java_com_plasticbuild_ripple_RustCoreNative_deterministic",
+        "Java_com_plasticbuild_ripple_RustCoreNative_decode",
+        "Java_com_plasticbuild_ripple_RustCoreNative_planV1",
+        "Java_com_plasticbuild_ripple_RustImageNative_medianRows",
+        "Java_com_plasticbuild_ripple_RustImageNative_whiteRgb",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_abi",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_open",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_query",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_read",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_accept",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_close"
+      ],
+      "oldJniExportsAbsent": true
+    },
+    {
+      "path": "app/src/debug/jniLibs/x86_64/libripple_core.so",
+      "bytes": 591272,
+      "sha256": "fc09325cb13ae905f8378231196c23efc555a3c07773fb447dff7aa0f885eb85",
+      "machine": 62,
+      "elf64": true,
+      "alignment16K": true,
+      "requiredExports": [
+        "Java_com_plasticbuild_ripple_RustCoreNative_abiVersion",
+        "Java_com_plasticbuild_ripple_RustCoreNative_acceptable",
+        "Java_com_plasticbuild_ripple_RustCoreNative_deterministic",
+        "Java_com_plasticbuild_ripple_RustCoreNative_decode",
+        "Java_com_plasticbuild_ripple_RustCoreNative_planV1",
+        "Java_com_plasticbuild_ripple_RustImageNative_medianRows",
+        "Java_com_plasticbuild_ripple_RustImageNative_whiteRgb",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_abi",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_open",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_query",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_read",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_accept",
+        "Java_com_plasticbuild_ripple_LocalScenarioNative_close"
+      ],
+      "oldJniExportsAbsent": true
+    }
+  ],
+  "sources": [
+    {
+      "path": "app/src/main/cpp/local_vision_jni.cpp",
+      "bytes": 19974,
+      "sha256": "605251b1167daa42f000fe0e6a7f425f9ea28f579f1917773f48a5a0d20a9f65"
+    },
+    {
+      "path": "app/src/main/cpp/whisper/whisper_jni.cpp",
+      "bytes": 5421,
+      "sha256": "96f8a19c1f30a84cf12ef4741cfaf0a2f7eb00af621918ee5367bb19ed6abd0b"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalVisionRuntime.kt",
+      "bytes": 119107,
+      "sha256": "dfab5953f103b79fbb20fc23823a36da62b403a05a50e3f04cb0b508d7854b3b"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/WhisperDictation.kt",
+      "bytes": 23605,
+      "sha256": "9af9f563bd1031a33564d4b141a284f39d52e146b3d854d700228d750ecfaa19"
+    },
+    {
+      "path": "scripts/verify-build56-native-bridges.ps1",
+      "bytes": 8539,
+      "sha256": "b48a25ae2940e0cb6f2f59491a0ed6942844d089c4be9a5a48732461b6b69623"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "bytes": 83001,
+      "sha256": "51b5ef7c5b7c75cb8bffe24115e944980180a2eea48d0a2ebf7e464e4d1d4195"
+    },
+    {
+      "path": "scripts/build-rust-core.ps1",
+      "bytes": 5744,
+      "sha256": "5edb2fbf1356d875b984b2677ee4675850ab22792612cad69a3234419b57569f"
+    },
+    {
+      "path": "app/src/main/cpp/rust_core/CMakeLists.txt",
+      "bytes": 797,
+      "sha256": "ace249836933fea18c1e148cd0aea12412d8efc563c02463f21aac1ed11fde06"
+    },
+    {
+      "path": "app/src/main/cpp/rust_core/rust_core_jni.cpp",
+      "bytes": 2855,
+      "sha256": "c6a2507d4b4c285df4c7ab9596237ece41da01733c08e7370f3e82f173f734c4"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustCoreNative.kt",
+      "bytes": 2123,
+      "sha256": "029ef7941cbb6b7da8a3dfc84d5005c885547f0f8eb7daf18d04c2aab80d2bc0"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalTaskRouter.kt",
+      "bytes": 2954,
+      "sha256": "69c0e5e8d53331ce762a2df7e73832eee02e79ccaa0f29731985943bdf71054c"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/AutomaticTaskPlan.kt",
+      "bytes": 4480,
+      "sha256": "bffa4faa39720c453d420f32c923ef44109b4405c0e3b5bee21010d99d954eb8"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/ChatProviders.kt",
+      "bytes": 63997,
+      "sha256": "158cab2947c2dc70331270e65d0f43e7b35064fefd61e18aaf0ba15d7f0aa60d"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/AssistantToolInventory.kt",
+      "bytes": 5483,
+      "sha256": "09f4d2820d134165860b6f6364b49a1c3531f3a29dc32ea9e5d7ad39d59b7e05"
+    },
+    {
+      "path": "rust/ripple-android/Cargo.toml",
+      "bytes": 454,
+      "sha256": "6aebb6930e25cfa1f7b65552a40b01552fd6f2ff27030a95dcb32973aa2ff956"
+    },
+    {
+      "path": "rust/ripple-android/Cargo.lock",
+      "bytes": 323,
+      "sha256": "39b40bfd00e7dfc84ff8987b1c31e30bb715edb74a32d1474298d578b6af9e38"
+    },
+    {
+      "path": "rust/ripple-android/rust-toolchain.toml",
+      "bytes": 128,
+      "sha256": "c7f8bc76055cf4c5860e1fc28ef236448db1ffefd112a897961985c7efa1b712"
+    },
+    {
+      "path": "rust/ripple-android/src/lib.rs",
+      "bytes": 13379,
+      "sha256": "0d86054f72ecbf95a0190414657435eedfe8fe0895eb0fc4c0e8ec1d8427954b"
+    },
+    {
+      "path": "rust/ripple-core/Cargo.toml",
+      "bytes": 318,
+      "sha256": "3d231f2b126aab24172d2ace892742514babe8a47d57659b485c764d02eec9ca"
+    },
+    {
+      "path": "rust/ripple-core/Cargo.lock",
+      "bytes": 155,
+      "sha256": "3aee3b0ae89e49474e529229bef80aab6daeefa4caf8b17603164cb416a1f20a"
+    },
+    {
+      "path": "rust/ripple-core/rust-toolchain.toml",
+      "bytes": 80,
+      "sha256": "b496383cac6ce729a4e97825bb049884f61172e2bde884555cdb2e62fd4e2c4b"
+    },
+    {
+      "path": "rust/ripple-core/src/lib.rs",
+      "bytes": 221,
+      "sha256": "04329ef27f65d9e516682d7d0243b949179cb3b3969722ac4265b85274d27d37"
+    },
+    {
+      "path": "rust/ripple-core/src/metadata.rs",
+      "bytes": 1725,
+      "sha256": "33266d481a98c6e678bca7cef86c90b35aa52f947020ca450f7674c426afff52"
+    },
+    {
+      "path": "rust/ripple-core/src/routing.rs",
+      "bytes": 6084,
+      "sha256": "8550c5f3882a14770391b424826635b1e4db372f69e301a69f81650554bace05"
+    },
+    {
+      "path": "rust/ripple-core/src/privacy_policy.rs",
+      "bytes": 9176,
+      "sha256": "1aec91cf5bb820ea9373eff3634ca5d7ba54f8e32703b5ec3ecdea7fbefa46dc"
+    },
+    {
+      "path": "rust/ripple-core/src/image.rs",
+      "bytes": 5666,
+      "sha256": "b31d1cc73b95e93e2bf259541853a7587e3c0c9dd5907fc0878d64dde702c6da"
+    },
+    {
+      "path": "rust/ripple-android/src/image.rs",
+      "bytes": 3506,
+      "sha256": "483fd6bccbc674e14efee9ee138ec636c681a53bcdfc7793d89a22b8741170e5"
+    },
+    {
+      "path": "app/src/main/cpp/rust_core/image_kernels_jni.cpp",
+      "bytes": 3305,
+      "sha256": "d10bec92eb925a6e9fc12e542d16e6d0dc694a8366f73a7078ef19ec0e296c5e"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/RustImageKernels.kt",
+      "bytes": 4164,
+      "sha256": "b8be89dd4ee884059626718752e168eaff12cb710116c92ad1d1643a78ea3489"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/AssistantImageUtilities.kt",
+      "bytes": 53831,
+      "sha256": "8d2a73cc211ee99cdb4e1b4c741bb7dfc73610e3163ee3a94d5f21e6b5c34dfc"
+    },
+    {
+      "path": "app/src/main/cpp/rust_core/scenario_jni.cpp",
+      "bytes": 2910,
+      "sha256": "d0f53f94b68378af5d9de36c422c35f5056c7d625b225ead72beb9f66226c89b"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalScenarioNative.kt",
+      "bytes": 726,
+      "sha256": "f2452d429deb39a2411a15232ced9fb76684e9d1a073c4efe89c7f58e90e363f"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalScenarioCoordinator.kt",
+      "bytes": 4700,
+      "sha256": "5684614a3844829f6dc27727e356a4ae2cbfc05216a3c84330f6015e80dad94d"
+    },
+    {
+      "path": "app/src/main/java/com/plasticbuild/ripple/LocalScenarioTool.kt",
+      "bytes": 6303,
+      "sha256": "67d40c953c866409d83ea49f362c18e2f1475efa9bb91aa0d9d9e4f8b9c4e16b"
+    },
+    {
+      "path": "rust/ripple-android/src/scenario.rs",
+      "bytes": 7651,
+      "sha256": "399d0cfe0991e679a8324b6a208785242aff25d060d46055f718a698f03e56c2"
+    },
+    {
+      "path": "rust/ripple-scenarios/Cargo.toml",
+      "bytes": 332,
+      "sha256": "5ee8be1e2cbc5e812ac51e94d6eaffcffc27df3f2e513da34d9059b75c2eb427"
+    },
+    {
+      "path": "rust/ripple-scenarios/Cargo.lock",
+      "bytes": 160,
+      "sha256": "af33c758291ea3423a670b9251888180ffe5531aab57ad4f175dfefcf067c0d0"
+    },
+    {
+      "path": "rust/ripple-scenarios/src/lib.rs",
+      "bytes": 14416,
+      "sha256": "7c56fa0abae5221cb0bf87cd724d74d3eda73c75af8b907681109b866a2e04a9"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<resources>
+    <string name="shortcut_camera">Camera to AI</string>
+    <string name="shortcut_camera_long">Take a photo for your default AI</string>
+    <string name="shortcut_settings">Settings</string>
+    <string name="shortcut_chat">New chat</string>
+    <string name="shortcut_snapshots">Snapshots</string>
+</resources>

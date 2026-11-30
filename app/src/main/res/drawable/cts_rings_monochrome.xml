@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ripple mark by PlasticBuild; vector geometry, GPL-3.0-or-later. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Identical alpha geometry; compatible launchers supply Material You colors. -->
+    <path android:pathData="M54,25 A29,29 0,1 1,54,83 A29,29 0,1 1,54,25 Z" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF" android:strokeWidth="5" />
+    <path android:pathData="M54,37 A17,17 0,1 1,54,71 A17,17 0,1 1,54,37 Z" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF" android:strokeWidth="5" />
+    <path android:pathData="M54,49 A5,5 0,1 1,54,59 A5,5 0,1 1,54,49 Z" android:fillColor="#FFFFFFFF" />
+</vector>

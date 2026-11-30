@@ -1,0 +1,278 @@
+{
+  "purpose": "Build128 corrected radial search handle across the native home mark, adaptive icons, raster fallbacks and listing art; preserved prior liquid splash and classic search presets",
+  "monochrome": "Shared code-native droplet/two rings/radial search handle for launcher-provided Material You colors",
+  "centering": {
+    "anchor": "outer ripple ellipse",
+    "viewport_dp": 108,
+    "target_dp": {
+      "x": 54,
+      "y": 54
+    },
+    "native_source": {
+      "x": 51.6,
+      "y": 33.1
+    },
+    "native_scale": 0.52,
+    "safe_circle_diameter_dp": 66
+  },
+  "handle": {
+    "path": "M78,50.4 L99,64.2",
+    "width": 9,
+    "start": {
+      "x": 78,
+      "y": 50.4
+    },
+    "end": {
+      "x": 99,
+      "y": 64.2
+    },
+    "center": {
+      "x": 51.8,
+      "y": 33.1
+    },
+    "center_tolerance": 0.1
+  },
+  "reference_sha256": "5e380b322294a762cda9b56df7ee4fd06850083e75a804d5e70f12f14159de0f",
+  "files": [
+    {
+      "path": "app/src/main/res/drawable/cts_classic_foreground.xml",
+      "bytes": 1475,
+      "sha256": "ccf2ee5d014f5e5aafb5efa6709ab0716522c1dc796c4c32061dd9ffc8543daa"
+    },
+    {
+      "path": "app/src/main/res/drawable/cts_classic_monochrome.xml",
+      "bytes": 980,
+      "sha256": "d5437dd3559878f4ad5a776b81b9bcf719dded198310ce5585523f7665142d4f"
+    },
+    {
+      "path": "app/src/main/res/drawable/cts_launcher_foreground.xml",
+      "bytes": 1445,
+      "sha256": "9837d28ab0f021b188f9adfc8c1ab0ebe16212c2c503743e936ec60be9f3366e"
+    },
+    {
+      "path": "app/src/main/res/drawable/cts_launcher_monochrome.xml",
+      "bytes": 1445,
+      "sha256": "276332383eb574ce81b9db27f368749e011b0df09eaf64054cca575369bd259c"
+    },
+    {
+      "path": "app/src/main/res/drawable/cts_rings_foreground.xml",
+      "bytes": 1585,
+      "sha256": "b71b6c9969f66049a687d35df7e480e6740c9f01b9d239e2969eb620d05c8c72"
+    },
+    {
+      "path": "app/src/main/res/drawable/cts_rings_monochrome.xml",
+      "bytes": 917,
+      "sha256": "b9872c4206aa0997f587f543a39d9cd796febe27af38dfd669414fd6e946ada6"
+    },
+    {
+      "path": "app/src/main/res/drawable/cts_splash_foreground.xml",
+      "bytes": 159,
+      "sha256": "0163da76c2a39896c1e4a96d490f75b0599555c0a9f334812d84951ae8504099"
+    },
+    {
+      "path": "app/src/main/res/drawable/cts_splash_monochrome.xml",
+      "bytes": 1177,
+      "sha256": "bad17685bf46538e4b23e54afd5fe9643980f1efe4c51c5f67e3101a101cc578"
+    },
+    {
+      "path": "app/src/main/res/drawable/ripple_brand_mark.xml",
+      "bytes": 1327,
+      "sha256": "ef51ae3eb9a1f846bee30ab741fb18ce4a7f240f7ea98bcb47f7656a3bc032ef"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/cts_water_foreground.png",
+      "bytes": 113196,
+      "sha256": "61a1ef8aefae1d758b09314691868eb8050b6825cf9c4943226cf98c51de8b74"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/ripple_mark_foreground.png",
+      "bytes": 21275,
+      "sha256": "5f708d99dfbd7c7130835854ee17611eceaf3be91629f01f4a847d10a005c102"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "bytes": 285,
+      "sha256": "58e36c4a131040eab15aec349e7291d763215391d7affb563245e027cc6bbc41"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_classic.xml",
+      "bytes": 215,
+      "sha256": "a6211fd15c810a959c25159b2e852d511cd17b5228aae9bc0b0479379b110064"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_rings.xml",
+      "bytes": 213,
+      "sha256": "2a86818f898551d7282fdb47c57d3fcbbb59610486be6212e7b2af9496b0c6c7"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "bytes": 285,
+      "sha256": "58e36c4a131040eab15aec349e7291d763215391d7affb563245e027cc6bbc41"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_splash.xml",
+      "bytes": 280,
+      "sha256": "cd5062152aec8a8bf77114b878251c1667162385e0573bc9a727196126f98825"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml",
+      "bytes": 285,
+      "sha256": "58e36c4a131040eab15aec349e7291d763215391d7affb563245e027cc6bbc41"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher_classic.xml",
+      "bytes": 280,
+      "sha256": "d47110ec2fd057ff8b642b1f2664e2afdf1653be58f2999bbe68abd2bc054692"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher_rings.xml",
+      "bytes": 276,
+      "sha256": "ae7682c03aa0e4906ca3fbdac9d785cad3013a4c642493b257a8db1c2fed80c7"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher_round.xml",
+      "bytes": 285,
+      "sha256": "58e36c4a131040eab15aec349e7291d763215391d7affb563245e027cc6bbc41"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v33/ic_launcher_splash.xml",
+      "bytes": 280,
+      "sha256": "cd5062152aec8a8bf77114b878251c1667162385e0573bc9a727196126f98825"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher.webp",
+      "bytes": 2376,
+      "sha256": "c16cbd3656a61728256a48deb1adf6fbc20c68c29913c2afd569d1838932d323"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_classic.webp",
+      "bytes": 1788,
+      "sha256": "aa46fc688aef1b1781b4073c20025fafdd920a909e98cb767d9c7534ee5373a1"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_rings.webp",
+      "bytes": 3350,
+      "sha256": "44d7ca59785c681d38146d06f67a0c04171ccc9c3d000fbccfc13f74527a1fff"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_round.webp",
+      "bytes": 2694,
+      "sha256": "985cd2a15c380015ca4330e6d0658864f650e86d0d27ab14f9bd69903de0cea0"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_splash.webp",
+      "bytes": 4402,
+      "sha256": "a1331b5cfc89f83d4bf2b51b9107ddd111b0d2ca8c539dcadccd4a5c44ce0e2a"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher.webp",
+      "bytes": 1494,
+      "sha256": "cc761de8fbec9efe70d743a4b3dbc2072dc87c394b0f8676da079a294f9d40e8"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_classic.webp",
+      "bytes": 1230,
+      "sha256": "f4a65a55c140190baf591e053aa6f56aa863084e1772a211995c90727c032de4"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_rings.webp",
+      "bytes": 2020,
+      "sha256": "e0415d8cc42e37787cc79b06af367412bfd2ad911f9aff27237427ad27aaeca6"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_round.webp",
+      "bytes": 1706,
+      "sha256": "90e71cc73bab845a52d1dcc883e1e885f6ef57cdd2351b635cdc45bd40f2420d"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_splash.webp",
+      "bytes": 2442,
+      "sha256": "9cf3e4232fe91ae9e03f5ceeb46d607b682a98a731abf84dd25d2495fbd81037"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.webp",
+      "bytes": 3246,
+      "sha256": "479c6ea740eadd55971cd09deec43716027f132f8467eea014e5189180bea0b6"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_classic.webp",
+      "bytes": 2250,
+      "sha256": "3d489dab4c786a54265e6e12f496cbed3aa99488b01eca790e5529637d6f497c"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_rings.webp",
+      "bytes": 4406,
+      "sha256": "7481ff58e517a0310f2ab9d8936a4f97063f78fa9630137254e1115b3197ae38"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp",
+      "bytes": 3714,
+      "sha256": "9c20aa9fcdd7baec0da99dfbc9f065d94a80912b3974d78960339c1461a154f6"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_splash.webp",
+      "bytes": 6604,
+      "sha256": "e26d57a4246b56056a654f84bd2110706729b8c4d03f4cad47e553148ad13fd0"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.webp",
+      "bytes": 4994,
+      "sha256": "ed75dc6ff2e39db4cad7d62f19f86678e2174d2bf5d2aec878a19dff502264ba"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_classic.webp",
+      "bytes": 3272,
+      "sha256": "897b7ac9a332cd29e2e63f06b0fac2204cbccec1fa4f2d530309a4c1b0fb6ae2"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_rings.webp",
+      "bytes": 7006,
+      "sha256": "1e28ab3327a23aa90068ed4f056b411c6d69d704a64ed55b3ea07be9f1e9fdd1"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp",
+      "bytes": 5654,
+      "sha256": "117807f078bc0c3a88bc35bbd46c6f17081fb71c91b3e88517a57d1b7ee99538"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_splash.webp",
+      "bytes": 12206,
+      "sha256": "a4517a00b147aa48324c92eed7c5189f518501ced4db2b1ea4cca0cca26b00f5"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+      "bytes": 6552,
+      "sha256": "22a71afbf42c4da87fc0cf89e0950d8c27bf1f402979a820ebbdd84388cad325"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_classic.webp",
+      "bytes": 4222,
+      "sha256": "9ccffcb091df0c6daf7b3c2ad8b325a2bc109d85806ac9842135bd3a3d24ac3a"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_rings.webp",
+      "bytes": 9022,
+      "sha256": "8d65983241c906359e480747ef3ed957d25bc7bdc5c1bb3ff1cb6bbc9ea2fd1b"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp",
+      "bytes": 7400,
+      "sha256": "1b6b8610d9047f08c1702985f5ec0f8b5899b27ff5b835b01ff77b4b8e930c83"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_splash.webp",
+      "bytes": 18880,
+      "sha256": "e0b3e62203bff3060a4bcb724dabb90949dda186e735e59bc76b20fb7fa82a78"
+    },
+    {
+      "path": "app/src/main/res/values/ic_launcher_background.xml",
+      "bytes": 127,
+      "sha256": "cebb1f6384571f64abbf2d37757e03b12510c99637374a7db0bcf3af92bb412b"
+    },
+    {
+      "path": "fastlane/metadata/android/en-US/images/icon.png",
+      "bytes": 31087,
+      "sha256": "df5e0da315c2811847dec903f97f6520ce9a6f233220844f3296e1649d7c7b74"
+    }
+  ]
+}

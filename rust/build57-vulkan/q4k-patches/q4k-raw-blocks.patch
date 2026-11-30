@@ -1,0 +1,501 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -3,6 +3,9 @@
+ 
+ use std::fmt;
+ use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
++
++mod q4k;
++pub use q4k::Q4KMatrix;
+ 
+ #[cfg(feature = "vulkan")]
+ mod gpu;
+@@ -77,6 +80,7 @@
+                 out[b*self.rows+row] = sum;
+             }
+         }
++        cancel.check()?;
+         Ok(out)
+     }
+ 
+@@ -134,4 +138,11 @@
+         flag.store(true,Ordering::Release);
+         assert_eq!(probe.clone().check(),Err(ComputeError::Cancelled));
+     }
++    #[test] fn cancellation_probe_is_checked_after_final_q8_row() {
++        let matrix=Q8Matrix::new(1,32,vec![Q8Block{scale:1.,values:[1;32]}]).unwrap();
++        let calls=Arc::new(std::sync::atomic::AtomicUsize::new(0));let counter=calls.clone();
++        let cancel=Cancellation::with_probe(Arc::new(move || counter.fetch_add(1,Ordering::AcqRel)>=1));
++        assert_eq!(matrix.mul_reference(&[1.;32],&cancel),Err(ComputeError::Cancelled));
++        assert_eq!(calls.load(Ordering::Acquire),2);
++    }
+ }
+--- a/src/gpu.rs
++++ b/src/gpu.rs
+@@ -1,4 +1,4 @@
+-use super::{validate_input, Cancellation, ComputeError, Q8Matrix};
++use super::{validate_input, Cancellation, ComputeError, Q4KMatrix, Q8Matrix};
+ use std::sync::{Arc, Mutex, atomic::{AtomicBool, AtomicU64, Ordering}, mpsc};
+ use std::time::{Duration, Instant};
+ use wgpu::util::DeviceExt;
+@@ -31,8 +31,12 @@
+     buffer: wgpu::Buffer,
+     rows: usize,
+     cols: usize,
++    format: WeightFormat,
+     reservation: Reservation,
+ }
++
++#[derive(Clone, Copy)]
++enum WeightFormat { Q8, Q4K }
+ impl VulkanMatrix {
+     pub fn resident_bytes(&self) -> u64 { self.reservation.bytes }
+ }
+@@ -44,6 +48,7 @@
+     device: wgpu::Device,
+     queue: wgpu::Queue,
+     pipeline: wgpu::ComputePipeline,
++    q4k_pipeline: wgpu::ComputePipeline,
+     info: VulkanInfo,
+     budget: Arc<Budget>,
+     retired: Arc<AtomicBool>,
+@@ -91,6 +96,14 @@
+             label: Some("Ripple Q8 matrix product"), layout: None, module: &shader,
+             entry_point: Some("main"), compilation_options: Default::default(), cache: None,
+         });
++        let q4k_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
++            label: Some("Ripple Q4_K matrix product"),
++            source: wgpu::ShaderSource::Wgsl(include_str!("q4k_matmul.wgsl").into()),
++        });
++        let q4k_pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
++            label: Some("Ripple Q4_K matrix product"), layout: None, module: &q4k_shader,
++            entry_point: Some("main"), compilation_options: Default::default(), cache: None,
++        });
+         if let Some(error) = pollster::block_on(scope.pop()) { return Err(ComputeError::Device(error.to_string())); }
+         let limits = device.limits();
+         let info = VulkanInfo {
+@@ -100,7 +113,7 @@
+             admitted_bytes,
+         };
+         let result = Self {
+-            device, queue, pipeline, info, budget: Arc::new(Budget { used: AtomicU64::new(0), cap: admitted_bytes }),
++            device, queue, pipeline, q4k_pipeline, info, budget: Arc::new(Budget { used: AtomicU64::new(0), cap: admitted_bytes }),
+             retired, last_error, execution: Mutex::new(()), max_dispatch: limits.max_compute_workgroups_per_dimension,
+         };
+         result.check()?;
+@@ -139,7 +152,25 @@
+             label: Some("Ripple quantized weights"), contents: &bytes, usage: wgpu::BufferUsages::STORAGE,
+         });
+         self.check()?; cancel.check()?;
+-        Ok(VulkanMatrix { buffer, rows: matrix.rows(), cols: matrix.cols(), reservation })
++        Ok(VulkanMatrix { buffer, rows: matrix.rows(), cols: matrix.cols(), format: WeightFormat::Q8, reservation })
++    }
++
++    /// Upload exactly 144 GGUF bytes per Q4_K block; scales and nibbles stay packed.
++    pub fn upload_q4k(&self, matrix: &Q4KMatrix, cancel: &Cancellation) -> Result<VulkanMatrix, ComputeError> {
++        cancel.check()?; self.check()?;
++        if matrix.rows().checked_mul(matrix.cols()).filter(|v| *v <= u32::MAX as usize).is_none() {
++            return Err(ComputeError::Shape);
++        }
++        let bytes = self.buffer_bytes(matrix.raw_bytes().len() / 4)?;
++        let reservation = self.budget.reserve(bytes)?;
++        cancel.check()?;
++        let buffer = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
++            label: Some("Ripple raw Q4_K weights"), contents: matrix.raw_bytes(), usage: wgpu::BufferUsages::STORAGE,
++        });
++        self.check()?; cancel.check()?;
++        Ok(VulkanMatrix {
++            buffer, rows: matrix.rows(), cols: matrix.cols(), format: WeightFormat::Q4K, reservation,
++        })
+     }
+ 
+     pub fn mul(&self, matrix: &VulkanMatrix, input: &[f32], cancel: &Cancellation,
+@@ -181,8 +212,12 @@
+         let uniform = self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+             label: Some("Ripple shape"), contents: &shape, usage: wgpu::BufferUsages::UNIFORM,
+         });
++        let pipeline = match matrix.format {
++            WeightFormat::Q8 => &self.pipeline,
++            WeightFormat::Q4K => &self.q4k_pipeline,
++        };
+         let group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+-            label: Some("Ripple Q8 bindings"), layout: &self.pipeline.get_bind_group_layout(0),
++            label: Some("Ripple quantized bindings"), layout: &pipeline.get_bind_group_layout(0),
+             entries: &[
+                 wgpu::BindGroupEntry { binding:0, resource:matrix.buffer.as_entire_binding() },
+                 wgpu::BindGroupEntry { binding:1, resource:xb.as_entire_binding() },
+@@ -192,8 +227,8 @@
+         });
+         let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label:Some("Ripple inference operation") });
+         {
+-            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label:Some("Ripple Q8 Vulkan"), timestamp_writes:None });
+-            pass.set_pipeline(&self.pipeline); pass.set_bind_group(0, &group, &[]);
++            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label:Some("Ripple quantized Vulkan"), timestamp_writes:None });
++            pass.set_pipeline(pipeline); pass.set_bind_group(0, &group, &[]);
+             pass.dispatch_workgroups(matrix.rows.div_ceil(64) as u32, batch as u32, 1);
+         }
+         encoder.copy_buffer_to_buffer(&out, 0, &readback, 0, output_bytes);
+--- /dev/null
++++ b/src/q4k.rs
+@@ -0,0 +1,168 @@
++use crate::{validate_input, Cancellation, ComputeError};
++
++const BLOCK_VALUES: usize = 256;
++const BLOCK_BYTES: usize = 144;
++
++/// Unmodified GGUF Q4_K blocks: two fp16 values, 12 scale bytes and 128 packed nibbles.
++#[derive(Clone, Debug)]
++pub struct Q4KMatrix {
++    rows: usize,
++    cols: usize,
++    raw_blocks: Vec<u8>,
++}
++
++impl Q4KMatrix {
++    pub fn new(rows: usize, cols: usize, raw_blocks: Vec<u8>) -> Result<Self, ComputeError> {
++        if rows == 0 || cols == 0 || cols % BLOCK_VALUES != 0
++            || rows.checked_mul(cols / BLOCK_VALUES)
++                .and_then(|blocks| blocks.checked_mul(BLOCK_BYTES)) != Some(raw_blocks.len())
++        {
++            return Err(ComputeError::Shape);
++        }
++        for block in raw_blocks.chunks_exact(BLOCK_BYTES) {
++            for half in block[..4].chunks_exact(2) {
++                let bits = u16::from_le_bytes([half[0], half[1]]);
++                if bits & 0x7c00 == 0x7c00 { return Err(ComputeError::NonFinite); }
++            }
++        }
++        Ok(Self { rows, cols, raw_blocks })
++    }
++
++    pub fn rows(&self) -> usize { self.rows }
++    pub fn cols(&self) -> usize { self.cols }
++    pub fn raw_bytes(&self) -> &[u8] { &self.raw_blocks }
++
++    /// Independent scalar f64 decoding and accumulation; never expands a resident weight matrix.
++    pub fn mul_reference(&self, input: &[f32], cancel: &Cancellation) -> Result<Vec<f32>, ComputeError> {
++        cancel.check()?;
++        let batches = validate_input(input, self.cols)?;
++        let length = batches.checked_mul(self.rows).ok_or(ComputeError::Shape)?;
++        let mut output = vec![0.; length];
++        let blocks_per_row = self.cols / BLOCK_VALUES;
++        for batch in 0..batches {
++            for row in 0..self.rows {
++                let mut sum = 0.0f64;
++                for block_index in 0..blocks_per_row {
++                    cancel.check()?;
++                    let offset = (row * blocks_per_row + block_index) * BLOCK_BYTES;
++                    let block = &self.raw_blocks[offset..offset + BLOCK_BYTES];
++                    let d = half_to_f64(u16::from_le_bytes([block[0], block[1]]));
++                    let dmin = half_to_f64(u16::from_le_bytes([block[2], block[3]]));
++                    let scales = &block[4..16];
++                    for group in 0..8 {
++                        let (scale, minimum) = if group < 4 {
++                            (scales[group] & 63, scales[group + 4] & 63)
++                        } else {
++                            ((scales[group + 4] & 15) | ((scales[group - 4] >> 6) << 4),
++                             (scales[group + 4] >> 4) | ((scales[group] >> 6) << 4))
++                        };
++                        for column in 0..32 {
++                            let packed = block[16 + (group / 2) * 32 + column];
++                            let quant = if group % 2 == 0 { packed & 15 } else { packed >> 4 };
++                            let weight = d * f64::from(scale) * f64::from(quant)
++                                - dmin * f64::from(minimum);
++                            let x = input[batch * self.cols + block_index * BLOCK_VALUES + group * 32 + column];
++                            sum += weight * f64::from(x);
++                        }
++                    }
++                }
++                let value = sum as f32;
++                if !value.is_finite() { return Err(ComputeError::NonFinite); }
++                output[batch * self.rows + row] = value;
++            }
++        }
++        cancel.check()?;
++        Ok(output)
++    }
++}
++
++fn half_to_f64(bits: u16) -> f64 {
++    let sign = if bits & 0x8000 == 0 { 1.0 } else { -1.0 };
++    let exponent = i32::from((bits >> 10) & 31);
++    let mantissa = f64::from(bits & 1023);
++    if exponent == 0 {
++        sign * mantissa * 2.0f64.powi(-24)
++    } else {
++        sign * (1.0 + mantissa / 1024.0) * 2.0f64.powi(exponent - 15)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
++
++    fn adversarial_block() -> (Vec<u8>, [u8; 8], [u8; 8]) {
++        let scales = [0, 1, 31, 63, 16, 32, 47, 62];
++        let minima = [63, 31, 1, 0, 62, 47, 32, 16];
++        let mut block = vec![0; BLOCK_BYTES];
++        block[..2].copy_from_slice(&0x3800u16.to_le_bytes());
++        block[2..4].copy_from_slice(&0x3400u16.to_le_bytes());
++        for index in 0..4 {
++            block[4 + index] = scales[index] | ((scales[index + 4] >> 4) << 6);
++            block[8 + index] = minima[index] | ((minima[index + 4] >> 4) << 6);
++            block[12 + index] = (scales[index + 4] & 15) | ((minima[index + 4] & 15) << 4);
++        }
++        for group in 0..4 {
++            for index in 0..32 {
++                let low = ((group * 2 + index) % 16) as u8;
++                let high = ((group * 2 + 1 + index) % 16) as u8;
++                block[16 + group * 32 + index] = low | (high << 4);
++            }
++        }
++        (block, scales, minima)
++    }
++
++    #[test]
++    fn every_scale_high_bit_and_nibble_position_matches_known_values() {
++        let (block, scales, minima) = adversarial_block();
++        let matrix = Q4KMatrix::new(1, 256, block.clone()).unwrap();
++        assert_eq!(matrix.raw_bytes(), block.as_slice());
++        for column in 0..256 {
++            let mut input = vec![0.; 256];
++            input[column] = 1.;
++            let group = column / 32;
++            let quant = ((group + column % 32) % 16) as f64;
++            let expected = (0.5 * f64::from(scales[group]) * quant
++                - 0.25 * f64::from(minima[group])) as f32;
++            assert_eq!(matrix.mul_reference(&input, &Cancellation::default()).unwrap(), vec![expected]);
++        }
++    }
++
++    #[test]
++    fn raw_q4k_shapes_halves_batches_and_row_boundaries_are_checked() {
++        let (block, _, _) = adversarial_block();
++        assert_eq!(Q4KMatrix::new(1, 255, block.clone()).unwrap_err(), ComputeError::Shape);
++        assert_eq!(Q4KMatrix::new(1, 256, block[..143].to_vec()).unwrap_err(), ComputeError::Shape);
++        assert_eq!(Q4KMatrix::new(usize::MAX, 512, vec![]).unwrap_err(), ComputeError::Shape);
++        for offset in [0, 2] {
++            for bits in [0x7c00u16, 0xfc00, 0x7e00] {
++                let mut invalid = block.clone();
++                invalid[offset..offset + 2].copy_from_slice(&bits.to_le_bytes());
++                assert_eq!(Q4KMatrix::new(1, 256, invalid).unwrap_err(), ComputeError::NonFinite);
++            }
++        }
++        let mut second = block.clone();
++        second[..2].copy_from_slice(&0xb800u16.to_le_bytes());
++        let matrix = Q4KMatrix::new(2, 512, [block.clone(), second.clone(), second, block].concat()).unwrap();
++        let mut input = vec![0.; 1024];
++        input[0] = 1.; input[1023] = 1.;
++        let actual = matrix.mul_reference(&input, &Cancellation::default()).unwrap();
++        assert_eq!(actual, vec![-15.75, -15.75, -190., 182.]);
++        assert_eq!(matrix.mul_reference(&[f32::NAN; 512], &Cancellation::default()), Err(ComputeError::NonFinite));
++        assert_eq!(half_to_f64(1), 2.0f64.powi(-24));
++        assert_eq!(half_to_f64(0x8001), -2.0f64.powi(-24));
++        assert_eq!(half_to_f64(0x7bff), 65504.0);
++    }
++
++    #[test]
++    fn cancellation_is_checked_again_after_the_final_q4k_block() {
++        let (block, _, _) = adversarial_block();
++        let matrix = Q4KMatrix::new(1, 256, block).unwrap();
++        let calls = Arc::new(AtomicUsize::new(0));
++        let counter = calls.clone();
++        let cancellation = Cancellation::with_probe(Arc::new(move || counter.fetch_add(1, Ordering::AcqRel) >= 2));
++        assert_eq!(matrix.mul_reference(&[1.; 256], &cancellation), Err(ComputeError::Cancelled));
++        assert_eq!(calls.load(Ordering::Acquire), 3);
++    }
++}
+--- /dev/null
++++ b/src/q4k_matmul.wgsl
+@@ -0,0 +1,48 @@
++struct Shape { rows: u32, cols: u32, batch: u32, pad: u32 };
++@group(0) @binding(0) var<storage,read> weights: array<u32>;
++@group(0) @binding(1) var<storage,read> input: array<f32>;
++@group(0) @binding(2) var<storage,read_write> output: array<f32>;
++@group(0) @binding(3) var<uniform> shape: Shape;
++
++fn scale_byte(base: u32, index: u32) -> u32 {
++    return (weights[base+1u+index/4u] >> ((index%4u)*8u)) & 255u;
++}
++
++@compute @workgroup_size(64)
++fn main(@builtin(global_invocation_id) id: vec3<u32>) {
++    let row=id.x;
++    let batch=id.y;
++    if row>=shape.rows || batch>=shape.batch { return; }
++    var acc=vec4<f32>(0.0);
++    let blocks=shape.cols/256u;
++    for(var block=0u; block<blocks; block=block+1u) {
++        let base=(row*blocks+block)*36u;
++        let halves=unpack2x16float(weights[base]);
++        for(var group=0u; group<8u; group=group+1u) {
++            var scale=0u;
++            var minimum=0u;
++            if group<4u {
++                scale=scale_byte(base,group) & 63u;
++                minimum=scale_byte(base,group+4u) & 63u;
++            } else {
++                let tail=scale_byte(base,group+4u);
++                scale=(tail & 15u) | ((scale_byte(base,group-4u)>>6u)<<4u);
++                minimum=(tail>>4u) | ((scale_byte(base,group)>>6u)<<4u);
++            }
++            let d=halves.x*f32(scale);
++            let m=halves.y*f32(minimum);
++            let shift=(group%2u)*4u;
++            for(var j=0u; j<8u; j=j+1u) {
++                let packed=weights[base+4u+(group/2u)*8u+j];
++                let q=vec4<f32>(
++                    f32((packed>>shift) & 15u),
++                    f32((packed>>(8u+shift)) & 15u),
++                    f32((packed>>(16u+shift)) & 15u),
++                    f32((packed>>(24u+shift)) & 15u));
++                let x=batch*shape.cols+block*256u+group*32u+j*4u;
++                acc=acc+(q*d-vec4<f32>(m))*vec4<f32>(input[x],input[x+1u],input[x+2u],input[x+3u]);
++            }
++        }
++    }
++    output[batch*shape.rows+row]=acc.x+acc.y+acc.z+acc.w;
++}
+--- a/examples/validate.rs
++++ b/examples/validate.rs
+@@ -1,6 +1,7 @@
+ #[cfg(feature="vulkan")]
+ fn main() -> Result<(),Box<dyn std::error::Error>> {
+-    use ripple_vulkan::{Cancellation,Q8Matrix,Q8Block,VulkanDevice,ComputeError};
++    use ripple_vulkan::{Cancellation,Q4KMatrix,Q8Matrix,Q8Block,VulkanDevice,ComputeError};
++    use std::sync::{Arc,atomic::{AtomicUsize,Ordering}};
+     use std::time::{Duration,Instant};
+     let allow_software=std::env::args().any(|s|s=="--allow-software-test");
+     let gpu=VulkanDevice::open(64*1024*1024,allow_software)?;
+@@ -34,7 +35,78 @@
+         assert!(!gpu.is_retired()); // neither rejected request was submitted.
+         drop(weights);assert_eq!(gpu.resident_bytes(),0);
+     }
+-    println!("PASS cases={cases} worstAbsoluteError={worst} residentBytes={}",gpu.resident_bytes());
++    let q8_cases=cases;
++    for &(rows,cols,batch) in &[(1,256,1),(65,512,3),(17,1024,8),(128,256,3)] {
++        let mut raw=Vec::with_capacity(rows*(cols/256)*144);
++        let halves=[0x0000u16,0x0001,0x03ff,0x0400,0x1400,0x1c00,0x2000,0x8001,0x9c00];
++        for index in 0..rows*(cols/256) {
++            raw.extend_from_slice(&halves[index%halves.len()].to_le_bytes());
++            raw.extend_from_slice(&halves[(index+4)%halves.len()].to_le_bytes());
++            for _ in 0..140 {raw.push((random()>>24) as u8);}
++        }
++        let w=Q4KMatrix::new(rows,cols,raw)?;
++        let x:Vec<f32>=(0..batch*cols).map(|_|((random()%2000) as f32-1000.)/1000.).collect();
++        let cancel=Cancellation::default();
++        let expected=w.mul_reference(&x,&cancel)?;
++        let weights=gpu.upload_q4k(&w,&cancel)?;
++        assert_eq!(weights.resident_bytes(),(rows*(cols/256)*144) as u64);
++        for _ in 0..3 {
++            let actual=gpu.mul(&weights,&x,&cancel,Instant::now()+Duration::from_secs(10))?;
++            for (&a,&e) in actual.iter().zip(&expected) {
++                let error=(a-e).abs();worst=worst.max(error);
++                if error>3e-4+2e-5*e.abs() {return Err(format!("Q4_K mismatch {rows}x{cols} batch{batch}: {a} vs {e}").into());}
++            }
++            cases+=1;
++        }
++        let cancelled=Cancellation::default();cancelled.cancel();
++        if !matches!(gpu.upload_q4k(&w,&cancelled),Err(ComputeError::Cancelled)) {return Err("Q4_K upload cancel failed".into());}
++        if !matches!(gpu.mul(&weights,&x,&cancelled,Instant::now()+Duration::from_secs(1)),Err(ComputeError::Cancelled)) {return Err("Q4_K cancel failed".into());}
++        if !matches!(gpu.mul(&weights,&x,&cancel,Instant::now()),Err(ComputeError::Deadline)) {return Err("Q4_K deadline failed".into());}
++        assert!(!gpu.is_retired());
++        drop(weights);assert_eq!(gpu.resident_bytes(),0);
++    }
++    // One-hot columns isolate every scale group boundary and the final nibble/block.
++    let columns=[0usize,31,32,63,64,95,96,127,128,159,160,191,192,223,224,255,256,511];
++    let mut raw=Vec::new();
++    for index in 0..6 {
++        raw.extend_from_slice(&0x1c00u16.to_le_bytes());
++        raw.extend_from_slice(&0x1800u16.to_le_bytes());
++        for scale in 0..12 {raw.push((index*37+scale*29+193) as u8);}
++        for quant in 0..128 {raw.push((index*41+quant*17+15) as u8);}
++    }
++    let w=Q4KMatrix::new(3,512,raw)?;
++    let mut x=vec![0.;columns.len()*512];
++    for (batch,&column) in columns.iter().enumerate() {x[batch*512+column]=1.;}
++    let cancel=Cancellation::default();
++    let expected=w.mul_reference(&x,&cancel)?;
++    let weights=gpu.upload_q4k(&w,&cancel)?;
++    let actual=gpu.mul(&weights,&x,&cancel,Instant::now()+Duration::from_secs(10))?;
++    for (&a,&e) in actual.iter().zip(&expected) {
++        let error=(a-e).abs();worst=worst.max(error);
++        if error>3e-4+2e-5*e.abs() {return Err(format!("Q4_K isolated nibble mismatch: {a} vs {e}").into());}
++    }
++    cases+=1;
++    drop(weights);assert_eq!(gpu.resident_bytes(),0);
++
++    // The fourth probe is after queue submission; a pre-submit rejection fails the retirement assertion.
++    for q4k in [false,true] {
++        let terminal_gpu=VulkanDevice::open(64*1024*1024,allow_software)?;
++        let cancel=Cancellation::default();
++        let resident=if q4k {
++            terminal_gpu.upload_q4k(&w,&cancel)?
++        } else {
++            terminal_gpu.upload(&Q8Matrix::new(1,512,vec![Q8Block{scale:0.5,values:[1;32]};16])?,&cancel)?
++        };
++        let probes=Arc::new(AtomicUsize::new(0));let counter=probes.clone();
++        let after_submit=Cancellation::with_probe(Arc::new(move || counter.fetch_add(1,Ordering::AcqRel)>=3));
++        if !matches!(terminal_gpu.mul(&resident,&x[..512],&after_submit,Instant::now()+Duration::from_secs(10)),Err(ComputeError::Cancelled)) {
++            return Err("submitted cancellation was not rejected".into());
++        }
++        assert!(terminal_gpu.is_retired());
++        assert!(matches!(terminal_gpu.mul(&resident,&x[..512],&cancel,Instant::now()+Duration::from_secs(1)),Err(ComputeError::Retired)|Err(ComputeError::Device(_))));
++        drop(resident);assert_eq!(terminal_gpu.resident_bytes(),0);
++    }
++    println!("PASS q8Cases={q8_cases} q4kCases={} submittedCancellationCases=2 worstAbsoluteError={worst} residentBytes={}",cases-q8_cases,gpu.resident_bytes());
+     Ok(())
+ }
+ #[cfg(not(feature="vulkan"))]
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # Build 57 Rust Vulkan compute
+ 
+-This crate owns Rust Q8_0 matrix loading/packing, Vulkan compute through wgpu,
++This crate owns Rust Q8_0 and Q4_K matrix loading/packing, Vulkan compute through wgpu,
+ resident quantized weights, memory admission, and cooperative cancellation.
+ It does not call llama.cpp, C++, a browser, or a rendering surface.
+ 
+@@ -32,11 +32,40 @@
+ switching to bundled Rust LLD made the same tests run. No system compiler, PATH,
+ registry, or driver change was made. Process environment is restored by Test.ps1.
+ 
++## Q4_K source extension awaiting validation
++
++The Q4_K extension has not been compiled or run. The earlier Q8 results above do
++not validate the Q4_K shader, the new format dispatch, or later cancellation-probe
++and terminal-check changes. Re-run the full unit suite and Vulkan example after
++the shared build slot is granted, preserving the earlier logs first.
++
++`Q4KMatrix::new(rows, cols, raw_blocks)` accepts the original 144-byte GGUF blocks
++for 256 values: little-endian fp16 d/dmin, 12 packed scale/minimum bytes, and 128
++packed nibble bytes. Columns must be a multiple of 256. Nonfinite half scales,
++shape overflow, and malformed byte lengths are rejected. The matrix keeps raw
++bytes and `upload_q4k` uploads exactly those bytes; the shader decodes each weight
++as it multiplies, without a resident F32 weight matrix. Existing Q8 API remains.
++
++The independent reference decodes half values and accumulates scalar products in
++f64. Known-value unit fixtures isolate all 256 nibble positions and both packed
++scale high-bit fields, fp16 subnormals/signs, row/block/batch boundaries, malformed
++input, and cancellation after the final block. The hardware example retains all
++12 Q8 products and adds 13 Q4_K products, including irregular row tails, multiple
++blocks, batches, and one-hot scale-group/final-column probes. The same predeclared
++tolerance applies: absError <= 0.0003 + 0.00002*abs(reference).
++
++Two additional hardware cases cancel after queue submission through the shared
++probe and require device retirement with no output or retry, one per format.
++Pre-submit cancellation/deadline and exact logical resident-byte release remain
++checked. The probe fixture relies on the documented fourth cancellation check
++being post-submit; a pre-submit rejection fails its retirement assertion.
++
+ ## Execution and ownership
+ 
+ `VulkanDevice::open(bytes, false)` rejects software/CPU and non-Vulkan adapters.
+ The memory allowance is supplied by the application; it is not discovered free RAM.
+ `upload` retains packed Q8 weights (36 bytes/block, including f32 scale).
++`upload_q4k` retains raw Q4_K weights (144 bytes/block, including fp16 scales).
+ `mul` takes batch-major f32 input, cancellation, and an absolute monotonic deadline.
+ Operations are serialized. Shape overflow, nonfinite values, device mismatches,
+ binding limits, dispatch limits, and admission limits return explicit errors.

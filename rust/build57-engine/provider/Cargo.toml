@@ -1,0 +1,41 @@
+[package]
+name = "ripple-inference"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.94"
+license = "MIT OR Apache-2.0"
+
+[workspace]
+
+[features]
+default = ["mistral"]
+mistral = ["dep:mistralrs", "dep:tokio", "dep:image", "dep:candle-core", "dep:rayon"]
+engineMistral = ["mistral"]
+vulkan = ["mistral", "dep:mistralrs-quant", "dep:half", "dep:ripple-vulkan"]
+
+[dependencies]
+sha2 = "=0.10.9"
+mistralrs = { path = "../upstream/mistral.rs-eec0d063e8375e9d6958483122e35047d385a39d/mistralrs", default-features = false, optional = true }
+tokio = { version = "=1.49.0", features = ["rt-multi-thread", "sync", "time", "macros"], optional = true }
+image = { version = "=0.25.9", default-features = false, optional = true }
+candle-core = { path = "../upstream/candle-66a8cf184a5a519671454066b1b9efd446ec9f5c/candle-core", default-features = false, optional = true }
+rayon = { version = "=1.11.0", optional = true }
+mistralrs-quant = { path = "../upstream/mistral.rs-eec0d063e8375e9d6958483122e35047d385a39d/mistralrs-quant", default-features = false, optional = true }
+half = { version = "=2.7.1", optional = true }
+ripple-vulkan = { path = "../../build57-vulkan", features = ["vulkan"], optional = true }
+
+[dev-dependencies]
+serde_json = "=1.0.152"
+
+[[example]]
+name = "android_probe"
+required-features = ["mistral"]
+
+[[example]]
+name = "qwen_text_probe"
+required-features = ["mistral"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

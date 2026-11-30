@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ripple_maps_title">Ripple Maps</string>
+    <string name="ripple_maps_button">Maps</string>
+    <string name="ripple_maps_shared_label">Ripple Build 64.1 place</string>
+    <string name="ripple_maps_selected_place">Selected place</string>
+    <string name="ripple_maps_dropped_pin">Dropped pin</string>
+    <string name="ripple_maps_install_maps">Install Maps to open this place.</string>
+    <string name="ripple_maps_open_failed">Maps could not open this place. Try again.</string>
+    <string name="ripple_maps_pending_chat">Save the pending conversation before opening another chat.</string>
+    <string name="ripple_maps_shared_place">Shared place</string>
+    <string name="ripple_maps_unreadable_share">This place could not be read. Share a map pin or a shorter address.</string>
+    <string name="ripple_maps_preview_hint">Choose what to do with this place. Nothing has been sent to an assistant.</string>
+    <string name="ripple_maps_show_map">Show in Ripple map</string>
+    <string name="ripple_maps_open_maps">Open in Maps</string>
+    <string name="ripple_maps_use_chat">Use in chat</string>
+    <string name="ripple_maps_close">Close</string>
+    <string name="ripple_maps_place_or_address">Place or address</string>
+    <string name="ripple_maps_find">Find</string>
+    <string name="ripple_maps_retry">Retry</string>
+    <string name="ripple_maps_directions">Directions in Maps</string>
+    <string name="ripple_maps_resolve_query">Find this place to choose its map pin.</string>
+    <string name="ripple_maps_pin_hint">Long-press the map to drop a pin, or find a place in Maps.</string>
+    <string name="ripple_maps_picker_missing">Update Maps to choose a place here. You can still long-press this map to drop a pin.</string>
+    <string name="ripple_maps_picker_failed">Maps could not open its place picker. Try again.</string>
+    <string name="ripple_maps_picker_bad_result">Maps returned an unreadable place. Select it again.</string>
+    <string name="ripple_maps_map_load_failed">The map could not load. Check your connection and retry.</string>
+    <string name="ripple_maps_map_start_failed">The map renderer could not start. You can still choose a place in Maps.</string>
+    <string name="ripple_maps_opening_directions">Opening directions in Maps for %1$s. Check the route there.</string>
+    <string name="ripple_maps_opening_maps">Opening Maps for %1$s.</string>
+    <string name="ripple_maps_attribution" translatable="false">© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles</string>
+    <string name="ripple_maps_privacy">Online maps share the viewed area and IP address with map providers. My location requests a one-time foreground fix only when you tap it. No background location tracking.</string>
+    <string name="ripple_maps_preparing">Preparing map…</string>
+    <string name="ripple_maps_details_pending">Map details pending</string>
+    <string name="ripple_maps_my_location">My location</string>
+    <string name="ripple_maps_locating">Locating…</string>
+    <string name="ripple_maps_location_denied">Location access was not allowed. You can still search or drop a pin.</string>
+    <string name="ripple_maps_location_unavailable">Your location is unavailable. Turn on device location and try again.</string>
+    <string name="ripple_maps_approximate_location">My approximate location</string>
+</resources>

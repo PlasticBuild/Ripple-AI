@@ -1,0 +1,3898 @@
+{
+  "schema": 1,
+  "repository": "https://github.com/VERT-sh/VERT",
+  "commit": "91091a1b91a518566afe3980f7e0e31cd340f57d",
+  "license": "AGPL-3.0",
+  "counts": {
+    "imagemagick": {
+      "entries": 180,
+      "unique": 179,
+      "read": 126,
+      "write": 151
+    },
+    "pandoc": {
+      "entries": 11,
+      "unique": 11,
+      "read": 11,
+      "write": 10
+    },
+    "ffmpeg": {
+      "entries": 27,
+      "unique": 27,
+      "read": 27,
+      "write": 19
+    },
+    "mediabunny": {
+      "entries": 11,
+      "unique": 11,
+      "read": 11,
+      "write": 11
+    },
+    "videoFallback": {
+      "entries": 32,
+      "unique": 32,
+      "read": 32,
+      "write": 30
+    }
+  },
+  "uniqueExtensions": 247,
+  "engines": {
+    "imagemagick": [
+      {
+        "extension": "png",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jpeg",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jpg",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "webp",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "gif",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "svg",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jxl",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "avif",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "heic",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "heif",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "mpo",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "ico",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "bmp",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "cur",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ani",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "icns",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "nef",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "cr2",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "hdr",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jpe",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mat",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pbm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pfm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pgm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pnm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ppm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "tiff",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jfif",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "eps",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "psd",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "dcm",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "qoi",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "arw",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "tif",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "dng",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "xcf",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "rw2",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "raf",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "orf",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "pef",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "mos",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "raw",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "dcr",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "crw",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "cr3",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "3fr",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "erf",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "mrw",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "mef",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "nrw",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "srw",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "sr2",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "srf",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "a",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "aai",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ai",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "art",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "avs",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "b",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "bgr",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "bgra",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "bgro",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "bmp2",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "bmp3",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "brf",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "cal",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "cals",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "cin",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "cip",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "cmyk",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "cmyka",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "dcx",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "dds",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "dpx",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "dxt1",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "dxt5",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "epdf",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "epi",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "eps2",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "eps3",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "epsf",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "epsi",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "ept",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "ept2",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "ept3",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "exr",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "farbfeld",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "fax",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ff",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "fit",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "fits",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "fl32",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "fts",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ftxt",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "g",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "g3",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "g4",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "gif87",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "gray",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "graya",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "group4",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "hrz",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "icb",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "icon",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "info",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "ipl",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "isobrl",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "isobrl6",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "j2c",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "j2k",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jng",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jp2",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jpc",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jpm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "jps",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "map",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "miff",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mng",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mono",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "mtv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "o",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "otb",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pal",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "palm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pam",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pcd",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pcds",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pcl",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "pct",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pcx",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pdb",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pgx",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "phm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "picon",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pict",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "pjpeg",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "png00",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "png24",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "png32",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "png48",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "png64",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "png8",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ps",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "ps2",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "ps3",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "psb",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ptif",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "qoi",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "r",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "ras",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "rgb",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "rgba",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "rgbo",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "rgf",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "sgi",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "six",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "sixel",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "sparse-color",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "strimg",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "sun",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "svgz",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "tga",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "tiff64",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ubrl",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "ubrl6",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "uil",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "uyvy",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "vda",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "vicar",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "viff",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "vips",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "vst",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "wbmp",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "wpg",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "xbm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "xpm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "xv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ycbcr",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "ycbcra",
+        "read": false,
+        "write": true
+      },
+      {
+        "extension": "yuv",
+        "read": false,
+        "write": true
+      }
+    ],
+    "pandoc": [
+      {
+        "extension": "docx",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "md",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "html",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "rtf",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "csv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "tsv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "json",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "rst",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "epub",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "odt",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "docbook",
+        "read": true,
+        "write": true
+      }
+    ],
+    "ffmpeg": [
+      {
+        "extension": "mp3",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "wav",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "flac",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ogg",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mogg",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "oga",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "opus",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "aac",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "alac",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "m4a",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "caf",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "qoa",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "wma",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ac3",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "aiff",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "aifc",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "aif",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mp1",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "mp2",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mpc",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "dsd",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "dsf",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "dff",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "mqa",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "au",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "m4b",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "voc",
+        "read": true,
+        "write": true
+      }
+    ],
+    "mediabunny": [
+      {
+        "extension": "mp4",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "m4v",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mkv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "webm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mov",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "f4v",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "3gp",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "3g2",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mts",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "m2ts",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ts",
+        "read": true,
+        "write": true
+      }
+    ],
+    "videoFallback": [
+      {
+        "extension": "mp4",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mkv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "webm",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "avi",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "wmv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mov",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "gif",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "apng",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "webp",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mts",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ts",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "m2ts",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mpg",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mpeg",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "flv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "f4v",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "vob",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "m4v",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "3gp",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "3g2",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "mxf",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ogx",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "ogv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "gxf",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "rm",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "rmvb",
+        "read": true,
+        "write": false
+      },
+      {
+        "extension": "h264",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "divx",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "swf",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "amv",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "asf",
+        "read": true,
+        "write": true
+      },
+      {
+        "extension": "nut",
+        "read": true,
+        "write": true
+      }
+    ]
+  },
+  "formats": [
+    {
+      "extension": "3fr",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "3g2",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "3gp",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "a",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "aac",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "aai",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ac3",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ai",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "aif",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "aifc",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "aiff",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "alac",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "amv",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ani",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "apng",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "art",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "arw",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "asf",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "au",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "avi",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "avif",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "avs",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "b",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "bgr",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "bgra",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "bgro",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "bmp",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "bmp2",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "bmp3",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "brf",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "caf",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "cal",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "cals",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "cin",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "cip",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "cmyk",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "cmyka",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "cr2",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "cr3",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "crw",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "csv",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "cur",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "dcm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "dcr",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "dcx",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "dds",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "dff",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "divx",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "dng",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "docbook",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "docx",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "dpx",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "dsd",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "dsf",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "dxt1",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "dxt5",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "epdf",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "epi",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "eps",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "eps2",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "eps3",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "epsf",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "epsi",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ept",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ept2",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ept3",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "epub",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "erf",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "exr",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "f4v",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "farbfeld",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "fax",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ff",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "fit",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "fits",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "fl32",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "flac",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "flv",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "fts",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ftxt",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "g",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "g3",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "g4",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "gif",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "gif87",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "gray",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "graya",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "group4",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "gxf",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "h264",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "hdr",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "heic",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "heif",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "hrz",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "html",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "icb",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "icns",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "ico",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "icon",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "info",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ipl",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "isobrl",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "isobrl6",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "j2c",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "j2k",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jfif",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jng",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jp2",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jpc",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jpe",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jpeg",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jpg",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jpm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jps",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "json",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "jxl",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "m2ts",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "m4a",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "m4b",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "m4v",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "map",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mat",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "md",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mef",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "miff",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mkv",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mng",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mogg",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "mono",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mos",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "mov",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mp1",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "mp2",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mp3",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mp4",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mpc",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "mpeg",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mpg",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mpo",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "mqa",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "mrw",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "mts",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mtv",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "mxf",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "nef",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "nrw",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "nut",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "o",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "odt",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "oga",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ogg",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ogv",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ogx",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "opus",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "orf",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "otb",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pal",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "palm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pam",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pbm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pcd",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pcds",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pcl",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pct",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pcx",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pdb",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pef",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "pfm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pgm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pgx",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "phm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "picon",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pict",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pjpeg",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "png",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "png00",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "png24",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "png32",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "png48",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "png64",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "png8",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "pnm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ppm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ps",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ps2",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ps3",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "psb",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "psd",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ptif",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "qoa",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "qoi",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        },
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "r",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "raf",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "ras",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "raw",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "rgb",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "rgba",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "rgbo",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "rgf",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "rm",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "rmvb",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "rst",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "rtf",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "rw2",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "sgi",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "six",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "sixel",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "sparse-color",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "sr2",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "srf",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "srw",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "strimg",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "sun",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "svg",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "svgz",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "swf",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "tga",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "tif",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "tiff",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "tiff64",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ts",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "tsv",
+      "engines": [
+        {
+          "engine": "pandoc",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ubrl",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ubrl6",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "uil",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "uyvy",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "vda",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "vicar",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "viff",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "vips",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "vob",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "voc",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "vst",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "wav",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "wbmp",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "webm",
+      "engines": [
+        {
+          "engine": "mediabunny",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "webp",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        },
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "wma",
+      "engines": [
+        {
+          "engine": "ffmpeg",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "wmv",
+      "engines": [
+        {
+          "engine": "videoFallback",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "wpg",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "xbm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "xcf",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": false
+        }
+      ]
+    },
+    {
+      "extension": "xpm",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "xv",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": true,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ycbcr",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "ycbcra",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    },
+    {
+      "extension": "yuv",
+      "engines": [
+        {
+          "engine": "imagemagick",
+          "read": false,
+          "write": true
+        }
+      ]
+    }
+  ]
+}

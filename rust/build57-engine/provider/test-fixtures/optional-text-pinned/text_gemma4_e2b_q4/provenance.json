@@ -1,0 +1,21 @@
+{
+  "id": "text_gemma4_e2b_q4",
+  "weightBytes": 3462680032,
+  "weightSha256": "923c4c86177d2ee173a7f5b4fa3d0ac65f5962ab15e6d6a5bc250aec4fd7bf7e",
+  "repo": "bartowski/google_gemma-4-E2B-it-GGUF",
+  "revision": "81012ba3538e061d5ee003f11f25335b17f82e2d",
+  "filename": "google_gemma-4-E2B-it-Q4_K_M.gguf",
+  "originalRepo": "google/gemma-4-E2B-it",
+  "originalRevision": "3e22461f65e89153144f8adb70e3b8c2cc9845a7",
+  "schema": 1,
+  "license": {
+    "scope": "Canonical Apache2 text; original model card and selected GGUF declare apache-2.0.",
+    "officialLicenseUrl": "https://ai.google.dev/gemma/apache_2",
+    "canonicalLicenseUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    "source": "Existing engine LICENSE-APACHE canonical copy; no nonexistent original repo LICENSE claimed."
+  },
+  "originalConfigSha256": "1b28f3d2c3100f6c594754b81107428bd7b822a7f48272ca681dae9d2ec38330",
+  "tokenizerSource": "Embedded tokenizer from exactly the selected managed GGUF",
+  "chatTemplateSource": "Exactly retained selected GGUF template; authoritative embedded template is used at inference",
+  "inferenceScope": "Manual CPU/F32 text only; no Auto, Fusion, image, audio or vision parity claim"
+}

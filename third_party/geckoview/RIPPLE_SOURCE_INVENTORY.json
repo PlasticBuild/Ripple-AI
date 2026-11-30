@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "version": "157.0.20261005135250",
+  "revision": "737ec77d798755890b062aab541a90d6c75afd19",
+  "revisionKind": "Mercurial",
+  "officialArtifactReceiptSha256": "f156a0a2e23fa7483837c4bb47015fbe3d29cca2488626b48b343c8eded30b68",
+  "totalFiles": 25,
+  "totalBytes": 817238917,
+  "files": [
+    {
+      "path": "GECKOVIEW-NOTICE.txt",
+      "bytes": 1742,
+      "sha256": "af4d2e012e076d69ef2a75db3538539868be1ac36ce9fd50303f345cbfc6ee02"
+    },
+    {
+      "path": "MPL-2.0.txt",
+      "bytes": 16726,
+      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1985,
+      "sha256": "c7ebd5e33248d3cbb7746daa7090d039c46e4ebe41b7b163291468a9aa419b11"
+    },
+    {
+      "path": "UPSTREAM.json",
+      "bytes": 4593,
+      "sha256": "ba85c165f42d3012b9d39b2b61e6d54373237261722da95a787157fbe74fd0ee"
+    },
+    {
+      "path": "Verify-Inputs.py",
+      "bytes": 1612,
+      "sha256": "59a7ad1966bc3cf2fce3ed897c5c1299b302f5bb7ea27d24f0f4b844eeec4819"
+    },
+    {
+      "path": "java/geckoview-arm64-v8a-157.0.20261005135250-sources.jar",
+      "bytes": 887966,
+      "sha256": "278bdd1a453b932088e312289c5f658addf65f8613e4657be3dfabbe58cf245d"
+    },
+    {
+      "path": "java/geckoview-x86_64-157.0.20261005135250-sources.jar",
+      "bytes": 887995,
+      "sha256": "eb4f25d9b57ac709c5c59c5203058d47b86ded1927fcec1796e2b0796c4b10f0"
+    },
+    {
+      "path": "metadata/artifact-receipt.json",
+      "bytes": 22818,
+      "sha256": "f156a0a2e23fa7483837c4bb47015fbe3d29cca2488626b48b343c8eded30b68"
+    },
+    {
+      "path": "metadata/geckoview-arm64-v8a-157.0.20261005135250.module",
+      "bytes": 5012,
+      "sha256": "e3f4b6b076f4c1771b7ea21b96b06a1b2a2c078b69ef93e7da80bafdf0dc2268"
+    },
+    {
+      "path": "metadata/geckoview-arm64-v8a-157.0.20261005135250.pom",
+      "bytes": 3927,
+      "sha256": "54600fee528c408bd4d8619383ed4d168c26145f764202f960f0a96767ed35a8"
+    },
+    {
+      "path": "metadata/geckoview-arm64-v8a-consumer-proguard-rules.pro",
+      "bytes": 5600,
+      "sha256": "77b464ff3d351776db90d0dc4c50ac261fa126c3c6e08f0d984b2652ba674136"
+    },
+    {
+      "path": "metadata/geckoview-x86_64-157.0.20261005135250.module",
+      "bytes": 4991,
+      "sha256": "2f42fa28cbd12ac0f6f523f6331a16afeff8b5140b366995f2d9cc106562557b"
+    },
+    {
+      "path": "metadata/geckoview-x86_64-157.0.20261005135250.pom",
+      "bytes": 3924,
+      "sha256": "e56bab06d1db98ec5e909b19082562236d044f6d3154525cc343b2d432d113be"
+    },
+    {
+      "path": "metadata/geckoview-x86_64-consumer-proguard-rules.pro",
+      "bytes": 5600,
+      "sha256": "77b464ff3d351776db90d0dc4c50ac261fa126c3c6e08f0d984b2652ba674136"
+    },
+    {
+      "path": "metadata/publisher/firefox-157.0-SHA512SUMS.txt",
+      "bytes": 857560,
+      "sha256": "0b4d9ee046156d577534b1e82436964e1368aa874a1702cf4bf86d95b2c202f4"
+    },
+    {
+      "path": "metadata/publisher/geckoview-arm64-v8a-157.0.20261005135250-sources.jar.sha1",
+      "bytes": 42,
+      "sha256": "9d861c2ba79d389b58ae7fa4730df626c2998a72b189fa54105c806f28c9a769"
+    },
+    {
+      "path": "metadata/publisher/geckoview-arm64-v8a-157.0.20261005135250.module.sha256",
+      "bytes": 66,
+      "sha256": "d8c429282307c86f9406d621612f6260726df5ee9688edf623c35138ccf808cc"
+    },
+    {
+      "path": "metadata/publisher/geckoview-arm64-v8a-157.0.20261005135250.pom.sha256",
+      "bytes": 66,
+      "sha256": "d82e9ebc2f742e3bfa89deec533d1a62340d93a0c91ba19e46eccae832ade619"
+    },
+    {
+      "path": "metadata/publisher/geckoview-x86_64-157.0.20261005135250-sources.jar.sha1",
+      "bytes": 42,
+      "sha256": "676654f2fdf4243269f35bb35e51d922cf9c05013de32bcdaaaef4c3e5aef1b1"
+    },
+    {
+      "path": "metadata/publisher/geckoview-x86_64-157.0.20261005135250.module.sha256",
+      "bytes": 66,
+      "sha256": "86c526d5190f34543404257dcc9d1b256ef2beebb241a32d8738610dbda8d44f"
+    },
+    {
+      "path": "metadata/publisher/geckoview-x86_64-157.0.20261005135250.pom.sha256",
+      "bytes": 66,
+      "sha256": "04fe3e274c6b5f558174e600a5909fbc87a02f1bf0a4f78b3ef69fc61027fefb"
+    },
+    {
+      "path": "notices/mozilla-runtime-license.html",
+      "bytes": 311202,
+      "sha256": "6f8a3c4d875cef77365f726fcc73f186f64846530e80db1ff9226547d35685b3"
+    },
+    {
+      "path": "notices/mozilla-source-LICENSE.txt",
+      "bytes": 389,
+      "sha256": "a799adf18bfb1911f16086dc0e2a6d1cd0e31272f47e7ee6841b465b74d249de"
+    },
+    {
+      "path": "notices/mozilla-third-party-source-template.html",
+      "bytes": 343691,
+      "sha256": "254d8bf132427da65f8a83f38788ecc5d3cecd5b0a546d6d0967c1e6de32fdf9"
+    },
+    {
+      "path": "source/firefox-157.0.source.tar.xz",
+      "bytes": 813871236,
+      "sha256": "259c564dd4bbd56bbe8a9a6cf001fc8812853567fd3a78e77c9ddf10d7d4e982"
+    }
+  ],
+  "scope": "Complete staged source/notices members excluding this inventory itself; no APK or native rebuild claim."
+}

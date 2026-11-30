@@ -1,0 +1,102 @@
+{
+  "words": [
+    {
+      "id": 0,
+      "text": "sakalı"
+    },
+    {
+      "id": 1,
+      "text": "test"
+    },
+    {
+      "id": 2,
+      "text": "etmek"
+    },
+    {
+      "id": 3,
+      "text": "English"
+    },
+    {
+      "id": 4,
+      "text": "stays"
+    },
+    {
+      "id": 5,
+      "text": "unchanged"
+    },
+    {
+      "id": 6,
+      "text": "sakalı"
+    },
+    {
+      "id": 7,
+      "text": "test"
+    },
+    {
+      "id": 8,
+      "text": "etmek"
+    },
+    {
+      "id": 9,
+      "text": "English"
+    },
+    {
+      "id": 10,
+      "text": "stays"
+    },
+    {
+      "id": 11,
+      "text": "unchanged"
+    },
+    {
+      "id": 12,
+      "text": "sakalı"
+    },
+    {
+      "id": 13,
+      "text": "test"
+    },
+    {
+      "id": 14,
+      "text": "etmek"
+    },
+    {
+      "id": 15,
+      "text": "English"
+    },
+    {
+      "id": 16,
+      "text": "stays"
+    },
+    {
+      "id": 17,
+      "text": "unchanged"
+    }
+  ],
+  "translations": [
+    {
+      "id": 0,
+      "text": "test the beard"
+    },
+    {
+      "id": 1,
+      "text": "English stays unchanged"
+    },
+    {
+      "id": 2,
+      "text": "test the beard"
+    },
+    {
+      "id": 3,
+      "text": "English stays unchanged"
+    },
+    {
+      "id": 4,
+      "text": "test the beard"
+    },
+    {
+      "id": 5,
+      "text": "English stays unchanged"
+    }
+  ]
+}

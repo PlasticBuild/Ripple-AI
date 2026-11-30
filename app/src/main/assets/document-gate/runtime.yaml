@@ -1,0 +1,12 @@
+prefs:
+  network.dns.disabled: true
+  network.proxy.type: 0
+  network.http.speculative-parallel-limit: 0
+  network.prefetch-next: false
+  network.connectivity-service.enabled: false
+  network.captive-portal-service.enabled: false
+  toolkit.telemetry.enabled: false
+  toolkit.telemetry.unified: false
+  datareporting.policy.dataSubmissionEnabled: false
+  extensions.update.enabled: false
+  extensions.systemAddon.update.enabled: false

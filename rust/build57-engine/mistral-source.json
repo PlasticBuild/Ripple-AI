@@ -1,0 +1,11 @@
+{
+  "commit": "eec0d063e8375e9d6958483122e35047d385a39d",
+  "url": "https://codeload.github.com/EricLBuehler/mistral.rs/zip/eec0d063e8375e9d6958483122e35047d385a39d",
+  "archiveBytes": 33987850,
+  "archiveSha256": "5ab7fef0ce4c2e8000b4c4530f2aa20423841ef003821ce2cca9b79582876eeb",
+  "allArchiveMembers": 2498,
+  "extractedMembers": 1347,
+  "uncompressedExtractedBytes": 26319254,
+  "weightsDownloaded": false,
+  "excluded": "docs,res,website,releases,mistralrs-cli/static,mistralrs-cli/webui,examples,scripts and other non-build members; chat_templates and toml-selectors were restored as cargo-test include_str! fixtures; counted as files present in both the archive and the on-disk tree (local additions and trims excluded)"
+}
