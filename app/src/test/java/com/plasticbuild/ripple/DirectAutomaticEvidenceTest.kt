@@ -18,6 +18,14 @@ class DirectAutomaticEvidenceTest {
         LocalComputeTimingPolicy.Sample(backend, duration, now - 10 + i, LocalComputeTimingPolicy.Outcome.SUCCESS, 100, 8)
     }
     private fun cohorts() = DirectAutomaticEvidence.Cohorts(rows(cpu, 1000), rows(cpu, 10), rows(direct, 100), rows(direct, 5))
+    @Test fun exactBonsaiCanUseAnActualOutputBudgetOutsideTheSyntheticSample() {
+        val bonsai = RustInferenceWorkerProfile.BONSAI2_4B
+        assertTrue(DirectAutomaticEvidence.eligibleOutputBudget(bonsai, 182))
+        assertTrue(DirectAutomaticEvidence.eligibleOutputBudget(bonsai, 1024))
+        assertFalse(DirectAutomaticEvidence.eligibleOutputBudget(bonsai, 1))
+        assertFalse(DirectAutomaticEvidence.eligibleOutputBudget(bonsai, 1025))
+        assertFalse(DirectAutomaticEvidence.eligibleOutputBudget(RustInferenceWorkerProfile.QWEN35_2B, 182))
+    }
     @Test fun actualWarmthPairUsesFairColdAndWarmHistories() {
         val rows = cohorts()
         assertEquals(cpu, DirectAutomaticEvidence.winner(rows, true, false, now))

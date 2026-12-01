@@ -24,7 +24,7 @@ internal object DirectAutomaticEvidence {
     fun request(context: Context, model: RustInferenceWorkerModel, inputBytes: Long, pixels: List<Long>,
         maxOutput: Int, sampler: RustInferenceWorkerSampler = RustInferenceWorkerSampler(), thinking: Boolean = false): Request? = try {
         if (!BuildConfig.DIRECT_HEXAGON_ENABLED || Build.VERSION.SDK_INT < 31 || !DirectHexagonRuntimePack.supportedDevice() ||
-            model.cache != RustInferenceWorkerCache.DENSE || maxOutput != LocalVisionRuntime.DEFAULT_OUTPUT_TOKENS || thinking) null
+            model.cache != RustInferenceWorkerCache.DENSE || !eligibleOutputBudget(model.profile, maxOutput) || thinking) null
         else {
             val direct = model.copy(backend = RustInferenceWorkerBackend.LLAMA_CPP_HEXAGON)
             val pack = DirectHexagonPolicy.catalog(direct)
@@ -41,6 +41,12 @@ internal object DirectAutomaticEvidence {
             Request(identityKey(identity))
         }
     } catch (_: Exception) { null }
+
+    // Keep the synthetic comparison cohort fixed for other models. Exact managed Bonsai
+    // uses a separate shape for its actual output budget and still passes Direct admission.
+    internal fun eligibleOutputBudget(profile: RustInferenceWorkerProfile, maxOutput: Int): Boolean =
+        maxOutput == LocalVisionRuntime.DEFAULT_OUTPUT_TOKENS ||
+            (profile == RustInferenceWorkerProfile.BONSAI2_4B && maxOutput in 2..1024)
 
     /** Metadata resolution only; exact actual-shape selection and LOAD admission stay in Runtime. */
     fun hasCurrentWinner(context: Context, profile: LocalModelProfile, files: LocalModelFiles, photo: Boolean): Boolean {
