@@ -63,11 +63,11 @@ internal object LocalFusionAdmission {
         verifiedResidentProfileId: String?, preferredProfileId: String?, preferSmallForText: Boolean,
         textNeed: LocalTextRequestNeed, releaseIdle: (suspend () -> Boolean)?,
         readResources: () -> LocalDeviceResources, preferResponsiveVision: Boolean = false,
-        bonsaiPrimary: Boolean = false, performanceOrderedIds: List<String> = emptyList(),
+        bonsaiPrimary: Boolean = false, performanceOrder: Lazy<List<String>> = lazyOf(emptyList()),
         excludedProfileIds: Set<String> = emptySet(), bonsaiNpuAvailable: Boolean = false): Outcome {
         val admitted = installed - excludedProfileIds
         LocalFusionPolicy.choose(admitted, task, resources, preferredProfileId, preferSmallForText, textNeed,
-            verifiedResidentProfileId, preferResponsiveVision, bonsaiPrimary, performanceOrderedIds, excludedProfileIds,
+            verifiedResidentProfileId, preferResponsiveVision, bonsaiPrimary, performanceOrder, excludedProfileIds,
             bonsaiNpuAvailable)
             ?.let { return Outcome(it, null) }
         val first = LocalFusionPolicy.rejection(admitted, resources, task, verifiedResidentProfileId)
@@ -85,7 +85,7 @@ internal object LocalFusionAdmission {
         val retry = if (after.availableBytes == null) null else LocalFusionPolicy.choose(admitted, task, after,
             preferredProfileId, preferSmallForText, textNeed, verifiedResidentProfileId = null,
             preferResponsiveVision = preferResponsiveVision, bonsaiPrimary = bonsaiPrimary,
-            performanceOrderedIds = performanceOrderedIds, excludedProfileIds = excludedProfileIds,
+            performanceOrder = performanceOrder, excludedProfileIds = excludedProfileIds,
             bonsaiNpuAvailable = bonsaiNpuAvailable)
         return if (retry != null) Outcome(retry, null)
             else Outcome(null, LocalFusionPolicy.rejection(installed, after, task, null).copy(afterIdleRelease = true))

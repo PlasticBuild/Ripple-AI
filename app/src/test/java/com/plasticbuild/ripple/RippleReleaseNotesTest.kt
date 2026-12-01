@@ -47,18 +47,18 @@ class RippleReleaseNotesTest {
     }
     @Test fun catalogSkipsUnreleasedBuild55AndRetainsEveryPublishedOriginalTitle() {
         val notes = RippleReleaseNotes.load(RuntimeEnvironment.getApplication())
-        assertEquals(76,notes.size)
-        assertEquals(listOf("Build 77", "Build 76", "Build 75", "Build 74", "Build 73", "Build 72", "Build 71", "Build 70", "Build 69", "Build 68", "Build 67", "Build 66", "Build 65", "Build 64", "Build 63", "Build 62", "Build 61", "Build 60", "Build 59", "Build 58", "Build 57", "Build 56") + (54 downTo 1).map { "Build $it" },notes.map { it.title })
+        assertEquals(77,notes.size)
+        assertEquals(listOf("Build 78", "Build 77", "Build 76", "Build 75", "Build 74", "Build 73", "Build 72", "Build 71", "Build 70", "Build 69", "Build 68", "Build 67", "Build 66", "Build 65", "Build 64", "Build 63", "Build 62", "Build 61", "Build 60", "Build 59", "Build 58", "Build 57", "Build 56") + (54 downTo 1).map { "Build $it" },notes.map { it.title })
         assertEquals(notes.size,notes.map { it.title }.toSet().size)
         assertTrue(notes.all { it.originalTitle.isNotBlank() && it.body.isNotBlank() })
         assertEquals("Build ${BuildConfig.VERSION_CODE}",notes.first().originalTitle)
         assertEquals("CTSPublicVersion1 vibration controls",notes.last().originalTitle)
-        val catalogVersions = listOf(BuildConfig.VERSION_CODE,216,209,208,207,206,205,204,194,193,192,188,179,167,161,142,138,137,135,134,133,132,130,129)
+        val catalogVersions = listOf(BuildConfig.VERSION_CODE,217,216,209,208,207,206,205,204,194,193,192,188,179,167,161,142,138,137,135,134,133,132,130,129)
         assertEquals(catalogVersions,notes.mapNotNull { it.versionCode })
         catalogVersions.forEachIndexed { index, version ->
             assertSame(notes[index],RippleReleaseNotes.forVersion(notes,version))
         }
-        val publishedVersions = listOf(BuildConfig.VERSION_CODE,216,215,214,213,212,211,210,209,208,207,206,205,204,203,202,201,200,198,197,196,195,194,193,192,191,190,189,188,179,178,177,176,175,174,173,172,171,170,169,168,167,166,165,164,163,162,161,160,159,158,157,155,154,153,152,151,148,147,146,145,144,143,142,141,140,139,138,137,135,134,133,132,130,129)
+        val publishedVersions = listOf(BuildConfig.VERSION_CODE,217,216,215,214,213,212,211,210,209,208,207,206,205,204,203,202,201,200,198,197,196,195,194,193,192,191,190,189,188,179,178,177,176,175,174,173,172,171,170,169,168,167,166,165,164,163,162,161,160,159,158,157,155,154,153,152,151,148,147,146,145,144,143,142,141,140,139,138,137,135,134,133,132,130,129)
         assertEquals(publishedVersions,notes.flatMap { listOfNotNull(it.versionCode) + it.previousReleases.map { release -> release.versionCode } })
         assertEquals(publishedVersions.size,publishedVersions.toSet().size)
         publishedVersions.forEach { version ->
@@ -76,7 +76,8 @@ class RippleReleaseNotesTest {
         assertEquals(BuildConfig.VERSION_NAME,current.title)
         assertEquals(BuildConfig.VERSION_CODE,current.versionCode)
         assertEquals("Build ${BuildConfig.VERSION_CODE}",current.originalTitle)
-        assertTrue(current.body.contains("Online image fixes"))
+        assertTrue(current.body.contains("Ripple Studio"))
+        assertTrue(RippleReleaseNotes.forVersion(notes,217)!!.body.contains("Online image fixes"))
         assertTrue(current.previousReleases.isEmpty())
         val retained76 = RippleReleaseNotes.forVersion(notes,216)!!
         assertTrue(retained76.body.contains("Local model benchmark"))

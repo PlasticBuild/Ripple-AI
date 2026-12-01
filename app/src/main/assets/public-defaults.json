@@ -296,7 +296,7 @@
       "store": "circle_custom",
       "key": "cts_interface_theme",
       "type": "String",
-      "value": "classic"
+      "value": "studio"
     },
     {
       "store": "circle_custom",

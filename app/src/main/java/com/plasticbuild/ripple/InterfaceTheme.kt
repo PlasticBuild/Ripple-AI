@@ -10,7 +10,8 @@ enum class ThemeStyle(val id: String, val title: String) {
     PRISMATIC("prismatic", "Prismatic Glass"),
     MINERAL("mineral", "Mineral"),
     GRAPHITE("graphite", "Graphite"),
-    PAPER("paper", "Paper")
+    PAPER("paper", "Paper"),
+    STUDIO("studio", "Ripple Studio")
 }
 
 /** Appearance only: changing it never recreates a task, captures pixels or starts work. */
@@ -21,6 +22,7 @@ object InterfaceTheme {
         ThemeStyle.MINERAL -> minOf(requested, 16f)
         ThemeStyle.GRAPHITE -> minOf(requested, 4f)
         ThemeStyle.PAPER -> minOf(requested * 1.2f, 28f)
+        ThemeStyle.STUDIO -> minOf(requested, 12f)
         else -> requested
     }
     @JvmStatic fun current(context: Context?): ThemeStyle {

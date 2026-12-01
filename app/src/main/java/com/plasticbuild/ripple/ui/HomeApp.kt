@@ -195,11 +195,15 @@ fun HomeApp(initialScreen: String, settingsRequest: Int, requestedScreen: String
         return
     }
     val colors = MaterialTheme.colorScheme
+    val studio = LocalInterfaceTheme.current == ThemeStyle.STUDIO
     val keyboardVisible = WindowInsets.isImeVisible
     Surface(Modifier.fillMaxSize(), color = Color.Transparent, contentColor = colors.onSurface) {
         BoxWithConstraints(Modifier.fillMaxSize().semantics {
             if (accessibility) customActions = listOf(CustomAccessibilityAction("Open chat history") { openHistory(); true })
-        }.background(if (oledBlack) Brush.verticalGradient(listOf(Color.Black, Color.Black)) else Brush.verticalGradient(listOf(colors.primaryContainer.copy(alpha = .13f), Color.Transparent, colors.secondaryContainer.copy(alpha = .10f)))).systemBarsPadding()) {
+        }.then(if (studio) Modifier.background(colors.background)
+            else Modifier.background(if (oledBlack) Brush.verticalGradient(listOf(Color.Black, Color.Black))
+                else Brush.verticalGradient(listOf(colors.primaryContainer.copy(alpha = .13f), Color.Transparent,
+                    colors.secondaryContainer.copy(alpha = .10f))))).systemBarsPadding()) {
             InterfaceBackground(Modifier.matchParentSize(), active = linkedPage == null &&
                 if (screen == "chat") homeMotion.chatBackground else !keyboardVisible)
             if (screen == "chat") ChatRippleBackground(Modifier.matchParentSize(), active = homeMotion.chatBackground &&
@@ -228,7 +232,11 @@ fun HomeApp(initialScreen: String, settingsRequest: Int, requestedScreen: String
                             Row(Modifier.heightIn(min = 48.dp).clickable(enabled = home && accessibility, role = Role.Button, onClickLabel = "About Ripple") {
                                 focus.clearFocus(); keyboard?.hide(); settingSection = null; aboutOpenedFromHome = true; screen = "about"
                             }.interfaceEntrance("home-brand"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Ripple", color = colors.primary, style = if (compactHeight) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold,
+                                Text("Ripple", color = if (studio) colors.onBackground else colors.primary,
+                                    style = when { studio -> MaterialTheme.typography.titleLarge
+                                        compactHeight -> MaterialTheme.typography.headlineSmall
+                                        else -> MaterialTheme.typography.headlineLarge },
+                                    fontWeight = if (studio) FontWeight.Bold else FontWeight.SemiBold,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("home-brand-name"))
                             }
                         } else Text(categoryTitle(screen), style = MaterialTheme.typography.titleLarge,

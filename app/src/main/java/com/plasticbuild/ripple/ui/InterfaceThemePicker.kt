@@ -44,7 +44,7 @@ internal fun InterfaceThemePicker() {
         Text("Choose the look of your chats, settings and screen controls. All themes share your color preferences below.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(stack)) {
-        ThemeStyle.entries.forEach { theme ->
+        (listOf(ThemeStyle.STUDIO) + ThemeStyle.entries.filterNot { it == ThemeStyle.STUDIO }).forEach { theme ->
             val selected = current == theme
             val colors = MaterialTheme.colorScheme
             val keyline = if (current == ThemeStyle.GRAPHITE) Color(ThemeSupport.structuralOutline(
@@ -67,6 +67,7 @@ internal fun InterfaceThemePicker() {
                         ThemeStyle.MINERAL -> "Matte stone, crisp lines and a calm, solid canvas."
                         ThemeStyle.GRAPHITE -> "Precise panels, compact corners and clear accent lines."
                         ThemeStyle.PAPER -> "Softly rounded cards, layered surfaces and quiet depth."
+                        ThemeStyle.STUDIO -> "Flat panels, a quieter chat canvas and a compact navigation bar."
                     }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 RadioButton(selected, onClick = null, modifier = Modifier.size(24.dp))
@@ -175,6 +176,7 @@ private fun ThemeMiniature(theme: ThemeStyle, modifier: Modifier) {
             ThemeStyle.MINERAL -> colors.surfaceContainer
             ThemeStyle.GRAPHITE -> colors.surface
             ThemeStyle.PAPER -> colors.surfaceContainerHigh
+            ThemeStyle.STUDIO -> colors.surfaceContainer
         }
         val radius = CornerRadius(when { graphite -> 4.dp.toPx(); mineral -> 8.dp.toPx(); paper -> 18.dp.toPx(); else -> 14.dp.toPx() })
         if (paper) drawRoundRect(ink.copy(alpha = .08f), Offset(2.dp.toPx(), 2.dp.toPx()), Size(w - 2.dp.toPx(), h - 2.dp.toPx()), radius)

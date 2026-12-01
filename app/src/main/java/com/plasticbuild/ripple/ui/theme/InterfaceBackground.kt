@@ -34,6 +34,7 @@ import kotlin.math.sin
 @Composable
 fun InterfaceBackground(modifier: Modifier = Modifier, active: Boolean = true) {
     val style = LocalInterfaceTheme.current
+    if (style == ThemeStyle.STUDIO) return
     val pattern = InterfaceBackgroundPattern.forStyle(style)
     val permission = LocalInterfaceAnimations.current && active && pattern.animated
     val colors = MaterialTheme.colorScheme
@@ -57,7 +58,7 @@ internal const val INTERFACE_FRAME_DELAY_MS = 33L
 
 internal enum class InterfaceBackgroundPattern(val periodMillis: Long, val animated: Boolean = true) {
     SOFT_RIPPLES(60_000L), LIGHT_CAUSTICS(65_000L), MATTE_CONTOURS(90_000L),
-    GRAPHITE_RULES(36_000L), PAPER_WASH(48_000L);
+    GRAPHITE_RULES(36_000L), PAPER_WASH(48_000L), STILL(0L, false);
     companion object {
         fun forStyle(style: ThemeStyle) = when (style) {
             ThemeStyle.CLASSIC -> SOFT_RIPPLES
@@ -65,6 +66,7 @@ internal enum class InterfaceBackgroundPattern(val periodMillis: Long, val anima
             ThemeStyle.MINERAL -> MATTE_CONTOURS
             ThemeStyle.GRAPHITE -> GRAPHITE_RULES
             ThemeStyle.PAPER -> PAPER_WASH
+            ThemeStyle.STUDIO -> STILL
         }
     }
 }
@@ -161,6 +163,7 @@ internal class InterfaceBackgroundPainter(
                 glow(canvas, width * (.65f + .30f * sin(p)), height * (.30f + .20f * cos(p)), .85f, 1.1f, haze[1])
                 glow(canvas, width * (.30f + .24f * cos(p)), height * (.65f + .22f * sin(p)), 1.1f, .72f, haze[0])
             }
+            ThemeStyle.STUDIO -> Unit
         }
     }
 

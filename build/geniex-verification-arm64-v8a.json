@@ -3,7 +3,7 @@
   "build": 59,
   "passed": true,
   "abi": "arm64-v8a",
-  "createdUtc": "2026-12-01T04:44:26.2308791Z",
+  "createdUtc": "2026-12-01T05:47:22.0112805Z",
   "scope": "Static exact compiled-source, ELF64, JNI and 16 KiB alignment gate; independent from Rust inference proof",
   "elf64": true,
   "alignment16K": true,
@@ -80,7 +80,7 @@
     {
       "path": "app/build.gradle.kts",
       "bytes": 83001,
-      "sha256": "ec4fb87a13492cac75e08c95aef6494e6e7cd1a12441f3c4b9ef5ab44ff37868"
+      "sha256": "17131d769e72340e8f432ec27d9b1e7e789a01b35ed49d52605052e3a7803694"
     },
     {
       "path": "app/geniex-keep.pro",

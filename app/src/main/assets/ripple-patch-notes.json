@@ -1,5 +1,11 @@
 [
  {
+  "title": "Build 78",
+  "originalTitle": "Build 218",
+  "versionCode": 218,
+  "body": "Ripple Studio\n• New interface with a still background, simpler navigation, and flatter chat panels.\n• Classic Glass remains available under Settings → Appearance → Interface theme. Existing theme choices are preserved.\n\nFusion performance\n• Skip unnecessary routing work for simple requests.\n• Use Balanced for simple first turns with Thinking off when the qualified Bonsai NPU path is unavailable."
+ },
+ {
   "title": "Build 77",
   "originalTitle": "Build 217",
   "versionCode": 217,

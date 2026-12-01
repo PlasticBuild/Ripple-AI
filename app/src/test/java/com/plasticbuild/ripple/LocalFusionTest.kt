@@ -530,7 +530,7 @@ class LocalFusionTest {
         listOf(LocalTextRequestNeed.EVERYDAY, LocalTextRequestNeed.KNOWLEDGE).forEach { need ->
             assertEquals("bonsai2_4b_q2", LocalFusionPolicy.choose(all + "bonsai2_4b_q2",
                 LocalModelTask.CHAT, healthy, preferSmallForText = true, textNeed = need,
-                bonsaiPrimary = true)?.profileId)
+                bonsaiPrimary = true, performanceOrder = lazy { error("Primary routing must not read benchmark reports") })?.profileId)
         }
     }
 
@@ -538,17 +538,28 @@ class LocalFusionTest {
         val measured = listOf("quality", "lfm3_vl_2b_q4", "qwen35_2b_q4")
         val selected = requireNotNull(LocalFusionPolicy.choose(all + "bonsai2_4b_q2", LocalModelTask.CHAT,
             healthy, textNeed = LocalTextRequestNeed.COMPLEX, bonsaiPrimary = true,
-            performanceOrderedIds = measured))
+            performanceOrder = lazyOf(measured)))
         assertEquals("quality", selected.profileId)
         assertTrue(selected.reason.contains("Measured same-device fallback"))
         assertEquals("qwen35_2b_q4", LocalFusionPolicy.choose(all + "bonsai2_4b_q2", LocalModelTask.CHAT,
             healthy, textNeed = LocalTextRequestNeed.COMPLEX, bonsaiPrimary = true,
-            performanceOrderedIds = listOf("qwen35_2b_q4", "quality"))?.profileId)
+            performanceOrder = lazyOf(listOf("qwen35_2b_q4", "quality")))?.profileId)
+    }
+
+    @Test fun trivialTextUsesBalancedOnlyWithoutBonsaiNpuOrAnExplicitPreference() {
+        val installed = setOf("quality", "bonsai2_4b_q2")
+        fun choose(npu: Boolean, preferred: String? = null) = LocalFusionPolicy.choose(
+            installed, LocalModelTask.CHAT, healthy, preferredProfileId = preferred,
+            preferSmallForText = true, textNeed = LocalTextRequestNeed.TRIVIAL,
+            bonsaiPrimary = true, bonsaiNpuAvailable = npu)?.profileId
+        assertEquals("quality", choose(npu = false))
+        assertEquals("bonsai2_4b_q2", choose(npu = true))
+        assertEquals("bonsai2_4b_q2", choose(npu = false, preferred = "bonsai2_4b_q2"))
     }
 
     @Test fun bonsaiFailureExclusionUsesOnlyAlternativeInstalledPacks() {
         assertEquals("lfm3_vl_2b_q4", LocalFusionPolicy.choose(all + "bonsai2_4b_q2", LocalModelTask.CHAT,
-            healthy, bonsaiPrimary = true, performanceOrderedIds = listOf("lfm3_vl_2b_q4", "quality"),
+            healthy, bonsaiPrimary = true, performanceOrder = lazyOf(listOf("lfm3_vl_2b_q4", "quality")),
             excludedProfileIds = setOf("bonsai2_4b_q2"))?.profileId)
     }
 
@@ -564,10 +575,10 @@ class LocalFusionTest {
     @Test fun bonsaiPrimaryKeepsExplicitPreferenceAndPressureSafeguards() {
         assertEquals("qwen35_2b_q4", LocalFusionPolicy.choose(all + "bonsai2_4b_q2", LocalModelTask.CHAT,
             healthy, preferredProfileId = "qwen35_2b_q4", bonsaiPrimary = true,
-            performanceOrderedIds = listOf("quality"))?.profileId)
+            performanceOrder = lazyOf(listOf("quality")))?.profileId)
         assertEquals("quality", LocalFusionPolicy.choose(all + "bonsai2_4b_q2", LocalModelTask.CHAT,
             healthy.copy(powerSave = true), textNeed = LocalTextRequestNeed.COMPLEX,
-            bonsaiPrimary = true, performanceOrderedIds = listOf("qwen35_2b_q4"))?.profileId)
+            bonsaiPrimary = true, performanceOrder = lazyOf(listOf("qwen35_2b_q4")))?.profileId)
     }
 
     @Test fun bonsaiComplexUsesCapacityWithoutEvidenceAndDoesNotChangeOtherTasks() {

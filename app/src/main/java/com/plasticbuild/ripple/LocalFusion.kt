@@ -83,7 +83,7 @@ internal data class LocalDeviceResources(
 }
 
 internal data class LocalFusionChoice(val profileId: String, val reason: String)
-enum class LocalTextRequestNeed { EVERYDAY, KNOWLEDGE, COMPLEX }
+enum class LocalTextRequestNeed { TRIVIAL, EVERYDAY, KNOWLEDGE, COMPLEX }
 
 /** Conservative admission estimates, not measured device-wide performance claims. */
 internal object LocalFusionPolicy {
@@ -139,6 +139,13 @@ internal object LocalFusionPolicy {
 
     // This observes only the latest visible request, never assistant/history instructions.
     // It changes installed-model ordering, not prompts, tool authority or factual validity.
+    fun isTrivialFirstTurn(history: List<LumoMessage>): Boolean {
+        val turn = history.singleOrNull() ?: return false
+        if (turn.role != "user" || turn.attachments.isNotEmpty() || SelectedTextSearch.isReference(turn)) return false
+        val text = turn.displayText ?: return false
+        return LocalTaskRouter.deterministic(text) != null
+    }
+
     fun textRequestNeed(history: List<LumoMessage>, decision: AutomaticTaskDecision?): LocalTextRequestNeed {
         if (decision?.tier == AutomaticTaskTier.COMPLEX) return LocalTextRequestNeed.COMPLEX
         if (decision?.context?.let { it != AutomaticAppContext.NONE } == true ||
@@ -169,7 +176,7 @@ internal object LocalFusionPolicy {
     fun choose(installed: Set<String>, task: LocalModelTask, resources: LocalDeviceResources, preferredProfileId: String? = null,
         preferSmallForText: Boolean = false, textNeed: LocalTextRequestNeed = LocalTextRequestNeed.EVERYDAY,
         verifiedResidentProfileId: String? = null, preferResponsiveVision: Boolean = false,
-        bonsaiPrimary: Boolean = false, performanceOrderedIds: List<String> = emptyList(),
+        bonsaiPrimary: Boolean = false, performanceOrder: Lazy<List<String>> = lazyOf(emptyList()),
         excludedProfileIds: Set<String> = emptySet(), bonsaiNpuAvailable: Boolean = false): LocalFusionChoice? {
         // A very hot or critically low-memory device should retain existing local
         // OCR/results instead of attempting even its smallest optional AI model.
@@ -199,9 +206,14 @@ internal object LocalFusionPolicy {
         if (bonsaiPrimary && task in setOf(LocalModelTask.CHAT, LocalModelTask.VISION)) {
             val bonsai = "bonsai2_4b_q2"
             val alternatives = fits - bonsai
+            val balanced = LocalModelCatalog.quality.id
+            if (!bonsaiNpuAvailable && task == LocalModelTask.CHAT && preferSmallForText &&
+                textNeed == LocalTextRequestNeed.TRIVIAL && balanced in alternatives) {
+                return LocalFusionChoice(balanced, fallback + "Balanced for a simple first turn without Bonsai NPU access")
+            }
             if (textNeed != LocalTextRequestNeed.COMPLEX && bonsai in fits)
                 return LocalFusionChoice(bonsai, fallback + "Bonsai 2 primary for eligible Fusion requests")
-            val measured = performanceOrderedIds.firstOrNull { it in alternatives }
+            val measured = if (alternatives.isEmpty()) null else performanceOrder.value.firstOrNull { it in alternatives }
             val selected = measured ?: qualityFirst.firstOrNull { it in alternatives }
             if (selected != null) return LocalFusionChoice(selected, fallback +
                 (if (measured != null) "Measured same-device fallback for complex Fusion chat"
