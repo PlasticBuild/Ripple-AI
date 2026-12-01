@@ -1,0 +1,17 @@
+LOCUS and Qwen attribution for optional local image grounding
+
+Ripple's native LOCUS integration reimplements the trained single-pass box-head path, original-file weight overlay, prompt/BOX offset contract, and pixel-coordinate mapping. It does not incorporate upstream CUDA execution, iterative coordinate-token verification, upstream benchmark claims, or a claim of NPU execution.
+
+LOCUS code: Muhammad Talha / muhammad-talha-ad/LOCUS, revision 9eef5dd71f61942dcf1a7147c63e994692f06b8d, Apache License 2.0.
+https://github.com/muhammad-talha-ad/LOCUS/tree/9eef5dd71f61942dcf1a7147c63e994692f06b8d
+The exact upstream license accompanies this notice as LOCUS-Apache-2.0.txt. No upstream NOTICE file exists at this pinned revision (HTTP404).
+
+LOCUS-2B model: MTalha2001/LOCUS-2B, revision 4d757365507de03cd9e95a551c741d3634e82c6d. Its pinned model card declares Apache-2.0 and identifies the base below.
+https://huggingface.co/MTalha2001/LOCUS-2B/tree/4d757365507de03cd9e95a551c741d3634e82c6d
+
+Base model/tokenizer/processor: Qwen/Qwen3-VL-2B-Instruct, revision 89644892e4d85e24eaac8bacfd4f463576704203. Its pinned model card declares Apache-2.0.
+https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/tree/89644892e4d85e24eaac8bacfd4f463576704203
+
+The optional CPU model checkpoints are downloaded directly from their pinned Hugging Face repositories on user request. The separately licensed optional NPU support-data release contains Ripple-derived compiled contexts and selected preparation/runtime files. These files are rehosted for the compatible Ripple application; the original checkpoints are not included in the APK. See LOCUS-NPU-MODEL-ASSET-NOTICE.txt and LOCUS-NPU-MODEL-LICENSES.zip for exact attribution, modifications and component terms.
+
+Ripple modifications: Android/Rust execution and lifecycle, validated original-file tensor overlay, preprocessing/tokenizer/reference parity instrumentation, JNI, cancellation and memory ownership, and capture UI. These are Ripple changes, not upstream LOCUS releases. Existing mistral.rs/Candle and PyTorch notices remain applicable. The PyTorch bicubic port attribution/license is retained separately under rust/ripple-locus-preprocess/third-party/pytorch in corresponding source.

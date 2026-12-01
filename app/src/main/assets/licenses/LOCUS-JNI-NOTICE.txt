@@ -1,0 +1,28 @@
+JNI bridge dependencies for Ripple LOCUS on Android
+
+Ripple's ripple-locus-android crate uses jni 0.21.1 with default features disabled.
+The added Android-target registry dependencies are jni 0.21.1, jni-sys 0.3.1,
+and cesu8 1.1.0. They are available under MIT or Apache License 2.0, at the
+recipient's option. The unmodified upstream license and copyright notices are
+collected in LOCUS-JNI-LICENSES.txt. The complete Apache-2.0 text is also retained
+in LOCUS-Apache-2.0.txt.
+
+jni 0.21.1: Copyright (c) 2016 Prevoty, Inc. and jni-rs contributors.
+https://github.com/jni-rs/jni-rs
+jni-sys 0.3.1: Copyright (c) 2015 The rust-jni-sys Developers.
+https://github.com/jni-rs/jni-sys
+cesu8 1.1.0: Copyright 2012-2014 The Rust Project Developers and Eric Kidd.
+https://github.com/emk/cesu8-rs
+
+The CESU-8 source package retains an older complete Rust COPYRIGHT-RUST.txt.
+It is reproduced without edits to preserve its upstream notices. Its historical
+list of Rust-project third parties is not a claim that all those components are
+included in this small CESU-8 crate or in Ripple's Android JNI bridge.
+
+The corresponding source distribution includes the three exact upstream .crate
+source archives, checksums, license provenance and rebuild references under
+rust/ripple-locus-android/third_party/. Ripple did not modify these archives.
+The JNI package's cfg(windows) dependencies are not Android runtime dependencies;
+the lock file retains their exact versions for supported host/build resolution.
+Existing engine dependencies remain pinned in Cargo.lock and are outside this
+bounded JNI dependency-delta notice. No model weights are included here.

@@ -1,5 +1,11 @@
 [
  {
+  "title": "Build 77",
+  "originalTitle": "Build 217",
+  "versionCode": 217,
+  "body": "Online image fixes\n• Correct the encrypted image format for Lumo uploads.\n• Prepare Google AI’s uploaded photo before waiting for its Send control.\n• Clear a stale Send warning when Circle to Search confirms the selected image result."
+ },
+ {
   "title": "Build 76",
   "originalTitle": "Build 216",
   "versionCode": 216,

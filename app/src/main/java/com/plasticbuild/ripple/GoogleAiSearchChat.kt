@@ -172,6 +172,8 @@ internal class GoogleAiSearchState(internal val requestPolicy: GoogleRequestPoli
     private var verificationTextOwner by mutableStateOf<VerificationPhotoOwner?>(null)
     private var verificationTextAfterSequence = Long.MAX_VALUE
     private val imageStoppedMessage = "Image preparation stopped. Your draft is kept; review any accepted message before sending again."
+    private val sendAcknowledgementWarning =
+        "Google's Send acknowledgement did not arrive. It may already have received this message. Check its page; nothing will be retried automatically."
     internal fun imagePreparationStopped(identity: String?) = identity != null && stoppedUploadIdentity == identity
     internal fun uploadProgress(identity: String): GoogleDirectUploadProtocol.Snapshot? {
         val receipt = directUploadProgress?.takeIf { it.first == identity }?.second
@@ -183,6 +185,18 @@ internal class GoogleAiSearchState(internal val requestPolicy: GoogleRequestPoli
         directUploadProgress = identity to receipt
         if (!imagePreparationStopped(identity) && receipt.phase == GoogleDirectUploadProtocol.Phase.PREPARING && error == imageStoppedMessage)
             error = if (interruptedContext != null || queueHeld) "Your accepted messages are held for review. Your draft is kept." else null
+    }
+    /** A visible result confirms this crop, even if an optional initial Send lost its callback. */
+    internal fun confirmDirectImageResult(identity: String, value: GoogleAiPage.Observation) {
+        val receipt = directUploadProgress?.takeIf { it.first == identity }?.second ?: return
+        if (!receipt.fileSupplied || imagePreparationStopped(identity) || value.state != "ready" ||
+            !value.complete || value.response <= 0L || value.answer.isBlank()) return
+        observeUpload(identity, GoogleDirectUploadProtocol.Snapshot(GoogleDirectUploadProtocol.Phase.RESULT_READY, true))
+        if (unsettledInitial?.delivery == Delivery.UNKNOWN && error == sendAcknowledgementWarning &&
+            interruptedContext == null && switchHold == null) {
+            unsettledInitial = null
+            error = null
+        }
     }
     internal var actionDiagnostic: GoogleWebsiteActionDiagnostic? = null
         private set
@@ -480,7 +494,7 @@ internal class GoogleAiSearchState(internal val requestPolicy: GoogleRequestPoli
             value.delivery !in setOf(Delivery.FILLING, Delivery.SUBMITTING)) return
         value.delivery = if (value.attemptWasSubmission) Delivery.UNKNOWN else Delivery.ACCEPTED
         val detail = if (value.delivery == Delivery.UNKNOWN)
-            "Google's Send acknowledgement did not arrive. It may already have received this message. Check its page; nothing will be retried automatically."
+            sendAcknowledgementWarning
         else "Google's composer acknowledgement did not arrive. Your accepted message is held for review."
         error = detail; holdQueue(detail); cancelPending()
     }
@@ -1277,6 +1291,8 @@ internal fun GoogleAiSearchChat(
                             reportWebsiteFailure(epoch, failure)
                         }
                     } else if (record.state == "ready") {
+                        if (GoogleDirectUploadPolicy.result(url))
+                            currentDirectUpload?.let { state.confirmDirectImageResult(it.identity, record) }
                         if (record.complete && state.error == GoogleWebsitePageFailure.VERIFICATION.message) {
                             val sameDocument = try {
                                 web.readOwnedScript(GoogleAiPageCounts.sameDocumentScript(record.document)) == "true"

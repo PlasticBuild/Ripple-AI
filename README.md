@@ -4,16 +4,17 @@
 
 ## Latest stable release
 
-**Build 76 (vc216)** · [Download Android APK](https://github.com/PlasticBuild/Ripple-AI/releases/download/build76-vc216/Ripple-Build76-vc216.apk) · [Release notes](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build76-vc216) · [Source archive](https://github.com/PlasticBuild/Ripple-AI/releases/tag/source-build76-vc216)
+**Build 77 (vc217)** · [Download Android APK](https://github.com/PlasticBuild/Ripple-AI/releases/download/build77-vc217/Ripple-Build77-vc217.apk) · [Release notes](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build77-vc217) · [Source archive](https://github.com/PlasticBuild/Ripple-AI/releases/tag/source-build77-vc217)
 
 ## Source and build status
 
-This tree imports the public source export for Build 76 (vc216). The [release identity](BUILD76-VC216-SOURCE-INFO.json) records the upstream development commit and signed APK checksum. The Git commit introducing this tree represents one release snapshot.
+This tree imports the public source export for Build 77 (vc217). The [release identity](BUILD77-VC217-SOURCE-INFO.json) records the upstream development commit and signed APK checksum. The Git commit introducing this tree represents one release snapshot.
 
 The Gradle project specifies Android SDK 37.1 and Build Tools 36.0.0. The public export is missing the pinned Tesseract Maven inputs under `third_party/build-dependencies/` and the `app/libs/onnxruntime-android-1.23.2.aar` input. The included manifest and rebuild script target Build 60 (vc137). A clean build of this snapshot has yet to be verified. The [archived export README](docs/ARCHIVE-README.md) preserves the original notes and third-party notices.
 
 ## Release history
 
+- [Build 76 (vc216)](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build76-vc216)
 - [Build 76 (vc215)](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build76-vc215)
 - [Build 76 (vc214)](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build76-vc214)
 - [Build 76 (vc213)](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build76-vc213)

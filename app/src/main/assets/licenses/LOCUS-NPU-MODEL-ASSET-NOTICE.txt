@@ -1,0 +1,50 @@
+Ripple optional LOCUS compiled model and runtime support data
+
+LOCUS-2B: Muhammad Talha / MTalha2001/LOCUS-2B,
+revision4d757365507de03cd9e95a551c741d3634e82c6d.
+https://huggingface.co/MTalha2001/LOCUS-2B/tree/4d757365507de03cd9e95a551c741d3634e82c6d
+The pinned model card and repository metadata declare Apache-2.0. The pinned
+repository has no separate LICENSE or NOTICE file. The Apache2 license text and
+original card accompany this notice; absence of a separate file is recorded.
+
+Qwen3-VL-2B-Instruct: Qwen team,
+revision89644892e4d85e24eaac8bacfd4f463576704203.
+https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/tree/89644892e4d85e24eaac8bacfd4f463576704203
+The pinned model card and repository metadata declare Apache-2.0. The pinned
+repository has no separate LICENSE or NOTICE file. The original model card and
+Apache2 license text accompany this notice.
+
+LOCUS reference code: muhammad-talha-ad/LOCUS,
+revision9eef5dd71f61942dcf1a7147c63e994692f06b8d, Apache License2.0.
+https://github.com/muhammad-talha-ad/LOCUS/tree/9eef5dd71f61942dcf1a7147c63e994692f06b8d
+The exact upstream LICENSE is retained; no NOTICE exists at the pinned revision.
+
+Ripple modifications: the original model weights were selected/overlaid and
+converted into 59 separately compiled ONNX/QNN contexts, with the documented
+FP16/mixed-RMS bounded query-row lowering and capacity/padding contracts.
+Preparation data includes a complete selected embedding table, original pinned
+tokenizer/processor/config files and exact learned-tensor slices. This is derived
+model data, not an unchanged original checkpoint. See MODIFICATIONS.json and the
+manifest/source recipe for exact identities and retained original weight hashes.
+
+The support-data release rehosts these derived model files and selected original
+support files for Ripple's optional NPU component. Original checkpoints remain
+at their pinned upstream repositories; this release is not represented as one.
+The notices do not transfer upstream benchmark, CUDA, accuracy or speed claims.
+
+ONNX Runtime Android1.29.0: Microsoft Corporation, MIT License.
+ONNX Runtime QNN plugin2.7.0: Qualcomm Technologies, Inc./subsidiaries and
+Microsoft Corporation, MIT License. Exact license texts and third-party notices
+are retained in MODEL-LICENSES.zip.
+
+QNN Runtime/QAIRT2.51.0: Qualcomm Technologies, Inc. and/or its subsidiaries,
+subject to its accompanying AI Stack license and exact third-party NOTICE.
+The license permits object-code distribution as incorporated in your software
+application and excludes standalone distribution of the Software. These runtime
+files are integrated support components of Ripple's optional application feature,
+not a standalone SDK/tool distribution. The original LICENSE.pdf and NOTICE.txt
+are retained verbatim; no copyright/proprietary notice is removed or replaced.
+The notice does not grant rights beyond those existing upstream terms.
+
+Copyright and license obligations for each component remain separate. No
+endorsement by the upstream authors, Microsoft or Qualcomm is implied.
