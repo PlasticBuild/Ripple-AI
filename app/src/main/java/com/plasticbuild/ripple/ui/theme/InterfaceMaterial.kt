@@ -63,7 +63,7 @@ fun Modifier.interfaceSurface(shape: Shape, prominence: InterfaceProminence = In
         interfaceMaterialPalette(style, prominence, pressed, colors.surface, colors.primary, colors.secondary, colors.tertiary, colors.outline, dark, clearBackdrop)
     }
     val elevation = when {
-        style == ThemeStyle.MINERAL || style == ThemeStyle.GRAPHITE || prominence == InterfaceProminence.CONTENT -> 0.dp
+        style == ThemeStyle.STUDIO || style == ThemeStyle.MINERAL || style == ThemeStyle.GRAPHITE || prominence == InterfaceProminence.CONTENT -> 0.dp
         style == ThemeStyle.PAPER -> if (pressed) 1.dp else if (prominence == InterfaceProminence.ACTIVE) 3.dp else 2.dp
         pressed -> 1.dp
         prominence == InterfaceProminence.ACTIVE -> 7.dp
@@ -148,6 +148,12 @@ internal fun interfaceMaterialPalette(style: ThemeStyle, prominence: InterfacePr
     surface: Color, primary: Color, secondary: Color, tertiary: Color, outline: Color, dark: Boolean,
     clearBackdrop: Boolean = false): InterfaceMaterialPalette {
     val selected = prominence == InterfaceProminence.ACTIVE
+    if (style == ThemeStyle.STUDIO) {
+        val emphasis = if (selected) .20f else if (pressed) .12f else .025f
+        val fill = lerp(surface, primary, emphasis).copy(alpha = 1f)
+        return InterfaceMaterialPalette(fill, fill, fill, Color.Transparent, Color.Transparent,
+            outline.copy(alpha = if (selected) .32f else .16f), Color.Transparent, Color.Transparent)
+    }
     if (style == ThemeStyle.GRAPHITE) {
         val body = Color((if (selected || pressed) lerp(surface, primary, if (selected) .12f else .07f)
             else surface).copy(alpha = 1f).toArgb())

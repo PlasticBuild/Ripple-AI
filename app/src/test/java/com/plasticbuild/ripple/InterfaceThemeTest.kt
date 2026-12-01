@@ -46,7 +46,7 @@ class InterfaceThemeTest {
         }
     }
 
-    @Test fun persistedLegacyIdsAndAppearancePreferencesSurviveAllFiveChoices() {
+    @Test fun persistedLegacyIdsAndAppearancePreferencesSurviveAllChoices() {
         val selectedFont = AppFont.entries.last()
         AppearancePreferences.setFont(context, selectedFont)
         prefs.edit().putBoolean(AppearancePreferences.MATERIAL_YOU_KEY, false)
@@ -63,7 +63,15 @@ class InterfaceThemeTest {
             assertEquals(unchanged, prefs.all.filterKeys { it != InterfaceTheme.KEY })
             assertEquals("Theme selection must never impose a font", selectedFont, AppearancePreferences.font(context))
         }
-        assertEquals(listOf("classic", "prismatic", "mineral", "graphite", "paper"), ThemeStyle.entries.map { it.id })
+        assertEquals(listOf("classic", "prismatic", "mineral", "graphite", "paper", "studio"), ThemeStyle.entries.map { it.id })
+    }
+
+    @Test fun freshDefaultsSelectStudioAndReseedingKeepsClassic() {
+        assertEquals("APPLIED", PublicReleaseDefaults.seedUnset(context).status)
+        assertEquals(ThemeStyle.STUDIO, InterfaceTheme.current(context))
+        InterfaceTheme.set(context, ThemeStyle.CLASSIC)
+        assertEquals("APPLIED", PublicReleaseDefaults.seedUnset(context).status)
+        assertEquals(ThemeStyle.CLASSIC, InterfaceTheme.current(context))
     }
 
     @Test fun graphiteAndPaperUseDistinctOpaqueNativeGeometryWithTheChosenAccent() {

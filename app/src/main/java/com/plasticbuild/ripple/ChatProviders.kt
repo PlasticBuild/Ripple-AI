@@ -136,14 +136,13 @@ internal object ChatProviders {
         val fusion = LocalFusion.enabled(context)
         // Bonsai's prepass delegates complex work; primary/fallback admission remains resource-aware.
         val fast = if (fusion) null else LocalModelManager.resolveAutomaticFastTasker(context)
-        val router = LocalModelManager.resolvePreferredRouter(context) ?: fast
         var admittedTasker: ResolvedLocalModel? = null
-        val decision = deterministic ?: if (!LocalFusion.enabled(context) &&
+        val decision = deterministic ?: if (!fusion &&
             AutomaticTaskingAiPreferences.selection(context) is AutomaticTaskingAi.Online) {
             status("Reviewing the selected tasking assistant...")
             try { AutomaticOnlineTasking.request(context, question, authorizeTasking)?.let(LocalTaskRouter::decode) }
             finally { status(null) }
-        } else router?.let { tasker ->
+        } else (LocalModelManager.resolvePreferredRouter(context) ?: fast)?.let { tasker ->
             status("Choosing an on-device model…")
             try {
                 LocalTaskRouter.route(question) { system, user, maxTokens ->
@@ -432,8 +431,12 @@ internal object ChatProviders {
                     invocation.phase != AssistantHelpPhase.HELPER)
                     localModelUsed else { _: LocalModelExecution -> }
                 val preferSmallForText = LocalFusionPolicy.prefersSmallText(replyPolicy, provider, invocation.provider, invocation.phase)
-                val textNeed = if (preferSmallForText && !invocation.visualSearch)
-                    LocalFusionPolicy.textRequestNeed(referenceHistory, automatic?.decision) else LocalTextRequestNeed.EVERYDAY
+                val textNeed = when {
+                    !preferSmallForText || invocation.visualSearch -> LocalTextRequestNeed.EVERYDAY
+                    LocalFusion.enabled(context) &&
+                        LocalFusionPolicy.isTrivialFirstTurn(referenceHistory) -> LocalTextRequestNeed.TRIVIAL
+                    else -> LocalFusionPolicy.textRequestNeed(referenceHistory, automatic?.decision)
+                }
                 completeRequest(invocation.provider, context, prepared.history, answerPrompt,
                     invocation.visualSearch, invocation.personalize, progress,
                     internalDecision = invocation.phase == AssistantHelpPhase.DECISION,

@@ -268,7 +268,8 @@ internal object LocalBenchmarkSuite {
         val soc = metadata.optString("soc")
         if (model.isBlank() || soc.isBlank() || model != android.os.Build.MODEL || soc != currentDeviceSoc())
             return emptyList()
-        return performanceOrder(loadPersisted(context).orEmpty())
+        return runCatching { performanceOrder(parseRows(metadata).also { reportState.value = it }) }
+            .getOrDefault(emptyList())
     }
 
     private fun file(app: Context) = File(app.filesDir, "validation/local-model-benchmark.json")
@@ -276,21 +277,23 @@ internal object LocalBenchmarkSuite {
     fun loadPersisted(context: Context): List<Row>? {
         val target = file(context.applicationContext)
         if (!target.isFile || target.length() > 1024 * 1024) return null
-        return runCatching {
-            val rows = JSONObject(target.readText()).getJSONArray("rows")
-            (0 until rows.length()).map { i ->
-                val row = rows.getJSONObject(i)
-                Row(row.getString("profileId"), row.getString("backend"), row.getBoolean("photo"),
-                    row.getBoolean("warm"), row.getString("status"),
-                    row.optLong("totalMillis", -1).takeIf { it >= 0 }, row.optLong("loadMillis", -1).takeIf { it >= 0 },
-                    row.optLong("firstTextMillis", -1).takeIf { it >= 0 },
-                    row.optInt("outputTokens", -1).takeIf { it >= 0 },
-                    row.optLong("pssBeforeKiB", -1).takeIf { it >= 0 }, row.optLong("pssAfterKiB", -1).takeIf { it >= 0 },
-                    row.optString("loadedBackend").takeIf { it.isNotEmpty() },
-                    row.optString("message").takeIf { it.isNotEmpty() },
-                    row.optLong("workerPeakPssKiB", -1).takeIf { it >= 0 })
-            }.also { reportState.value = it }
-        }.getOrNull()
+        return runCatching { parseRows(JSONObject(target.readText())).also { reportState.value = it } }.getOrNull()
+    }
+
+    private fun parseRows(report: JSONObject): List<Row> {
+        val rows = report.getJSONArray("rows")
+        return (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            Row(row.getString("profileId"), row.getString("backend"), row.getBoolean("photo"),
+                row.getBoolean("warm"), row.getString("status"),
+                row.optLong("totalMillis", -1).takeIf { it >= 0 }, row.optLong("loadMillis", -1).takeIf { it >= 0 },
+                row.optLong("firstTextMillis", -1).takeIf { it >= 0 },
+                row.optInt("outputTokens", -1).takeIf { it >= 0 },
+                row.optLong("pssBeforeKiB", -1).takeIf { it >= 0 }, row.optLong("pssAfterKiB", -1).takeIf { it >= 0 },
+                row.optString("loadedBackend").takeIf { it.isNotEmpty() },
+                row.optString("message").takeIf { it.isNotEmpty() },
+                row.optLong("workerPeakPssKiB", -1).takeIf { it >= 0 })
+        }
     }
 
     private fun persist(app: Context, rows: List<Row>) {

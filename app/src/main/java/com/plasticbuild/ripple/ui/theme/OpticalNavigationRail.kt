@@ -63,6 +63,10 @@ import kotlin.math.sin
 fun ThemedHomeNavigation(position: () -> Float, selectedPage: Int, showLabels: Boolean,
     modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
     val style = LocalInterfaceTheme.current
+    if (style == ThemeStyle.STUDIO) {
+        StudioHomeNavigation(selectedPage, showLabels, modifier, onSelect)
+        return
+    }
     if (style == ThemeStyle.GRAPHITE || style == ThemeStyle.PAPER) {
         SolidHomeNavigation(selectedPage, showLabels, modifier, onSelect)
         return
@@ -117,6 +121,33 @@ fun ThemedHomeNavigation(position: () -> Float, selectedPage: Int, showLabels: B
                             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StudioHomeNavigation(selectedPage: Int, showLabels: Boolean, modifier: Modifier, onSelect: (Int) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val labels = listOf("History", "Chat", "Snapshots")
+    val icons = listOf(Icons.Default.History, Icons.AutoMirrored.Filled.Chat, Icons.Default.PhotoLibrary)
+    Column(modifier.selectableGroup().testTag("themed-home-navigation")) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant))
+        Row(Modifier.fillMaxWidth()) {
+            labels.forEachIndexed { index, label ->
+                val selected = selectedPage == index
+                val ink = if (selected) colors.primary else colors.onSurfaceVariant
+                Column(Modifier.weight(1f).heightIn(min = 48.dp)
+                    .selectable(selected, role = Role.Tab) { onSelect(index) }
+                    .semantics { contentDescription = label },
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Box(Modifier.width(24.dp).height(2.dp)
+                        .background(if (selected) colors.primary else Color.Transparent))
+                    Icon(icons[index], null, Modifier.padding(top = 5.dp).size(20.dp), tint = ink)
+                    if (showLabels) Text(label, Modifier.clearAndSetSemantics { }.padding(bottom = 4.dp),
+                        color = ink, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
                 }
             }
         }

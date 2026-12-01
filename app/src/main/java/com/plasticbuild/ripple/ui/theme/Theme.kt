@@ -38,6 +38,8 @@ private val DarkColors = darkColorScheme(primary = Color(0xffa8d8fa), secondary 
 private val LightColors = lightColorScheme(primary = Color(0xff2d6586), secondary = Color(0xff486477), tertiary = Color(0xff6657aa), background = Color(0xfff3faff))
 
 private fun interfaceMaterialShapes(style: ThemeStyle, inherited: Shapes): Shapes = when (style) {
+    ThemeStyle.STUDIO -> Shapes(RoundedCornerShape(6.dp), RoundedCornerShape(8.dp),
+        RoundedCornerShape(10.dp), RoundedCornerShape(12.dp), RoundedCornerShape(16.dp))
     ThemeStyle.GRAPHITE -> Shapes(RoundedCornerShape(4.dp), RoundedCornerShape(4.dp),
         RoundedCornerShape(4.dp), RoundedCornerShape(4.dp), RoundedCornerShape(4.dp))
     ThemeStyle.PAPER -> Shapes(RoundedCornerShape(16.dp), RoundedCornerShape(16.dp),

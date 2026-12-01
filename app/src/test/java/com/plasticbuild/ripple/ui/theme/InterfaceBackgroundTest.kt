@@ -56,15 +56,17 @@ class InterfaceBackgroundTest {
 
     @Test fun eachThemeSelectsADistinctCalmPatternAndBoundedCadence() {
         val patterns = ThemeStyle.entries.map(InterfaceBackgroundPattern::forStyle)
-        assertEquals(5, patterns.toSet().size)
+        assertEquals(6, patterns.toSet().size)
         assertEquals(InterfaceBackgroundPattern.SOFT_RIPPLES, patterns[0])
         assertEquals(InterfaceBackgroundPattern.LIGHT_CAUSTICS, patterns[1])
         assertEquals(InterfaceBackgroundPattern.MATTE_CONTOURS, patterns[2])
         assertEquals(InterfaceBackgroundPattern.GRAPHITE_RULES, patterns[3])
         assertEquals(InterfaceBackgroundPattern.PAPER_WASH, patterns[4])
-        assertTrue(patterns.all { it.animated })
+        assertEquals(InterfaceBackgroundPattern.STILL, patterns[5])
+        assertTrue(patterns.take(5).all { it.animated })
+        assertFalse(patterns[5].animated)
         assertTrue(patterns.take(3).all { it.periodMillis >= 60_000L })
-        assertTrue(patterns.drop(3).all { it.periodMillis in 36_000L..60_000L })
+        assertTrue(patterns.subList(3, 5).all { it.periodMillis in 36_000L..60_000L })
         assertTrue(INTERFACE_FRAME_DELAY_MS >= 33L)
     }
 

@@ -1396,11 +1396,18 @@ internal fun LumoMessageBubble(outgoing: Boolean, outline: Color,
     tag: String,modifier:Modifier=Modifier, fullWidthContent: Boolean = false, fillAvailableWidth: Boolean = false, timestamp: Long = 0L,
     content: @Composable ColumnScope.() -> Unit) {
     val interfaceTheme = LocalInterfaceTheme.current
-    val bubble = remember(outgoing, interfaceTheme) { LumoMessageShape(outgoing, if (interfaceTheme == ThemeStyle.MINERAL) 16f else 20f) }
+    val bubble = remember(outgoing, interfaceTheme) {
+        if (interfaceTheme == ThemeStyle.STUDIO) RoundedCornerShape(12.dp)
+        else LumoMessageShape(outgoing, if (interfaceTheme == ThemeStyle.MINERAL) 16f else 20f)
+    }
     val context = LocalContext.current
     val appearance = LocalAppearance.current
     val colors = remember(context, appearance, interfaceTheme) { ChatBubbleMaterial.colors(context).map { Color(it) } }
-    val material = Modifier.background(Brush.linearGradient(colors), bubble).border(1.dp, outline, bubble)
+    val palette = MaterialTheme.colorScheme
+    val studio = interfaceTheme == ThemeStyle.STUDIO
+    val material = if (studio) {
+        Modifier.background(if (outgoing) palette.primaryContainer else palette.surfaceContainerLow, bubble)
+    } else Modifier.background(Brush.linearGradient(colors), bubble).border(1.dp, outline, bubble)
     Box(modifier.fillMaxWidth().testTag(tag),
         contentAlignment = if (outgoing) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft) {
         Column(
@@ -1409,7 +1416,9 @@ internal fun LumoMessageBubble(outgoing: Boolean, outline: Color,
             else Modifier.then(if (fillAvailableWidth) Modifier.fillMaxWidth() else Modifier)
                 .absolutePadding(left = if (outgoing) 24.dp else 0.dp, right = if (outgoing) 0.dp else 24.dp)
                 .then(material).testTag("$tag-body")
-                .absolutePadding(left = if (outgoing) 12.dp else 20.dp, right = if (outgoing) 20.dp else 12.dp, top = 8.dp, bottom = 8.dp),
+                .then(if (studio) Modifier.padding(horizontal = 14.dp, vertical = 11.dp)
+                    else Modifier.absolutePadding(left = if (outgoing) 12.dp else 20.dp,
+                        right = if (outgoing) 20.dp else 12.dp, top = 8.dp, bottom = 8.dp)),
             content = {
                 content()
                 ChatMessageTime.format(context, timestamp)?.let { label ->
@@ -1475,8 +1484,12 @@ private fun chatPromptInvitation(provider: ChatProvider) = if (provider == ChatP
 internal fun LumoWelcome(modifier: Modifier, text: Color, provider: ChatProvider, onExplain: () -> Unit, onTranslate: () -> Unit,
     onPdfTools: () -> Unit, onOpenSnapshots: () -> Unit, compactLayout: Boolean? = null, ghost: Boolean = false) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val studio = LocalInterfaceTheme.current == ThemeStyle.STUDIO
         val compact = compactLayout ?: (maxHeight < 310.dp)
-        Column(Modifier.widthIn(max = 440.dp).verticalScroll(rememberScrollState()).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        val alignment = if (studio) Alignment.Start else Alignment.CenterHorizontally
+        Column(Modifier.widthIn(max = 440.dp).then(if (studio) Modifier.fillMaxWidth() else Modifier)
+            .verticalScroll(rememberScrollState()).padding(horizontal = if (studio) 22.dp else 8.dp),
+            horizontalAlignment = alignment,
             verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 20.dp)) {
             // Both modes reserve the same mark and disclaimer geometry, including
             // compact layouts, so changing privacy never moves the action buttons.
@@ -1498,9 +1511,13 @@ internal fun LumoWelcome(modifier: Modifier, text: Color, provider: ChatProvider
                         style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 }
             }
-            Column(Modifier.interfaceEntrance("welcome-title",40),horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("What caught your eye?", color = text, style = if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-                Text("${chatPromptInvitation(provider)}, or bring a snapshot into the conversation.", color = text.copy(alpha = 0.76f), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            Column(Modifier.interfaceEntrance("welcome-title",40),horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val textAlign = if (studio) TextAlign.Start else TextAlign.Center
+                Text(if (studio) "Start a conversation" else "What caught your eye?", color = text,
+                    style = if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
+                    textAlign = textAlign)
+                Text("${chatPromptInvitation(provider)}, or bring a snapshot into the conversation.", color = text.copy(alpha = 0.76f),
+                    style = MaterialTheme.typography.bodyLarge, textAlign = textAlign)
             }
             if (!compact) {
                 Row(Modifier.interfaceEntrance("welcome-actions",90),horizontalArrangement = Arrangement.spacedBy(8.dp)) {

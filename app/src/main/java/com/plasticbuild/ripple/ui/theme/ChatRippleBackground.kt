@@ -25,13 +25,13 @@ fun ChatRippleBackground(modifier: Modifier = Modifier, active: Boolean) {
     val style = LocalInterfaceTheme.current
     // Classic, Graphite and Paper each have their complete moving backdrop in
     // InterfaceBackground. Do not create an extra drawing layer or clock.
-    if (style == ThemeStyle.CLASSIC || style == ThemeStyle.GRAPHITE || style == ThemeStyle.PAPER) return
+    if (style == ThemeStyle.CLASSIC || style == ThemeStyle.GRAPHITE || style == ThemeStyle.PAPER || style == ThemeStyle.STUDIO) return
     val allowed = active && LocalInterfaceAnimations.current
     val phase = remember { mutableFloatStateOf(0f) }
     val colors = MaterialTheme.colorScheme
     LaunchedEffect(allowed, style) {
         val period = when (style) {
-            ThemeStyle.CLASSIC, ThemeStyle.GRAPHITE, ThemeStyle.PAPER -> 16_000L
+            ThemeStyle.CLASSIC, ThemeStyle.GRAPHITE, ThemeStyle.PAPER, ThemeStyle.STUDIO -> 16_000L
             ThemeStyle.PRISMATIC -> 24_000L
             ThemeStyle.MINERAL -> 40_000L
         }
@@ -88,7 +88,7 @@ fun ChatRippleBackground(modifier: Modifier = Modifier, active: Boolean) {
                     drawPath(contour, colors.secondary.copy(alpha = strengths[layer] * .65f), style = stroke)
                 }
             }
-            ThemeStyle.GRAPHITE, ThemeStyle.PAPER -> Unit
+            ThemeStyle.GRAPHITE, ThemeStyle.PAPER, ThemeStyle.STUDIO -> Unit
             }
         }
     })

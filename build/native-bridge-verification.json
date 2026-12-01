@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "passed": true,
-  "createdUtc": "2026-12-01T04:44:22.5129165Z",
+  "createdUtc": "2026-12-01T05:47:21.6113723Z",
   "rustWireAbi": 1,
   "scope": "Six-library ELF/JNI/hash prebuild gate including Rust routing and bounded image kernels; actual Android execution remains a separate required gate",
   "files": [
@@ -141,7 +141,7 @@
     {
       "path": "app/build.gradle.kts",
       "bytes": 83001,
-      "sha256": "ec4fb87a13492cac75e08c95aef6494e6e7cd1a12441f3c4b9ef5ab44ff37868"
+      "sha256": "17131d769e72340e8f432ec27d9b1e7e789a01b35ed49d52605052e3a7803694"
     },
     {
       "path": "scripts/build-rust-core.ps1",
@@ -175,8 +175,8 @@
     },
     {
       "path": "app/src/main/java/com/plasticbuild/ripple/ChatProviders.kt",
-      "bytes": 63997,
-      "sha256": "158cab2947c2dc70331270e65d0f43e7b35064fefd61e18aaf0ba15d7f0aa60d"
+      "bytes": 64161,
+      "sha256": "3dc56c0d0209c13785a53a02059110ac38b27965fb51ffaede212ff1a819de00"
     },
     {
       "path": "app/src/main/java/com/plasticbuild/ripple/AssistantToolInventory.kt",

@@ -63,12 +63,13 @@ public final class ThemeSupport {
             case MINERAL: return secondarySurface(c)|0xff000000;
             case GRAPHITE: return surface(c)|0xff000000;
             case PAPER: return mix(surface(c),secondarySurface(c),.12f)|0xff000000;
+            case STUDIO: return mix(surface(c),secondarySurface(c),.32f)|0xff000000;
             default:return (mix(surface(c),accent(c),isDark(c)?.16f:.12f)&0xffffff)|0xb3000000;
         }
     }
     public static int glassTop(Context c){
         if(isOledBlack(c))return 0xff000000;
-        if(InterfaceTheme.current(c)==ThemeStyle.MINERAL)return copyGlass(c);
+        if(InterfaceTheme.current(c)==ThemeStyle.MINERAL||InterfaceTheme.current(c)==ThemeStyle.STUDIO)return copyGlass(c);
         if(InterfaceTheme.current(c)==ThemeStyle.GRAPHITE)return copyGlass(c);
         if(InterfaceTheme.current(c)==ThemeStyle.PAPER)return mix(copyGlass(c),lightNeutral(c),isDark(c)?.025f:.05f)|0xff000000;
         if(InterfaceTheme.current(c)==ThemeStyle.PRISMATIC)return (mix(copyGlass(c),lightNeutral(c),isDark(c)?.055f:.30f)&0xffffff)|0xe9000000;
@@ -76,7 +77,7 @@ public final class ThemeSupport {
     }
     public static int glassBottom(Context c){
         if(isOledBlack(c))return 0xff000000;
-        if(InterfaceTheme.current(c)==ThemeStyle.MINERAL)return copyGlass(c);
+        if(InterfaceTheme.current(c)==ThemeStyle.MINERAL||InterfaceTheme.current(c)==ThemeStyle.STUDIO)return copyGlass(c);
         if(InterfaceTheme.current(c)==ThemeStyle.GRAPHITE)return copyGlass(c);
         if(InterfaceTheme.current(c)==ThemeStyle.PAPER)return mix(copyGlass(c),darkNeutral(c),.015f)|0xff000000;
         if(InterfaceTheme.current(c)==ThemeStyle.PRISMATIC)return (mix(copyGlass(c),isDark(c)?darkNeutral(c):secondarySurface(c),.12f)&0xffffff)|0xd9000000;
@@ -122,7 +123,7 @@ public final class ThemeSupport {
         double value=channel/255.0;
         return value<=.04045?value/12.92:Math.pow((value+.055)/1.055,2.4);
     }
-    public static boolean opaqueMaterial(Context c){ThemeStyle s=InterfaceTheme.current(c);return s==ThemeStyle.MINERAL||s==ThemeStyle.GRAPHITE||s==ThemeStyle.PAPER;}
+    public static boolean opaqueMaterial(Context c){ThemeStyle s=InterfaceTheme.current(c);return s==ThemeStyle.MINERAL||s==ThemeStyle.GRAPHITE||s==ThemeStyle.PAPER||s==ThemeStyle.STUDIO;}
     public static int glassHighlight(Context c){return (lightNeutral(c)&0xffffff)|(opaqueMaterial(c)?0:isDark(c)?0x80000000:0xe6000000);}
     public static int glassShade(Context c){return (darkNeutral(c)&0xffffff)|(opaqueMaterial(c)?0:isDark(c)?0x66000000:0x33000000);}
     /** Legacy optical names; rim hues follow the effective secondary and tertiary accents. */

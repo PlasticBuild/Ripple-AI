@@ -112,13 +112,13 @@ object LocalModelManager {
             LocalVisionRuntime.verifiedResidentChatProfile(context, available) else null
         val resources = if (routing) LocalDeviceResources.read(context) else null
         val bonsaiPrimary = fusion && LocalFusion.bonsaiCoordinatorEnabled(context)
-        val performanceOrderedIds = if (bonsaiPrimary) LocalBenchmarkSuite.performanceOrder(context) else emptyList()
+        val performanceOrder = lazy { LocalBenchmarkSuite.performanceOrder(context) }
         val admission = if (routing) LocalFusionAdmission.choose(available.keys, task, requireNotNull(resources), resident,
             preferred, preferSmallForText, textNeed,
             releaseIdle = if (releaseIdleOnInsufficientMemory && task in setOf(LocalModelTask.CHAT, LocalModelTask.VISION))
                 LocalVisionRuntime::releaseIdleWorkerForAdmission else null,
             readResources = { LocalDeviceResources.read(context) }, preferResponsiveVision = true,
-            bonsaiPrimary = bonsaiPrimary, performanceOrderedIds = performanceOrderedIds,
+            bonsaiPrimary = bonsaiPrimary, performanceOrder = performanceOrder,
             excludedProfileIds = excludedProfileIds,
             bonsaiNpuAvailable = bonsaiPrimary && DirectHexagonAvailability.available()) else null
         val chosen = admission?.choice
