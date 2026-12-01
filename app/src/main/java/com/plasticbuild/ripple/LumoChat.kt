@@ -1230,17 +1230,21 @@ internal fun LumoChatContent(
                     enabled = submissionEnabled && (!home || !LumoSupport.homeLoading) && !attachmentBusy && draft.isNotBlank(),
                     modifier = Modifier.heightIn(min = 46.dp).testTag("chat-edit-resend")
                 ) { Text("Save & regenerate", maxLines = 2) }
-                else FilledIconButton(
+                else {
+                    val solidSend = interfaceTheme == ThemeStyle.CLASSIC || interfaceTheme == ThemeStyle.STUDIO
+                    FilledIconButton(
                     onClick = { sendDraft() },
                     enabled = (!home || !LumoSupport.homeLoading) && !attachmentBusy && (submissionEnabled && (conversation.busy || !preparationBlocksSend) && (draft.isNotBlank() || conversation.stagedAttachments.isNotEmpty() || conversation.queuedMessages.isNotEmpty())),
-                    modifier = Modifier.size(46.dp).then(if (interfaceTheme == ThemeStyle.CLASSIC) Modifier else Modifier.interfaceSurface(23.dp, InterfaceProminence.ACTIVE)),
+                    modifier = Modifier.size(46.dp).then(if (solidSend) Modifier else Modifier.interfaceSurface(23.dp, InterfaceProminence.ACTIVE)),
+                    shape = if (interfaceTheme == ThemeStyle.STUDIO) RoundedCornerShape(12.dp) else CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = if (interfaceTheme == ThemeStyle.CLASSIC) MaterialTheme.colorScheme.primary else Color.Transparent,
-                        contentColor = if (interfaceTheme == ThemeStyle.CLASSIC) MaterialTheme.colorScheme.onPrimary else text,
-                        disabledContainerColor = if (interfaceTheme == ThemeStyle.CLASSIC) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent,
+                        containerColor = if (solidSend) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        contentColor = if (solidSend) MaterialTheme.colorScheme.onPrimary else text,
+                        disabledContainerColor = if (solidSend) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent,
                         disabledContentColor = text.copy(alpha = 0.4f))
                 ) {
                     Icon(Icons.Default.ArrowUpward, if (conversation.busy) "Queue message" else if (conversation.queuedMessages.isNotEmpty()) "Send queued messages" else "Send message")
+                }
                 }
                 }
                 }
@@ -1484,12 +1488,13 @@ private fun chatPromptInvitation(provider: ChatProvider) = if (provider == ChatP
 internal fun LumoWelcome(modifier: Modifier, text: Color, provider: ChatProvider, onExplain: () -> Unit, onTranslate: () -> Unit,
     onPdfTools: () -> Unit, onOpenSnapshots: () -> Unit, compactLayout: Boolean? = null, ghost: Boolean = false) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val studio = LocalInterfaceTheme.current == ThemeStyle.STUDIO
         val compact = compactLayout ?: (maxHeight < 310.dp)
-        val alignment = if (studio) Alignment.Start else Alignment.CenterHorizontally
-        Column(Modifier.widthIn(max = 440.dp).then(if (studio) Modifier.fillMaxWidth() else Modifier)
-            .verticalScroll(rememberScrollState()).padding(horizontal = if (studio) 22.dp else 8.dp),
-            horizontalAlignment = alignment,
+        if (LocalInterfaceTheme.current == ThemeStyle.STUDIO) {
+            StudioWelcome(text, provider, compact, ghost, onExplain, onTranslate, onPdfTools, onOpenSnapshots)
+            return@BoxWithConstraints
+        }
+        Column(Modifier.widthIn(max = 440.dp).verticalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 20.dp)) {
             // Both modes reserve the same mark and disclaimer geometry, including
             // compact layouts, so changing privacy never moves the action buttons.
@@ -1511,13 +1516,12 @@ internal fun LumoWelcome(modifier: Modifier, text: Color, provider: ChatProvider
                         style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 }
             }
-            Column(Modifier.interfaceEntrance("welcome-title",40),horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                val textAlign = if (studio) TextAlign.Start else TextAlign.Center
-                Text(if (studio) "Start a conversation" else "What caught your eye?", color = text,
+            Column(Modifier.interfaceEntrance("welcome-title",40),horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("What caught your eye?", color = text,
                     style = if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
-                    textAlign = textAlign)
+                    textAlign = TextAlign.Center)
                 Text("${chatPromptInvitation(provider)}, or bring a snapshot into the conversation.", color = text.copy(alpha = 0.76f),
-                    style = MaterialTheme.typography.bodyLarge, textAlign = textAlign)
+                    style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             }
             if (!compact) {
                 Row(Modifier.interfaceEntrance("welcome-actions",90),horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1526,6 +1530,37 @@ internal fun LumoWelcome(modifier: Modifier, text: Color, provider: ChatProvider
                 }
                 if (CoreTestFeatures.documents) SuggestionChip(onClick = onPdfTools, label = { Text("PDF tools", color = text) },modifier=Modifier.interfaceEntrance("welcome-pdf",130))
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StudioWelcome(text: Color, provider: ChatProvider, compact: Boolean, ghost: Boolean,
+    onExplain: () -> Unit, onTranslate: () -> Unit, onPdfTools: () -> Unit, onOpenSnapshots: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.widthIn(max = 440.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+        .padding(horizontal = 22.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(40.dp).background(colors.primaryContainer, RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center) {
+                if (ghost) GhostChatGlyph(Modifier.size(22.dp).testTag("ghost-chat-welcome-mark")
+                    .semantics { contentDescription = "Ghost chat" }, colors.onPrimaryContainer)
+                else Icon(Icons.Default.AutoAwesome, null, Modifier.size(22.dp), tint = colors.onPrimaryContainer)
+            }
+            Text("Start a conversation", color = text,
+                style = if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium)
+        }
+        if (ghost) Text("Not saved or learned by Ripple. Closing discards this chat and attachments. Originals and copies you save remain. Online provider policies still apply.",
+            Modifier.testTag("ghost-chat-disclaimer"), color = text.copy(alpha = .76f),
+            style = MaterialTheme.typography.bodySmall)
+        Text("${chatPromptInvitation(provider)}, or bring a snapshot into the conversation.",
+            color = text.copy(alpha = .76f), style = MaterialTheme.typography.bodyLarge)
+        if (!compact) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SuggestionChip(onClick = onExplain, label = { Text("Explain something") })
+            SuggestionChip(onClick = onTranslate, label = { Text("Translate text") })
+            if (CoreTestFeatures.documents) SuggestionChip(onClick = onPdfTools, label = { Text("PDF tools") })
+            SuggestionChip(onClick = onOpenSnapshots, label = { Text("Open snapshots") })
         }
     }
 }
