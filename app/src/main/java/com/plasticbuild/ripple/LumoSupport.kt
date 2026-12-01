@@ -3548,8 +3548,9 @@ internal object LumoProtocol {
                         val url=part.optJSONObject("image_url")?.optString("url").orEmpty()
                         val raw=android.util.Base64.decode(url.substringAfter(",",""),android.util.Base64.DEFAULT)
                         parts.put(JSONObject().put("type","image_url")
-                            .put("image_url",JSONObject().put("url","data:application/octet-stream;base64,"+crypto.encryptBytes(raw)))
-                            .put("encrypted",true))
+                            .put("image_url",JSONObject()
+                                .put("url","data:application/octet-stream;base64,"+crypto.encryptBytes(raw))
+                                .put("encrypted",true)))
                     } else parts.put(JSONObject().put("type","text")
                         .put("text",crypto.encryptText(part.optString("text",""))).put("encrypted",true))
                 }

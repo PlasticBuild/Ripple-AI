@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "qualified": true,
+  "singleCpuImageBudgetQualified": true,
+  "runtimeManifestSha256": "482b5c6e37b74686d488a091a44fe617073f69c8841b3edd2fb9209100e3f75d",
+  "nativeSha256": "67ac2f5addebb2065319b1f738cdcec538388280092138952abc33b4eb6d3f92",
+  "testedQaSourceTreeSha256": "2fe78ab96b2c9a8104c1e7d979169615c459021f42a2ef114846d28562a950be",
+  "testedQaApkSha256": "50a95e84a88b6ec2090fad01495f6a823a5a14f4cf3a94715dcc4fcb1a7a812d",
+  "all28AppAcceptanceSha256": "624fd924bc713d218e9af189bfde692189e3be3599e609e508178a86cad489a7",
+  "orcaPreparationAcceptanceSha256": "b4648ba1cc1867324c534ead8977de7306b21586a11eecf686ca1be49378f27c",
+  "automaticBenchmarkAcceptanceSha256": "9f4ef6f3225913ffbc27dacc3934e6eb3164eaae0ab037081da8f13618eaebb6",
+  "singleCpuImageAcceptanceSha256": "edff13bd4fcc74515869e7811a5ce95a20b62348f351021108f4f82e88de3a7c"
+}
