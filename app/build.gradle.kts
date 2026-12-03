@@ -367,8 +367,8 @@ android {
         manifestPlaceholders["directHexagonEnabled"] = rippleDirectHexagon.toString()
         minSdk = 29
         targetSdk = 36
-        versionCode = 219
-        versionName = "Build 79"
+        versionCode = 220
+        versionName = "Build 80"
         buildConfigField("boolean", "CORE_TEST_BUILD", coreTestBuild.toString())
         buildConfigField("boolean", "LOCUS_NATIVE_ENABLED", rippleLocusNative.toString())
         manifestPlaceholders["documentsEnabled"] = (!coreTestBuild).toString()
