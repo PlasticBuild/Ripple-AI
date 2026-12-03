@@ -256,7 +256,8 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
                     }
                 }
                 ensureActive(); if (!current()) return@launch
-                var value = prepared.text
+                var value = if (prepared.kind == AutomaticCaptureCopy.Kind.TEXT && !prepared.unverifiedNumericEvidence)
+                    CopyClipboardProse.reflow(prepared.text) else prepared.text
                 var label = if (prepared.kind == AutomaticCaptureCopy.Kind.TABLE) "Copied table" else "Copied text"
                 var detail: String? = if (prepared.unverifiedNumericEvidence) {
                     if (prepared.text.isBlank()) "No readable text in this area. Clipboard unchanged."

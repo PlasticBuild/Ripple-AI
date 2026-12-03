@@ -198,6 +198,7 @@ private fun CaptureEngineResult(engine:SearchEngine,url:String,
 @Composable
 private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTextOverlayManager?,onCopyText:()->Unit,onExitCopyMode:()->Unit,searchModeOverride:Boolean?,homeLumoTarget:String?,assistantUrl:String?,assistantControls:(@Composable ()->Unit)?,onAssistantCrop:((Bitmap)->Boolean)?,onAssistantCropCancel:(()->Unit)?,onAssistantSubmit:((String)->Boolean)?,assistantSearchNavigation:AssistantSearchNavigation?,onAssistantSelectScreen:(()->Unit)?,assistantMicrophone:(@Composable ()->Unit)?,captureAlreadyVisible:Boolean,assistantHeader:(@Composable ()->Unit)?,assistantSubmissionEnabled:Boolean,initialText:String?,initialTextEngine:String?,initialTextContext:String?,ghost:Boolean,onGhostChange:((Boolean)->Unit)?,effectStart:Long,sheetPresentation:CaptureSheetPresentation,assistantComposerHeader:(@Composable (@Composable ()->Unit)->Unit)?,onAssistantNewChat:(()->Unit)?,freshChat:FreshScreenChatLaunch?,passiveCaptureAllowed:Boolean,composerKeyboard:CaptureComposerKeyboardPresentation,onFreshChatCreated:(FreshScreenChatLaunch)->Boolean,onPrivacyChatCreated:(FreshScreenChatLaunch,Boolean)->Boolean,onFreshChatAdopted:(String)->Unit){
  val context=LocalContext.current
+ val studioCapture=assistantUrl==null&&LocalInterfaceTheme.current==ThemeStyle.STUDIO
  val toolbarPosition=remember(screenshot){CaptureToolbarPosition.forCapture(screenshot)}
  val headerPosition=remember(screenshot){CaptureToolbarPosition.forHeader(screenshot)}
  val passiveCaptureReady by rememberUpdatedState(passiveCaptureAllowed&&!com.plasticbuild.ripple.data.BitmapRepository.passivePreparationSuppressed(screenshot))
@@ -326,6 +327,7 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
  val localStopped by LocalVisionRuntime.paused.collectAsState()
  val typing=WindowInsets.ime.getBottom(LocalDensity.current)>0
  var copyMode by remember{mutableStateOf(false)}
+ var reopenResultsAfterCopy by remember{mutableStateOf(false)}
  var qrMode by remember{mutableStateOf(false)}
  var smartMode by remember{mutableStateOf(false)}
  var textTool by remember{mutableStateOf<CaptureToolRequest?>(null)}
@@ -557,7 +559,25 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
   if(homeLumoTarget!=null&&completedHomeTarget==homeLumoTarget&&HomeScreenSelection.consumeCompleted(homeLumoTarget))returnToHomeChat()
  }
  fun cancelAttachment(){if(homeLumoTarget!=null){HomeScreenSelection.cancelSelection(homeLumoTarget);returnToHomeChat()} else {if(assistantUrl!=null)onAssistantCropCancel?.invoke();attachToLumo=null;scope.launch{sheet.bottomSheetState.expand()}}}
- fun hideCopy(){copyManager?.dismiss();copyMode=false;onExitCopyMode()}
+ fun hideCopy(){
+  if(!copyMode)return
+  copyMode=false
+  val reopen=reopenResultsAfterCopy
+  reopenResultsAfterCopy=false
+  copyManager?.dismiss()
+  onExitCopyMode()
+  if(reopen)scope.launch{sheet.bottomSheetState.expand()}
+ }
+ fun openCopyText(returnToResults:Boolean=false){
+  val image=screenshot?:return
+  if(copyMode)return
+  hideLocalScans()
+  copyManager?.setOcrOnlyMode()
+  reopenResultsAfterCopy=returnToResults
+  copyMode=true
+  onCopyText()
+  com.plasticbuild.ripple.data.BitmapRepository.acceptCopyText(image)
+ }
  fun findOnScreenAllowed(expectedAssistant:LumoConversation?=null,acceptingResult:Boolean=false):Boolean{
   val recipient=assistantUrl?.let(LumoSupport::conversation)
   val recipientUrl=assistantUrl?.takeIf{recipient!=null&&(expectedAssistant==null||recipient===expectedAssistant)}
@@ -1385,7 +1405,14 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
  // IME changes content padding, never sheet anchors: keep the composer expanded.
  val safePadding=WindowInsets.systemBars.asPaddingValues()
  val safeHeight=(maxHeight-safePadding.calculateTopPadding()-safePadding.calculateBottomPadding()).coerceAtLeast(1.dp)
- val resultsHeight=(safeHeight*.90f).coerceAtLeast(minOf(64.dp,safeHeight))
+ val resultGripHeight=if(studioCapture)CaptureResultsGripHeight else 0.dp
+ val resultHeaderHeight=64.dp+resultGripHeight
+ val resultsHeight=(safeHeight*(if(studioCapture&&safeHeight>=560.dp).86f else .90f))
+  .coerceAtLeast(minOf(resultHeaderHeight,safeHeight))
+ val studioDim by animateFloatAsState(
+  targetValue=if(studioCapture&&sheet.bottomSheetState.targetValue==SheetValue.Expanded).19f else .11f,
+  animationSpec=if(studioCapture&&animations)tween(180,easing=FastOutSlowInEasing) else snap(),
+  label="Capture dimming")
  val smartHeight=(safeHeight-40.dp).coerceAtLeast(1.dp)
  // Capture and result controls share the same horizontal system/cutout inset grid.
  // The held native preview reserves system bars even when CTS hides them.
@@ -1395,11 +1422,24 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
  // then restore the user's chosen edge when the sheet closes without resetting it.
  val captureHeaderConstrained=sheet.bottomSheetState.currentValue!=SheetValue.Hidden||sheet.bottomSheetState.targetValue!=SheetValue.Hidden
  val outerCaptureShareAvailable=!assistantChromeHidden&&attachToLumo==null&&screenshot!=null
- BottomSheetScaffold(scaffoldState=sheet,sheetSwipeEnabled=false,sheetPeekHeight=64.dp,containerColor=Color.Transparent,sheetContainerColor=Color.Transparent,sheetDragHandle={},sheetContent={
+ fun setResultsExpanded(expand:Boolean){
+  if(expand){
+   if(selectedEngine==SearchEngine.Google)googleQueryOpen=true
+   hideLocalScans()
+  }else{
+   focus.clearFocus()
+   keyboard?.hide()
+   browsers.values.forEach{it.clearFocus()}
+   linkedBrowser?.clearFocus()
+  }
+  scope.launch{if(expand)sheet.bottomSheetState.expand() else sheet.bottomSheetState.partialExpand()}
+ }
+ BottomSheetScaffold(scaffoldState=sheet,sheetSwipeEnabled=false,sheetPeekHeight=resultHeaderHeight,containerColor=Color.Transparent,sheetContainerColor=Color.Transparent,sheetDragHandle={},sheetContent={
   Column(Modifier.fillMaxWidth().height(resultsHeight).glass(28.dp,readingSurface=true,
    clearAssistantSurface=true)
    .windowInsetsPadding(headerInsets.only(WindowInsetsSides.Horizontal).union(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)))){
-   Row(Modifier.fillMaxWidth().height(64.dp).clickable(enabled=!resultsExpanded){if(selectedEngine==SearchEngine.Google)googleQueryOpen=true;hideLocalScans();scope.launch{sheet.bottomSheetState.expand()}}.padding(horizontal=16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+   if(studioCapture)CaptureResultsGrip(resultsExpanded,::setResultsExpanded)
+   Row(Modifier.fillMaxWidth().height(64.dp).clickable(enabled=!resultsExpanded){setResultsExpanded(true)}.padding(horizontal=16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
     if(assistantUrl!=null&&selectedEngine==assistantEngine&&assistantHeader!=null)Box(Modifier.weight(1f)){assistantHeader()} else {
      val agentEngines=if(textSession!=null||screenshot==null&&selectedBitmap==null&&assistantUrl==null)engines.filter{EngineSupport.enabled(context,it.name)}
       else if(assistantUrl!=null)engines.filter{it==assistantEngine||urls[it]!=null||preparedTextRoutes.containsKey(it)}else engines
@@ -1410,8 +1450,23 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
     }
     // Keep the image Share once; attachment selection retains it here if the outer row cannot.
     if(assistantUrl==null&&selectedBitmap!=null&&!outerCaptureShareAvailable)GlassCircle(Icons.Default.Share,"Share selected image",enabled=!sharing,onClick=::shareCapture)
+    if(studioCapture&&resultsExpanded&&selectedBitmap!=null&&copyManager!=null&&
+     CaptureAction.COPY_TEXT in toolbar.actions&&attachToLumo==null&&linkedUrl==null){
+     GlassCircle(Icons.Default.TextFields,"Select text from this capture",
+      enabled=!agentSwitchBusy&&freshChatOwner==null&&pendingAgentSwitch==null&&!sharing){
+      val revision=imageRevision
+      focus.clearFocus()
+      keyboard?.hide()
+      scope.launch{
+       sheet.bottomSheetState.hide()
+       if(imageRevision==revision&&sheet.bottomSheetState.currentValue==SheetValue.Hidden&&
+        sheet.bottomSheetState.targetValue==SheetValue.Hidden)openCopyText(returnToResults=true)
+      }
+     }
+    }
     // Both glyphs occupy the same 14dp by 14dp area inside a 24dp viewport.
-    GlassCircle(if(resultsExpanded)BrowserHeaderChevronDown else BrowserHeaderChevronUp,if(resultsExpanded)"Collapse results" else "Expand results"){if(resultsExpanded){focus.clearFocus();keyboard?.hide();browsers.values.forEach{it.clearFocus()};linkedBrowser?.clearFocus()};if(!resultsExpanded){if(selectedEngine==SearchEngine.Google)googleQueryOpen=true;hideLocalScans()};scope.launch{if(resultsExpanded)sheet.bottomSheetState.partialExpand() else sheet.bottomSheetState.expand()}}
+    GlassCircle(if(resultsExpanded)BrowserHeaderChevronDown else BrowserHeaderChevronUp,
+     if(resultsExpanded)"Collapse results" else "Expand results"){setResultsExpanded(!resultsExpanded)}
     GlassCircle(Icons.Default.Close,if(assistantChromeHidden)"Close" else "Close results"){closeGoogleQuery();if(assistantChromeHidden)onClose() else scope.launch{sheet.bottomSheetState.hide()}}
    }
    Box(Modifier.fillMaxSize()){
@@ -1571,7 +1626,10 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
    if(screenshot!=null){
     CaptureZoomLayer(screenshot,enabled=captureSelectionEnabled&&!assistantChromeHidden){
      Image(screenshot.asImageBitmap(),null,Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
-     Canvas(Modifier.fillMaxSize()){drawRect(Color.Black.copy(alpha=.05f));drawRect(Brush.verticalGradient(screenTint))}
+     Canvas(Modifier.fillMaxSize()){
+      if(studioCapture)drawRect(Color.Black.copy(alpha=studioDim))
+      else{drawRect(Color.Black.copy(alpha=.05f));drawRect(Brush.verticalGradient(screenTint))}
+     }
      if(!assistantChromeHidden)SelectionCanvas(screenshot,selection,accent,
       onSelected={rect->if(captureSelectionEnabled){if(selectingTextTool!=null)selectToolArea(rect)else crop(rect)}},enabled=captureSelectionEnabled)
     }
@@ -1608,7 +1666,7 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
        ActionButton(action.label,icon,toolbarLayout.actionWidthDp){
        when(action){
         CaptureAction.SMART_SCAN->startSmartScan()
-        CaptureAction.COPY_TEXT->{hideLocalScans();copyManager?.setOcrOnlyMode();copyMode=true;onCopyText();com.plasticbuild.ripple.data.BitmapRepository.acceptCopyText(screenshot)}
+        CaptureAction.COPY_TEXT->openCopyText()
         CaptureAction.SCAN_QR->{hideLocalScans();if(copyMode)hideCopy();qrMode=true}
         CaptureAction.TRANSLATE->{hideLocalScans();if(copyMode)hideCopy();if(copyManager==null||copyManager.startProcessingForExplicitTool(screenshot)){ScreenTranslator.open(context,screenshot);com.plasticbuild.ripple.data.BitmapRepository.acceptTranslation(screenshot)}}
         CaptureAction.FULLSCREEN->crop(Rect(0,0,screenshot.width,screenshot.height))

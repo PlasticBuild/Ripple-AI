@@ -1,5 +1,11 @@
 [
  {
+  "title": "Build 80",
+  "originalTitle": "Build 220",
+  "versionCode": 220,
+  "body": "Circle to Search\n• Swipe Studio’s result grip to expand or collapse results.\n• Open local Select text directly from a circled result and return to the same result when done.\n• Keep the capture easier to read with a neutral dimming transition.\n• Join clear prose wraps when copying text. Tables and formulas retain their own formats."
+ },
+ {
   "title": "Build 79",
   "originalTitle": "Build 219",
   "versionCode": 219,
