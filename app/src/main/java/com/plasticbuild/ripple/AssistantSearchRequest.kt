@@ -20,14 +20,19 @@ internal data class AssistantSearchRequest(val query: String, val target: String
             }
             return general.matchEntire(command)?.groupValues?.get(1)?.trim()?.takeIf(::validQuery)?.let { AssistantSearchRequest(it) }
         }
-        fun forHandoff(text: String, history: List<LumoMessage>): AssistantSearchRequest? {
+        fun forHandoff(text: String, history: List<LumoMessage>, preferExplicitDestination: Boolean = false): AssistantSearchRequest? {
             val submitted = history + LumoMessage("user", text)
+            val parsed = parse(text)
+            // A spoken standalone named destination can open directly. Keep
+            // follow-ups in the conversation so the helper can use their context.
+            if (preferExplicitDestination && parsed?.target != null &&
+                !OnlineLookupIntent.isContextual(parsed.query, submitted)) return parsed
             // Preserve the visible online command for the consented app-owned
             // search path. Stripping "look up" into a local question used to
             // make the same request behave differently in phone assistant mode.
             if (OnlineLookupIntent.task(submitted) != null) return null
             // Keep nearby source searches in the foreground location-consent path.
-            return parse(text).takeUnless { WeatherAssist.localQuery(submitted) != null || NearbySearchAssist.localQuery(submitted) != null }
+            return parsed.takeUnless { WeatherAssist.localQuery(submitted) != null || NearbySearchAssist.localQuery(submitted) != null }
         }
         fun validQuery(query: String): Boolean = query.isNotBlank() && query.length <= MAX_QUERY_LENGTH && query.none(Char::isISOControl)
     }

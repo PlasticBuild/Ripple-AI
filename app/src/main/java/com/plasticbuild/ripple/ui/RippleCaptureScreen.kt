@@ -1115,7 +1115,11 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
    Toast.makeText(context,"This online search is no longer enabled. Nothing else was sent.",Toast.LENGTH_SHORT).show()
    return@LaunchedEffect
   }
-  route.open(request.url,request.engine)
+  // A named Google web search already owns a complete query URL.
+  // The Google AI capture route constructs its own input and would lose that query.
+  if(request.engine=="Google"){
+   if(!ChatRoutingSettings.localOnly(context))route.openResult(request.url)
+  }else route.open(request.url,request.engine)
  }
  LaunchedEffect(screenshot,processing.online,assistantUrl,manualOnline,lifecycleState,textSession,backgroundOptions,backgroundRecords,passiveCaptureAllowed){
   if(!(passiveCaptureReady&&CaptureGhostPolicy.permitsPassivePreparation(ghost,screenshot))){preparationOwner.cancelBackground();return@LaunchedEffect}

@@ -23,9 +23,12 @@ internal class AssistantVoiceSession(autoListen: Boolean) {
         return true
     }
 
-    fun takeSpeech(ready: Boolean, foreground: Boolean): String? {
+    fun takeSpeech(ready: Boolean, foreground: Boolean, captureReady: Boolean = true): String? {
         if (!ready || !foreground) return null
-        return pendingSpeech.also { pendingSpeech = null }
+        val spoken = pendingSpeech ?: return null
+        if (!captureReady && AssistantScreenRequest.requested(spoken)) return null
+        pendingSpeech = null
+        return spoken
     }
 
     fun awaitingReply(existingIds: Set<String>) { beforeReply = existingIds }

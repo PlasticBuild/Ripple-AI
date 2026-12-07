@@ -11,6 +11,7 @@ internal enum class AssistantHelpPhase { ANSWER, DECISION, HELPER, FINAL }
 internal data class AssistantHelpInvocation(
     val provider: ChatProvider, val history: List<LumoMessage>, val systemPrompt: String,
     val visualSearch: Boolean, val personalize: Boolean, val phase: AssistantHelpPhase,
+    val onlineLookupQuery: String? = null,
 )
 internal fun interface AssistantHelpBackend {
     suspend fun complete(request: AssistantHelpInvocation, update: (String) -> Unit): String
@@ -59,7 +60,7 @@ internal object AssistantDelegation {
         visualSearch: Boolean, personalize: Boolean, allowLocal: Boolean, allowOnline: Boolean,
         onlineHelper: ChatProvider, backend: AssistantHelpBackend, onlinePermitted: Boolean = true,
         currentInformationHandoff: String = "I can't verify current information with the on-device model. Choose an enabled search engine or online assistant and press Send to check. Nothing was sent online.",
-        directHelperAnswer: () -> Unit = {}, update: (String) -> Unit,
+        directHelperAnswer: () -> Unit = {}, allowUncertainLookup: Boolean = false, update: (String) -> Unit,
     ): String {
         val explicit = if (primary.isLocal) AssistantHelpProtocol.explicitOnlineTask(history) else null
         val weatherRequest = primary.isLocal && WeatherAssist.localQuery(history) != null
@@ -83,7 +84,15 @@ internal object AssistantDelegation {
         // Ordinary local answers use the normal concise/streaming ANSWER phase. A model's
         // uncertainty is not permission to upload a question or its private references.
         // Joined local failure recovery remains the caller's separate, consent-checked path.
-        if (target == null || primary.isLocal) return backend.complete(AssistantHelpInvocation(primary, history, systemPrompt, visualSearch, personalize, AssistantHelpPhase.ANSWER), update)
+        if (target == null || primary.isLocal) {
+            val answer = backend.complete(AssistantHelpInvocation(primary, history, systemPrompt, visualSearch, personalize, AssistantHelpPhase.ANSWER), update)
+            if (target != AssistantHelpTarget.ONLINE || !allowUncertainLookup || visualSearch || GhostOnlinePolicy.active() ||
+                !LocalLookupFallback.declined(answer)) return answer
+            val question = LocalLookupFallback.question(history) ?: return answer
+            currentCoroutineContext().ensureActive()
+            return try { currentInformation(history, question, onlineHelper, backend, directHelperAnswer, update) }
+            catch (_: OnlineHelpNotApproved) { answer }
+        }
         val decision = if (explicit != null) AssistantHelpDecision.Delegate(AssistantHelpTarget.ONLINE, explicit) else {
             val instructions = systemPrompt + "\n\n" + AssistantHelpProtocol.instruction(target)
             val raw = backend.complete(AssistantHelpInvocation(primary, history,
@@ -140,12 +149,17 @@ internal object AssistantDelegation {
         // This is a new current-fact question, not permission to replay old private
         // photos/documents. Only files explicitly on this turn enter the same
         // central Privacy boundary as every other online helper invocation.
-        val source = if (helper == ChatProvider.BRAVE) AssistantHelperInput.forWebsite(history, question)
-            else listOf(LumoMessage("user", question, latest.attachments))
+        val context = if (!GhostOnlinePolicy.active() && latest.attachments.isEmpty())
+            OnlineLookupIntent.priorContext(history, question) else emptyList()
+        val source = if (helper == ChatProvider.BRAVE) {
+            val contextual = if (context.isEmpty()) question else question + "\n\nEarlier conversation for context:\n" +
+                context.joinToString("\n") { "${it.role}: ${it.displayText}" }
+            AssistantHelperInput.forWebsite(history, contextual)
+        } else context + LumoMessage("user", question, latest.attachments)
         val prompt = AssistantHelpProtocol.helperPrompt
         val raw = withTimeout(90_000) {
             backend.complete(AssistantHelpInvocation(helper, source, prompt, false, false,
-                AssistantHelpPhase.HELPER)) { }
+                AssistantHelpPhase.HELPER, onlineLookupQuery = question)) { }
         }
         currentCoroutineContext().ensureActive()
         val answer = AssistantOutputGuard.checked(raw, prompt).trim()

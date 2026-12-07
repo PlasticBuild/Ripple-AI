@@ -480,7 +480,8 @@ internal object ChatProviders {
                     AssistantHelpSettings.onlineProvider(context), backend, onlinePermitted = !ChatRoutingSettings.localOnly(context) && (localAccess == null || localAccess.onlineHelper != null),
                     currentInformationHandoff = localAccess?.let(LocalAssistantCapabilities::currentInformationHandoff)
                         ?: "Choose a search engine or online assistant and press Send to check current information.",
-                    directHelperAnswer = replySources::adoptDirectHelper,
+                    directHelperAnswer = { visibleLocalReply = false; replySources.adoptDirectHelper() },
+                    allowUncertainLookup = LocalFusion.enabled(context),
                     update = { value -> update(if (visibleLocalReply && !continuingVisibleReply) replyPolicy.apply(value) else value) })
             }
         }

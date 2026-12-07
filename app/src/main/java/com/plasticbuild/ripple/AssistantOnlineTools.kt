@@ -51,7 +51,9 @@ internal object AssistantOnlineTools {
             NearbySearchAssist.localQuery(original)?.let { query -> ToolLifecycle.run("Location", toolEvent) { nearby(query, source) } } else null
         currentCoroutineContext().ensureActive()
         if (nearbyContext != null) { prompt += nearbyContext.reference; toolUsed("Location") }
-        val query = if (forecast?.tool != null) null else forecast?.query ?: nearbyContext?.query ?: explicit ?:
+        val lookup = explicit ?: invocation.onlineLookupQuery
+        val contextual = lookup?.let { if (ghost) it else OnlineLookupIntent.contextualQuery(original, it) }
+        val query = if (forecast?.tool != null) null else forecast?.query ?: nearbyContext?.query ?: contextual ?:
             if (invocation.phase == AssistantHelpPhase.HELPER) CurrentInformationIntent.question(invocation.history) else null
         var summary = ""
         var evidence = emptyList<OnlineEvidenceRecord>()
