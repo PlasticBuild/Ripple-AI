@@ -417,7 +417,7 @@ class AssistantActivity : ComponentActivity() {
         voiceSession.cancelLaunch()
         // Final decoding already owns voiced PCM. Muting input must not lose that
         // genuine utterance or interrupt the assistant's legitimate spoken reply.
-        if (dictation.capturing) dictation.stop()
+        if (dictation.capturing) dictation.finish()
         message = "Microphone muted after 3 seconds of silence. Tap to unmute, or hold to talk."
     }
 
@@ -429,10 +429,9 @@ class AssistantActivity : ComponentActivity() {
             WakeWordRuntime.assistantWakeReady(this, false); return
         }
         val microphoneAvailable = !loading && !staging && !retainedAttachmentBusy() && !conversation.busy && !conversation.mediaConsentPending
-        val readyToSend = microphoneAvailable && captureComplete
         voiceEcho.observe(speech.activeText.takeIf { speech.speaking }, android.os.SystemClock.elapsedRealtime())
         if (voiceSession.claimLaunch(microphoneAvailable, true)) requestDictation()
-        voiceSession.takeSpeech(readyToSend, true)?.let { spoken ->
+        voiceSession.takeSpeech(microphoneAvailable, true, captureReady = captureComplete)?.let { spoken ->
             if (!submitRequest(spoken, fromSpeech = true)) {
                 conversation.draft = listOf(conversation.draft.trimEnd(), spoken).filter { it.isNotBlank() }.joinToString("\n")
                 voiceMic.pause()
@@ -486,7 +485,7 @@ class AssistantActivity : ComponentActivity() {
         val conversation = chatUrl?.let(LumoSupport::conversation) ?: return false
         if (conversation.busy || conversation.mediaConsentPending) return false
         val queuedDispatch = conversation.queueDispatchPending
-        val text = raw.trim()
+        val text = if (fromSpeech) raw.trim().replace(Regex("\\s+"), " ") else raw.trim()
         message = null; microphoneRestart?.cancel(); microphoneRestart = null; dictation.stop(); speech.stop(); microphoneReady = false
         voiceSession.forgetReply()
         cancelTranslation()
@@ -589,11 +588,15 @@ class AssistantActivity : ComponentActivity() {
             if (route.blockedReason != null) { message = route.blockedReason; return false }
             if (queuedDispatch && route.query != text) return conversation.rejectQueuedSend("Review this search and send it directly. Your queued text is kept.")
             query = route.query
-        } else AssistantSearchRequest.forHandoff(text, conversation.messages.toList())?.let { request ->
+        } else AssistantSearchRequest.forHandoff(text, conversation.messages.toList(), preferExplicitDestination = fromSpeech)?.let { request ->
             val route = AssistantSearchRouting.resolve(this, request)
             if (route.blockedReason != null) { message = route.blockedReason; return false }
             if (route.target != "local") {
                 if (queuedDispatch) return conversation.rejectQueuedSend("Choose the search destination and send it directly. Your queued text is kept.")
+                if (route.target == "google" && ChatRoutingSettings.localOnly(this)) {
+                    message = "Local only is on. Choose an online assistant and press Send to approve this search."
+                    return false
+                }
                 val engine = when (route.target) { "google" -> "Google"; "lumo" -> "Lumo"; "ask_brave" -> AskBraveBrowser.NAME; else -> return false }
                 val url = if (route.target == "lumo") {
                     // A fresh text-only search never borrows the private assistant's screen or history.

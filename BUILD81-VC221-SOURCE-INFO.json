@@ -1,0 +1,10 @@
+{
+  "build": 81,
+  "versionCode": 221,
+  "sourceCommit": "fe5accd2a14b8d3299bb73fa1ad167a8102ce2d4",
+  "signedApkSha256": "0b6b2c2b164aa4023a425f86abf96421f4137ea3cce3d1be163f4f05b61f6af7",
+  "archiveOnlyBuildInputs": [
+    "native/direct-hexagon/RELEASE-PROMOTION.json",
+    "native/direct-hexagon/UNQUALIFIED-QUALIFICATION.json"
+  ]
+}

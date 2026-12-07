@@ -19,6 +19,47 @@ internal object OnlineLookupIntent {
     private val general = Regex("^(?:look up|search(?: (?:the )?(?:web|internet|online))? for|research online(?: for| about)?)\\s+(.+)$", RegexOption.IGNORE_CASE)
     private val referenceOnly = Regex("^(?:it|this|that|this question|that question|the same question|the previous question|that instead)$", RegexOption.IGNORE_CASE)
 
+    private val followUp = Regex("""\b(?:it|its|them|their|those|the (?:first|second|last|other|previous|same)|(?:that|this) (?:one|model|option|product|place|project|company))\b|^(?:and |what about |how about )""", RegexOption.IGNORE_CASE)
+
+    fun isContextual(query: String, history: List<LumoMessage>): Boolean =
+        history.lastOrNull()?.let { !SelectedTextSearch.isReference(it) } == true &&
+            (followUp.containsMatchIn(query) || referenceOnly.matches(query) ||
+                history.last().displayText?.trim()?.let { visible ->
+                    request(command(visible))?.query?.let(referenceOnly::matches) == true
+                } == true)
+
+    /** Export only the preceding visible text turn, never its attachments or hidden prompt. */
+    fun priorContext(history: List<LumoMessage>, query: String): List<LumoMessage> {
+        if (!isContextual(query, history)) return emptyList()
+        val previous = history.dropLast(1).takeLast(6)
+        val users = previous.filter { it.role == "user" }
+        val latest = users.lastOrNull() ?: return emptyList()
+        if (visibleContext(latest) == null) return emptyList()
+        val topic = users.asReversed().firstNotNullOfOrNull { item ->
+            val visible = visibleContext(item) ?: return@firstNotNullOfOrNull null
+            val parsed = request(command(visible))
+            (parsed?.query ?: visible).takeIf {
+                it.isNotBlank() && it != query && !referenceOnly.matches(it) && !followUp.containsMatchIn(it)
+            }
+        } ?: return emptyList()
+        val reply = previous.dropWhile { it !== latest }.lastOrNull {
+            it.role == "assistant" && it.taskPlanTaskId == null
+        }
+        return listOfNotNull(LumoMessage("user", topic),
+            reply?.let(::visibleContext)?.let { LumoMessage("assistant", it) })
+    }
+
+    private fun visibleContext(item: LumoMessage): String? = item.displayText?.takeIf {
+        item.attachments.all(OnlineEvidenceCard::isCard) && !SelectedTextSearch.isReference(item) &&
+            item.taskPlan == null && it.isNotBlank() && it.length <= 700 &&
+            it.none { char -> char.isISOControl() && char != '\n' && char != '\t' }
+    }
+
+    fun contextualQuery(history: List<LumoMessage>, query: String): String {
+        val topic = priorContext(history, query).firstOrNull()?.displayText ?: return query
+        return "$query $topic".replace(Regex("""\s+"""), " ").take(AssistantHelpProtocol.MAX_TASK)
+    }
+
     private data class Request(val query: String, val source: String? = null)
     private fun command(visible: String) = polite.replaceFirst(visible, "")
         .trimEnd('.', '!', '?').replace(Regex("\\s+please$", RegexOption.IGNORE_CASE), "").trim()

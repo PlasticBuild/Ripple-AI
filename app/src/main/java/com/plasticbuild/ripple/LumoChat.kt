@@ -335,7 +335,7 @@ internal fun LumoChatContent(
             text = { Text(if (taskingDescription != null) taskingDescription else if (ghostSearch != null) "${ghostSearch.query}\n\n${ghostSearch.disclosure}"
                 else if (imageToolDescription != null) imageToolDescription
                 else if (conversation.ghost) "Your latest question and any limited descriptions prepared locally will be sent to ${helper.title} once. Original photos stay on this device. Descriptions may reveal private details. The provider sees your IP address and its policies apply. Search needs separate approval and is limited to Brave or DuckDuckGo."
-                else "Your latest question and its attached photos or files will be sent to ${helper.title}. " +
+                else "Your latest question and its attached photos or files will be sent to ${helper.title}. A follow-up search can also share relevant text from the previous turn. " +
                     OnlineSourceSettings.disclosure(context) +
                     "Allow this helper for this conversation, or always allow online help. You can turn asking back on in Multi model mode settings.", color = text) },
             confirmButton = { TextButton(onClick = { conversation.approveOnlineHelp(if (conversation.ghost || taskingDescription != null) OnlineHelpApproval.ONCE else OnlineHelpApproval.CONVERSATION, onlineToken) }) { Text(if (conversation.ghost || taskingDescription != null) "Allow once" else "Allow for this conversation") } },
