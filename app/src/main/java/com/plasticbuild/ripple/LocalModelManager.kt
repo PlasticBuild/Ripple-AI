@@ -86,12 +86,22 @@ object LocalModelManager {
         resolveForTask(context, task, preferSmallForText, textNeed, onRejected = null,
             excludedProfileIds = excludedProfileIds)
 
+    // The private summary has a short deadline. Do not change general chat routing,
+    // force a download, or override a selected model or explicit accelerator.
+    internal fun descriptionPreference(preferred: String?, eligible: Boolean,
+        backend: RustInferenceWorkerBackend): String? {
+        if (!eligible || preferred != null) return preferred
+        return if (backend == RustInferenceWorkerBackend.CPU ||
+            backend == RustInferenceWorkerBackend.AUTOMATIC) LocalModelCatalog.quality.id else null
+    }
+
     /** A caller-owned reason describes this exact admission; ordinary nullable callers keep their API. */
     internal suspend fun resolveForTask(context: Context, task: LocalModelTask, preferSmallForText: Boolean = false,
         textNeed: LocalTextRequestNeed = LocalTextRequestNeed.EVERYDAY,
         onRejected: ((LocalModelAdmissionRejection) -> Unit)?, releaseIdleOnInsufficientMemory: Boolean = false,
         excludedProfileIds: Set<String> = emptySet(),
-        requiredBackend: RustInferenceWorkerBackend? = null): ResolvedLocalModel? = withContext(Dispatchers.IO) {
+        requiredBackend: RustInferenceWorkerBackend? = null,
+        compactDescription: Boolean = false): ResolvedLocalModel? = withContext(Dispatchers.IO) {
         currentCoroutineContext().ensureActive()
         val fusion = LocalFusion.enabled(context)
         val automatic = !fusion && automatic(context)
@@ -114,7 +124,9 @@ object LocalModelManager {
         val bonsaiPrimary = fusion && LocalFusion.bonsaiCoordinatorEnabled(context)
         val performanceOrder = lazy { LocalBenchmarkSuite.performanceOrder(context) }
         val admission = if (routing) LocalFusionAdmission.choose(available.keys, task, requireNotNull(resources), resident,
-            preferred, preferSmallForText, textNeed,
+            descriptionPreference(preferred, compactDescription && task == LocalModelTask.VISION &&
+                fusion && LocalModelCatalog.quality.id in available,
+                LocalInferencePreferences.backend(context)), preferSmallForText, textNeed,
             releaseIdle = if (releaseIdleOnInsufficientMemory && task in setOf(LocalModelTask.CHAT, LocalModelTask.VISION))
                 LocalVisionRuntime::releaseIdleWorkerForAdmission else null,
             readResources = { LocalDeviceResources.read(context) }, preferResponsiveVision = true,

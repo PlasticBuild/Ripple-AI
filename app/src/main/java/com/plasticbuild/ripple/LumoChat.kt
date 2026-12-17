@@ -952,6 +952,10 @@ internal fun LumoChatContent(
                                 }
                                 }
                             }
+                            if (message.role == "assistant" && conversation.canDescribeCrop(message.id)) {
+                                TextButton(onClick = { conversation.describeCropForLumo(message.id) },
+                                    enabled = !attachmentBusy) { Text("Send local description to Lumo", color = text) }
+                            }
                             message.taskPlan?.let { plan ->
                                 LocalTaskPlanControls(plan, { id -> conversation.messages.firstOrNull { it.id == id }?.text },
                                     onContinue = { conversation.continueTaskPlan(plan.id, HomeClockActions.activity(context)) },

@@ -646,10 +646,14 @@ internal class GoogleAiSearchState(internal val requestPolicy: GoogleRequestPoli
         holdImageIntent(epoch)
         return true
     }
+    internal fun verificationPage(url: String?, inlineUrl: String?): Boolean =
+        GoogleWebsitePagePolicy.unsupportedPage(url) == GoogleWebsitePageFailure.VERIFICATION ||
+            (inlineUrl != null && inlineUrl == url && GoogleAiPage.googlePage(url))
+
     internal fun pauseForVerification(pageUrl: String?, identity: String?, epoch: Long = revision,
-        photoOwner: VerificationPhotoOwner? = null): Boolean {
+        photoOwner: VerificationPhotoOwner? = null, inlineUrl: String? = null): Boolean {
         if (revision != epoch || error != GoogleWebsitePageFailure.VERIFICATION.message ||
-            GoogleWebsitePagePolicy.unsupportedPage(pageUrl) != GoogleWebsitePageFailure.VERIFICATION) return false
+            !verificationPage(pageUrl, inlineUrl)) return false
         val wasVerificationPause = verificationPause == photoOwner && photoOwner != null
         val mayRecover = identity != null && (!imagePreparationStopped(identity) || wasVerificationPause) &&
             photoOwner != null && photoOwner.identity == identity && photoOwner.epoch == revision &&
@@ -1051,6 +1055,7 @@ internal fun GoogleAiSearchChat(
     }
     val preparationOperation = state.backgroundPreparationOperation
     var ready by remember(browserSessionId, state.revision) { mutableStateOf(false) }
+    var inlineVerification by remember(browserSessionId, state.revision, view) { mutableStateOf<String?>(null) }
     val verificationViewToken = remember(browserSessionId, state.revision, view) { Any() }
     val scroll = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -1274,6 +1279,7 @@ internal fun GoogleAiSearchChat(
                     // A DOM read suspends: revoke a changed policy before accepting another Fill/Send.
                     updateCurrentDispatchPolicy()
                     val record = runCatching { GoogleAiPage.observation(raw) }.getOrNull()
+                    inlineVerification = url.takeIf { record?.state == "attention" && record.attentionReason == "verification" }
                     if (record == null) {
                         state.websiteProgress = GoogleAiSearchState.WebsiteProgress.READER_WAITING
                         ready = false
@@ -1286,7 +1292,10 @@ internal fun GoogleAiSearchChat(
                         state.websiteProgress = GoogleAiSearchState.WebsiteProgress.ATTENTION
                         val failure = GoogleWebsitePagePolicy.attention(record.attentionReason)
                         ready = false
-                        if (GoogleWebsitePagePolicy.pageFailureReady(android.os.SystemClock.elapsedRealtime() - waitingSince)) {
+                        val elapsed = android.os.SystemClock.elapsedRealtime() - waitingSince
+                        val readyToReport = if (failure == GoogleWebsitePageFailure.VERIFICATION)
+                            GoogleWebsitePagePolicy.verificationFailureReady(elapsed) else GoogleWebsitePagePolicy.pageFailureReady(elapsed)
+                        if (readyToReport) {
                             state.error = failure.message
                             reportWebsiteFailure(epoch, failure)
                         }
@@ -1636,10 +1645,14 @@ internal fun GoogleAiSearchChat(
                     }
                 }
             }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            state.error?.let { warning ->
+                Text(warning, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium).padding(12.dp))
+            }
             if (!hostOnly && !ChatRoutingSettings.localOnly(context) &&
                 state.error == GoogleWebsitePageFailure.VERIFICATION.message &&
-                GoogleWebsitePagePolicy.unsupportedPage(view?.url) == GoogleWebsitePageFailure.VERIFICATION) {
+                state.verificationPage(view?.url, inlineVerification)) {
                 TextButton(enabled = visible && active && !ChatRoutingSettings.localOnly(context) &&
                     lifecycleState.isAtLeast(Lifecycle.State.RESUMED), onClick = {
                     val web = view
@@ -1648,7 +1661,8 @@ internal fun GoogleAiSearchChat(
                         BrowserPrivacy.isSessionActive(browserSessionId) && !PrivacyProcessingSettings.enabled(context) &&
                         !ChatRoutingSettings.localOnly(context) &&
                         EngineSupport.enabled(context, "Google") &&
-                        state.pauseForVerification(web.url, currentDirectUpload?.identity, browserOwnerRevision, verificationPhotoOwner())) {
+                        state.pauseForVerification(web.url, currentDirectUpload?.identity, browserOwnerRevision, verificationPhotoOwner(), inlineVerification)) {
+                        inlineVerification = null
                         ready = false
                         localManual = true // Reveal the SAME SearchBrowser only after all automatic work is held.
                         focus.clearFocus(); keyboard?.hide()
@@ -1696,8 +1710,9 @@ internal fun GoogleAiSearchChat(
                             color = text, style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(horizontal = 12.dp))
                         imagePreparationError?.let {
-                            Text(it.take(240), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(horizontal = 12.dp))
+                            Text(it.take(240), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(horizontal = 12.dp)
+                                    .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium).padding(12.dp))
                         }
                         Row {
                             if (imageProgress.canStop) TextButton(enabled = active && submissionEnabled, onClick = {

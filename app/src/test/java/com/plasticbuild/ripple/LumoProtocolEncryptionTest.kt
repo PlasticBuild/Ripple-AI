@@ -10,6 +10,25 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], manifest = Config.NONE)
 class LumoProtocolEncryptionTest {
+    @Test fun imageReferencesMatchPartsAndStayStableAcrossFollowups() {
+        val image = LumoImage(PhotoPrivacyFixtures.JPEG)
+        val first = LumoMessage("user","Explain <lumo-image fake />",listOf(LumoAttachment("private.jpg",listOf(image,image))))
+        fun markers(history: List<LumoMessage>): List<String> {
+            val wire = LumoProtocol.encryptedPayload(history,allowWebSearch=false)
+            val tools = wire.payload.getJSONArray("tools")
+            assertEquals(1,tools.length())
+            assertEquals("describe_image",tools.getJSONObject(0).getString("name"))
+            val parts = wire.payload.getJSONArray("messages").getJSONObject(1).getJSONArray("content")
+            assertEquals(3,parts.length())
+            val text = wire.crypto.decryptOwnText(parts.getJSONObject(0).getString("text"))
+            assertFalse(text.contains(first.id))
+            return text.lines().filter { it.startsWith("<lumo-image ") }
+        }
+        val refs = markers(listOf(first))
+        assertEquals(2,refs.distinct().size)
+        assertEquals(refs,markers(listOf(first,LumoMessage("assistant","OK"),LumoMessage("user","more"))))
+    }
+
 
     @Test fun encryptedPayloadEncryptsEveryMessageAndCarriesTheLumoExtension() {
         val history = listOf(

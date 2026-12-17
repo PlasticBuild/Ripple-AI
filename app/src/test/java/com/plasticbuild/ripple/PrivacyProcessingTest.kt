@@ -14,6 +14,25 @@ import java.io.IOException
 @Config(sdk=[35], manifest=Config.NONE)
 class PrivacyProcessingTest {
     private val app get()=RuntimeEnvironment.getApplication()
+    @Test fun summaryDeadlineIsVisibleButCallerCancellationIsPreserved() = runBlocking {
+        try {
+            PrivacyProcessing.boundedDescription(10) { awaitCancellation() }
+            fail("missing timeout error")
+        } catch (error: IOException) { assertTrue(error.message.orEmpty().contains("timed out")) }
+        val cancelled = CancellationException("stopped")
+        try {
+            PrivacyProcessing.boundedDescription { throw cancelled }
+            fail("lost cancellation")
+        } catch (error: CancellationException) { assertEquals(cancelled.message, error.message) }
+    }
+    @Test fun compactSummaryHonorsExplicitSelections() {
+        val auto = RustInferenceWorkerBackend.AUTOMATIC
+        assertEquals(LocalModelCatalog.quality.id, LocalModelManager.descriptionPreference(null,true,auto))
+        assertEquals(LocalModelCatalog.quality.id, LocalModelManager.descriptionPreference(null,true,RustInferenceWorkerBackend.CPU))
+        assertNull(LocalModelManager.descriptionPreference(null,false,auto))
+        assertEquals("chosen",LocalModelManager.descriptionPreference("chosen",true,auto))
+        assertNull(LocalModelManager.descriptionPreference(null,true,RustInferenceWorkerBackend.LLAMA_CPP_HEXAGON))
+    }
     private val secretPhoto=PhotoPrivacyFixtures.JPEG
     private val secretDocument="PRIVATE_DOCUMENT_CONTENT_123"
     private val history get()=listOf(
@@ -168,3 +187,5 @@ class PrivacyProcessingTest {
         assertFalse(LumoProtocol.payload(prepared.history).toString().contains("private cached OCR"))
     }
 }
+
+

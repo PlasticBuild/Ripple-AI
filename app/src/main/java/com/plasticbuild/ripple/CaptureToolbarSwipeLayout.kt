@@ -9,6 +9,8 @@ import android.widget.FrameLayout
 class CaptureToolbarSwipeLayout(context: Context, private val position: CaptureToolbarPosition) : FrameLayout(context) {
     private val swipe = CaptureDockSwipeGesture(ViewConfiguration.get(context).scaledTouchSlop.toFloat(),
         48f * resources.displayMetrics.density)
+    // A control drawn by a sibling underneath this dock needs its whole gesture.
+    internal var passThroughDown: ((MotionEvent) -> Boolean)? = null
     private var childrenCancelled = false
     /** Displayed edge, independent of the immediately committed docking preference. */
     internal var dockFraction = if (position.atTop) 1f else 0f
@@ -30,6 +32,7 @@ class CaptureToolbarSwipeLayout(context: Context, private val position: CaptureT
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            if (passThroughDown?.invoke(event) == true) return false
             swipe.begin(event.rawX, event.rawY)
             childrenCancelled = false
         }
