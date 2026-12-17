@@ -17,7 +17,7 @@ import com.plasticbuild.ripple.formula.FormulaCancellation
 import com.plasticbuild.ripple.formula.FormulaFailure
 import kotlin.math.*
 /** One frozen capture: opening Find or another keyboard never captures the app again. */
-class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bitmap?, localOnly: Boolean = false,
+class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bitmap?, private val localOnly: Boolean = false,
     private val passivePreparation: Boolean = true) {
     private val screenshot = screenshotBitmap ?: BitmapRepository.getScreenshot()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -301,7 +301,12 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
                 if (!copyDelivery.take(request)) return@launch
                 claimed = true
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                    .setPrimaryClip(ClipData.newPlainText(label, value))
+                    .setPrimaryClip(ClipData.newPlainText(label, value).apply {
+                        // Ask Android and keyboards to hide previews for private captures.
+                        if (localOnly) description.extras = android.os.PersistableBundle().apply {
+                            putBoolean("android.content.extra.IS_SENSITIVE", true)
+                        }
+                    })
                 BitmapRepository.acceptCopyText(capture)
                 if (detail != null) Toast.makeText(context, detail, Toast.LENGTH_SHORT).show()
             } catch (stopped: CancellationException) { throw stopped }
@@ -346,6 +351,11 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
         private val anchor = RectF()
         private var contours = Path()
         private var selectionPath = Path()
+        private var revealStarted = 0L
+        private fun revealSelection() {
+            revealStarted = if (CaptureToolbarDock.motionAllowed(context)) android.os.SystemClock.uptimeMillis() else 0L
+            invalidate()
+        }
         private var selected: List<Word> = emptyList()
         private var selectedEdgeWords = false
         private var selectedCaptureArea: Rect? = null
@@ -468,18 +478,22 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
             canvas.drawColor(0x26000000); paint.style = Paint.Style.FILL
             paint.color = if (ThemeSupport.isDark(context)) 0x24ffffff else 0x18ffffff
             canvas.drawPath(contours, paint)
-            paint.color = (ThemeSupport.accent(context) and 0x00ffffff) or 0x60000000
+            val accent = ThemeSupport.accent(context)
+            val elapsed = android.os.SystemClock.uptimeMillis() - revealStarted
+            val progress = if (revealStarted == 0L || elapsed >= 140L) 1f else elapsed / 140f
+            if (progress < 1f) postInvalidateOnAnimation()
+            paint.color = (accent and 0x00ffffff) or ((48 + (48 * progress).toInt()) shl 24)
             canvas.drawPath(selectionPath, paint)
             if (areaDragging || selectedCaptureArea != null) {
-                paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(2).toFloat(); paint.color = ThemeSupport.accent(context)
-                canvas.drawRect(if (areaDragging) dragBounds else areaOutline, paint)
+                paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(2).toFloat(); paint.color = accent
+                canvas.drawRoundRect(if (areaDragging) dragBounds else areaOutline, dp(6).toFloat(), dp(6).toFloat(), paint)
                 paint.style = Paint.Style.FILL
             }
             if (selected.isNotEmpty()) {
-                paint.color = ThemeSupport.accent(context)
+                paint.color = accent
                 val first = selected.first().bounds; val last = selected.last().bounds
-                canvas.drawCircle(first.left - origin[0], first.bottom - origin[1], dp(7).toFloat(), paint)
-                canvas.drawCircle(last.right - origin[0], last.bottom - origin[1], dp(7).toFloat(), paint)
+                canvas.drawCircle(first.left - origin[0], first.bottom - origin[1], dp(7) * (.82f + .18f * progress), paint)
+                canvas.drawCircle(last.right - origin[0], last.bottom - origin[1], dp(7) * (.82f + .18f * progress), paint)
             }
             find.draw(canvas)
             processingEffects.draw(canvas)
@@ -534,7 +548,7 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
                         val index = nearest(event.x, event.y, false)
                         val insideWord = index >= 0 && words[index].bounds.contains(event.x + origin[0], event.y + origin[1])
                         if (!insideWord) beginArea(event.x, event.y, index)
-                        else { select(index, index, false); drag = 2; performHapticFeedback(HapticFeedbackConstants.TEXT_HANDLE_MOVE) }
+                        else { select(index, index, false); revealSelection(); drag = 2; performHapticFeedback(HapticFeedbackConstants.TEXT_HANDLE_MOVE) }
                     }
                     popup?.dismiss(); popup = null
                 }
@@ -543,13 +557,13 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
                     includeAreaPoint(event.x, event.y); invalidate()
                 } else if (drag != 0 && start >= 0) {
                     val index = nearest(event.x, event.y, true)
-                    if (index >= 0) {
+                    if (index >= 0 && (selectedCaptureArea != null || index != (if (drag == 1) start else end))) {
                         if (drag == 1) select(CopySelection.constrain(words, end, index), end, false)
                         else select(start, CopySelection.constrain(words, start, index), false)
                     }
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (areaDragging) finishArea(event.x, event.y)
+                    if (areaDragging) { finishArea(event.x, event.y); if (selected.isNotEmpty()) revealSelection() }
                     else if (selected.isNotEmpty()) post(showActions)
                     drag = 0; performClick()
                     displayNodes()

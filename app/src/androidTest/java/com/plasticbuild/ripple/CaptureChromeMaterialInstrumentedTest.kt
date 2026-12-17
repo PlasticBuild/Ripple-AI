@@ -185,12 +185,12 @@ class CaptureChromeMaterialInstrumentedTest {
         val session = CaptureEffectSession(1_000L)
         val frame = CaptureEffectFrame(options, true, session, 1_000L, now)
         assertEquals(0f, frame.chromeRadius(240f, 84f), 0f)
-        now.longValue = 1_450L
-        val handover = CaptureEffectFrame(options, true, session, 1_450L, now)
+        now.longValue = 1_000L + options.durationMillis / 2
+        val handover = CaptureEffectFrame(options, true, session, now.longValue, now)
         assertEquals(.5f, frame.progress, 0f)
         assertEquals("Held and interactive controls share the same absolute wave",
             frame.chromeRadius(240f, 84f), handover.chromeRadius(240f, 84f), 0f)
-        now.longValue = 1_900L
+        now.longValue = 1_000L + options.durationMillis
         val freshNow = mutableLongStateOf(1_000L)
         val futureNow = mutableLongStateOf(1_000L)
         val future = CaptureEffectFrame(options, true, CaptureEffectSession(5_000L), 1_000L, futureNow)
@@ -199,7 +199,7 @@ class CaptureChromeMaterialInstrumentedTest {
         futureNow.longValue = 5_100L
         val fallbacks = listOf(
             "finished" to frame,
-            "restored finished" to CaptureEffectFrame(options, true, session, 1_900L, now),
+            "restored finished" to CaptureEffectFrame(options, true, session, now.longValue, now),
             "no ripple" to CaptureEffectFrame(options.copy(ripple = false), true, session, 1_000L, freshNow),
             "reduced motion" to CaptureEffectFrame(options, false, session, 1_000L, freshNow),
             "missing session" to CaptureEffectFrame(options, true, null, 1_000L, freshNow),

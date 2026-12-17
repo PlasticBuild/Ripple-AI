@@ -155,6 +155,28 @@ class AssistantNavigationInstrumentedTest {
         assertTrue("Existing assistant recovery left changed preference keys: ${changed.joinToString()}", changed.isEmpty())
     }
 
+    @Test fun finalTranscriptAtReplyBoundarySubmitsOnceWithoutTyping() {
+        launchAboveSettings(stageScreen = false)
+        val local = requireNotNull(LumoSupport.conversation(requireNotNull(localUrl)))
+        val request = "What can you do?"
+        compose.runOnIdle {
+            val host = requireNotNull(activity)
+            ChatRoutingSettings.setLocalOnly(context, true)
+            val session = field(host, "voiceSession").get(host) as AssistantVoiceSession
+            session.awaitingReply(emptySet())
+            val mic = field(host, "dictation").get(host)
+            @Suppress("UNCHECKED_CAST")
+            val onFinal = field(mic, "onText").get(mic) as (String) -> Unit
+            onFinal(request)
+        }
+        compose.waitUntil(15_000) { onMain { !local.busy && local.messages.lastOrNull()?.role == "assistant" } }
+        compose.runOnIdle {
+            assertEquals(listOf(request), local.messages.filter { it.role == "user" }.map { it.text })
+            assertTrue(local.draft.isBlank())
+            assertTrue(local.stagedAttachments.isEmpty())
+        }
+    }
+
     @Test fun centeredAssistantHeaderAndControlsStayAboveLiveTranscript() {
         launchAboveSettings(stageScreen = false)
         compose.runOnUiThread {

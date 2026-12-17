@@ -204,9 +204,9 @@ class RippleAccessibilityService : AccessibilityService(), ActivationDisplays.Ho
         activationGates.remove(view)?.cancel()
         runCatching { windowManager?.removeViewImmediate(view) }
     }
-    private fun clearActivationWindows() {
+    private fun clearActivationWindows(cancelWake: Boolean = true) {
         mainHandler.removeCallbacks(recoverDetachedActivation)
-        wakeRecovery.cancel()
+        if (cancelWake) wakeRecovery.cancel()
         nativeNavigation.clear()
         activationPreviews.close()
         overlayViews.toList().forEach(::removeActivationView)
@@ -216,7 +216,9 @@ class RippleAccessibilityService : AccessibilityService(), ActivationDisplays.Ho
     private fun updateOverlay(): Boolean {
         overlayRecoveryNeeded = false
         if (!com.plasticbuild.ripple.ScreenSessionDismissal.captureAllowed(this)) {
-            clearActivationWindows()
+            // Configuration callbacks can race USER_PRESENT while keyguard is still
+            // clearing. Remove the windows but preserve the bounded readiness retry.
+            clearActivationWindows(cancelWake = false)
             return false
         }
         if (com.plasticbuild.ripple.ExternalActivityGuard.blocksActivation || homeSelectionBubble != null) {

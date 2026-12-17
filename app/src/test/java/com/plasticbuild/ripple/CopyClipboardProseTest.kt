@@ -6,6 +6,13 @@ import org.junit.Test
 class CopyClipboardProseTest {
     private val wrapped = "Touch and hold the Home button or the navigation handle to\nsearch using the content on your screen."
 
+    @Test fun windowsLineEndingsPreserveParagraphsAndTabs() {
+        val windows = wrapped.replace("\n", "\r\n") + "\r\n\r\nNext paragraph."
+        assertEquals(wrapped.replace('\n', ' ') + "\r\n\r\nNext paragraph.", CopyClipboardProse.reflow(windows))
+        val table = "Part\tCount\r\nMaple\t12"
+        assertEquals(table, CopyClipboardProse.reflow(table))
+    }
+
     @Test fun joinsTheWrapObservedOnThePhone() {
         assertEquals(wrapped.replace('\n', ' '), CopyClipboardProse.reflow(wrapped))
     }
