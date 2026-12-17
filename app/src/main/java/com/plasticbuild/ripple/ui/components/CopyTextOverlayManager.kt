@@ -44,6 +44,7 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
         }
     private var generation = 0
     private var view: SelectionView? = null
+    private val selectionHint = "Select text or circle an area to copy."
     private var status: TextView? = null
     private var toolDock: View? = null
     private var onDismiss: (() -> Unit)? = null
@@ -124,6 +125,9 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
         val headerPosition = CaptureToolbarPosition.forHeader(screenshot)
         val header = CaptureToolbarSwipeLayout(context, headerPosition).apply { contentDescription = "Close controls" }
         val closeControl = CloseButton(context) { dismiss() }
+        header.passThroughDown = { event ->
+            selection.hitsFind(header.x + event.x - selection.x, header.y + event.y - selection.y)
+        }
         header.addView(closeControl, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.START))
         frame.addView(header, FrameLayout.LayoutParams(-1, dp(48), Gravity.TOP))
         val toolbarPosition = CaptureToolbarPosition.forCapture(screenshot)
@@ -184,7 +188,7 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
         if (copying) { view?.setProcessing(true); return }
         status?.text = copyNotice ?: detail ?: if (localNodes.isEmpty() && scanBusy) "Reading screen."
             else if (nodes.isEmpty()) "No readable words. Select text or circle an area to copy."
-            else "Select text or circle an area to copy."
+            else selectionHint
         status?.visibility = if (copyNotice != null || detail != null || nodes.isEmpty() || view?.hasSelection() != true) View.VISIBLE else View.GONE
         view?.setProcessing(!paused && (scanBusy || state.preparing && state.copyAssisted))
     }
@@ -367,7 +371,16 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
         private var start = -1; private var end = -1; private var drag = 0
         private var popup: PopupWindow? = null
         private val find = CopyFind(this, this)
+        fun hitsFind(x: Float, y: Float) = find.contains(x, y)
         private val showActions = Runnable { if ((selected.isNotEmpty() || selectedCaptureArea != null) && isAttachedToWindow) showPopup() }
+        private fun refreshHint() {
+            if (view !== this || status?.text != selectionHint) return
+            status?.visibility = if (hasSelection() || !hasWindowFocus()) View.GONE else View.VISIBLE
+        }
+        override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+            super.onWindowFocusChanged(hasWindowFocus)
+            refreshHint()
+        }
         fun hasSelection() = selected.isNotEmpty() || selectedCaptureArea != null || areaDragging
         init {
             isClickable = true; contentDescription = "Select text or circle an area to copy text, a table or a formula. Word handles still select text to copy, translate or search."
@@ -388,7 +401,7 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
             selectedCaptureArea = null; areaOutline.setEmpty(); dragBounds.setEmpty()
             areaDragging = false; areaTapWord = -1
             start = -1; end = -1; drag = 0; selected = emptyList(); selectionPath.reset()
-            removeCallbacks(showActions); popup?.dismiss(); popup = null; invalidate()
+            removeCallbacks(showActions); popup?.dismiss(); popup = null; refreshHint(); invalidate()
         }
         override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) { pinch.interrupt(); rebuildGeometry() }
         override fun onAttachedToWindow() { super.onAttachedToWindow(); rebuildGeometry() }
@@ -437,7 +450,7 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
                 zoom.viewX(area.right.toFloat()), zoom.viewY(area.bottom.toFloat()))
             anchor.set(areaOutline); anchor.offset(origin[0].toFloat(), origin[1].toFloat())
             selectionPath = CopyHighlights.path(this, selected)
-            removeCallbacks(showActions); popup?.dismiss(); popup = null; post(showActions); invalidate()
+            removeCallbacks(showActions); popup?.dismiss(); popup = null; refreshHint(); post(showActions); invalidate()
         }
         private fun beginArea(x: Float, y: Float, nearbyWord: Int) {
             clearSelection()
@@ -507,6 +520,7 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
             selected = CopySelection.select(words, start, end).filterIsInstance<Word>()
             selectionPath = CopyHighlights.path(this, selected); anchor.setEmpty(); selected.forEach { anchor.union(it.bounds) }
             popup?.dismiss(); popup = null
+            refreshHint()
             if (showBubble) { removeCallbacks(showActions); post(showActions) }; invalidate()
         }
         private fun nearest(x: Float, y: Float, dragging: Boolean): Int {

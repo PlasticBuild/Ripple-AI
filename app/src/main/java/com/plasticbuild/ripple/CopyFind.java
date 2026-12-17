@@ -54,6 +54,7 @@ public final class CopyFind {
   paint.setStyle(Paint.Style.FILL);paint.setColor(ThemeSupport.text(c));paint.setTextSize(dp(15));paint.setTextAlign(Paint.Align.CENTER);
   canvas.drawText("Find",button.centerX(),button.centerY()-(paint.ascent()+paint.descent())/2,paint);paint.setTextAlign(Paint.Align.LEFT);
  }
+ public boolean contains(float x,float y){placeButton();return button.contains(x,y);}
  public boolean touch(MotionEvent event){
   placeButton();int action=event.getActionMasked();
   if(action==MotionEvent.ACTION_DOWN){pressed=button.contains(event.getX(),event.getY());return pressed;}

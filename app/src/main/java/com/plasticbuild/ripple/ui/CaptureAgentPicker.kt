@@ -59,7 +59,13 @@ internal fun CaptureAgentPicker(selected: SearchEngine, engines: List<SearchEngi
         TextButton(onClick = {
             if (!expanded) { focus.clearFocus(); keyboard?.hide() }
             expanded = !expanded
-        }, enabled = !busy, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+        }, enabled = !busy,
+            colors = ButtonDefaults.textButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             modifier = Modifier.heightIn(min = 48.dp).testTag("screen-search-agent-selector")
                 .semantics { contentDescription = "$label, choose screen search agent" }) {
             Text(label, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -70,10 +76,6 @@ internal fun CaptureAgentPicker(selected: SearchEngine, engines: List<SearchEngi
         ProviderSelectionMenu(expanded, onDismiss = { expanded = false }) {
             Text("Screen search agents", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
             val selectedProvider = CaptureProviderRoutes.nativeProvider(selected.name) ?: if (selected == SearchEngine.Google) ChatProvider.GOOGLE else null
-            records.firstOrNull { it.id == selectedProvider?.key }?.let {
-                ProviderCapabilityLine(it, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-                HorizontalDivider()
-            }
             engines.forEach { engine ->
                 val engineLabel = CapturePickerPresentation.agentLabel(engine, engine.getDisplayName(context))
                 DropdownMenuItem(text = { Text(engineLabel) }, enabled = !busy,
@@ -93,6 +95,10 @@ internal fun CaptureAgentPicker(selected: SearchEngine, engines: List<SearchEngi
                         }
                     },
                     onClick = { expanded = false; onChoose(engine) })
+            }
+            records.firstOrNull { it.id == selectedProvider?.key }?.let {
+                HorizontalDivider()
+                ProviderCapabilityLine(it, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             }
         }
     }

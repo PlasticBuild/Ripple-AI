@@ -155,4 +155,20 @@ class LumoStagingTest {
             assertNotNull(LumoSupport.homePersistenceError)
         } finally { LumoSupport.saveChat = { ctx, chat -> ChatHistoryStore.save(ctx, chat) }; LumoSupport.clearHome(); if (!photo.isRecycled) photo.recycle() }
     }
+
+    @Test fun descriptionOnlyOfferedForCurrentSingleCrop() {
+        val chat = LumoConversation(app, null, null)
+        try {
+            val crop = LumoMessage("user","Explain",listOf(LumoAttachment("selection",listOf(LumoImage("fixture")))))
+            val reply = LumoMessage("assistant","No image")
+            chat.messages.addAll(listOf(crop,reply))
+            assertFalse(chat.canDescribeCrop(reply.id))
+            chat.retainScreenSeed(crop.id)
+            assertTrue(chat.canDescribeCrop(reply.id))
+            assertFalse(chat.canDescribeCrop("stale"))
+            chat.messages.add(LumoMessage("user","New topic"))
+            assertFalse(chat.describeCropForLumo(reply.id))
+        } finally { chat.close() }
+    }
 }
+

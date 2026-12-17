@@ -579,7 +579,7 @@ class ScreenProcessing internal constructor(
         try {
             val payload = OnlineScreenProtocol.payload(nodes, attachment.images.single().jpeg, source, target, copy, translate,
                 AssistantPromptSettings.screen(context, ChatProvider.LUMO, copy, translate)).put("model", LumoModelSettings.get(context).id)
-            val wire = withContext(Dispatchers.Default) { LumoProtocol.encryptPayload(payload) }
+            val wire = withContext(Dispatchers.Default) { LumoProtocol.encryptVisionPayload(payload) }
             currentCoroutineContext().ensureActive()
             ScreenOnlinePolicy.requireAllowed(context, "lumo", copy, translate)
             val answer = LumoTransport.request(wire.payload, wire.crypto)

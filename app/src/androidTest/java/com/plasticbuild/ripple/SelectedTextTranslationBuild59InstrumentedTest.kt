@@ -19,8 +19,14 @@ import org.junit.runner.RunWith
 class SelectedTextTranslationBuild59InstrumentedTest {
     @Test fun selectedTextPanelTranslatesSpanishAndKeepsEnglish() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        assumeTrue(InstrumentationRegistry.getArguments().getString("b59SelectedTranslation") == "qa59-explicit")
-        assertEquals("com.plasticbuild.ripple.qa59", instrumentation.targetContext.packageName)
+        val args = InstrumentationRegistry.getArguments()
+        val target = when {
+            args.getString("b59SelectedTranslation") == "qa59-explicit" -> "com.plasticbuild.ripple.qa59"
+            args.getString("post82Translation") == "direct-qa" -> "com.plasticbuild.ripple.app.direct161qa"
+            else -> null
+        }
+        assumeTrue(target != null)
+        assertEquals(target, instrumentation.targetContext.packageName)
         assertTrue(BuildConfig.DEBUG)
         assertNull("No active captured screen may be used by this synthetic fixture", ScreenProcessing.current())
         val report = JSONArray()
@@ -56,3 +62,4 @@ class SelectedTextTranslationBuild59InstrumentedTest {
         }
     }
 }
+
