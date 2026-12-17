@@ -18,13 +18,16 @@ internal class AssistantVoiceSession(autoListen: Boolean) {
 
     fun recognized(text: String): Boolean {
         val value = text.trim().take(4000)
-        if (value.isBlank() || pendingSpeech != null || beforeReply != null) return false
+        if (value.isBlank() || pendingSpeech != null) return false
         pendingSpeech = value
         return true
     }
 
+    val waitingForReply get() = beforeReply != null
+    val hasPendingSpeech get() = pendingSpeech != null
+
     fun takeSpeech(ready: Boolean, foreground: Boolean, captureReady: Boolean = true): String? {
-        if (!ready || !foreground) return null
+        if (!ready || !foreground || beforeReply != null) return null
         val spoken = pendingSpeech ?: return null
         if (!captureReady && AssistantScreenRequest.requested(spoken)) return null
         pendingSpeech = null

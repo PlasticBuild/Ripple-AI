@@ -172,10 +172,26 @@ internal object CaptureTable {
         }
 
         val columnRuns = splitAtRepeatedColumns(runs, height)
+        // A centered quantity can lie fully inside a wider heading without
+        // sharing either edge. Require repeated aligned digits and a unique
+        // containing heading. Never move or synthesize an OCR word.
+        val headings = columnRuns.filter { it.row == 0 && it.words.size == 1 &&
+            it.words.single().word.text.all(Char::isLetter) }
+        val numericRuns = columnRuns.filter { it.row > 0 && it.words.size == 1 &&
+            it.words.single().word.text.all(Char::isDigit) }
+        val centered = numericRuns.groupBy { value ->
+            headings.singleOrNull { value.left >= it.left && value.right <= it.right }
+        }.filter { (heading, values) ->
+            heading != null && values.size >= 2 && values.distinctBy { it.row }.size == values.size &&
+                values.maxOf { (it.left + it.right) / 2f } - values.minOf { (it.left + it.right) / 2f } <= height * .65f &&
+                values.all { abs(it.left + it.right - heading.left - heading.right) <= height }
+        }
         val columns = ArrayList<Column>()
         val alignment = max(2f, height * .65f)
         for (run in columnRuns) {
-            val matches = columns.filter { it.distance(run) <= alignment }
+            val matches = columns.filter { column ->
+                column.distance(run) <= alignment || centered[column.runs.first()]?.contains(run) == true
+            }
             if (matches.size > 1) issues += CaptureTableIssue.AMBIGUOUS_COLUMNS
             val available = matches.filter { column -> column.runs.none { it.row == run.row } }
             if (available.size != matches.size) issues += CaptureTableIssue.AMBIGUOUS_COLUMNS
@@ -191,7 +207,8 @@ internal object CaptureTable {
 
         // Do not present a cell stretching over another inferred column as a known merged cell.
         columns.forEachIndexed { index, column ->
-            if (column.runs.any { column.distance(it) > alignment }) issues += CaptureTableIssue.AMBIGUOUS_COLUMNS
+            if (column.runs.any { column.distance(it) > alignment &&
+                    !(it === column.runs.first() && centered[it]?.size == column.runs.size - 1) }) issues += CaptureTableIssue.AMBIGUOUS_COLUMNS
             val next = columns.getOrNull(index + 1)
             if (next != null && column.runs.any { it.right > next.left + alignment }) {
                 issues += CaptureTableIssue.MERGED_OR_WRAPPED

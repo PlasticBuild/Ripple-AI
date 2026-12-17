@@ -1,5 +1,8 @@
 package com.plasticbuild.ripple
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -37,7 +40,11 @@ internal fun AssistantControls(busy: Boolean, hasScreen: Boolean, listening: Boo
         withFrameNanos { }
         captionScroll.scrollTo(captionScroll.maxValue)
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+    val motion = LocalInterfaceAnimations.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
+        .background(MaterialTheme.colorScheme.surface.copy(alpha = .78f), RoundedCornerShape(20.dp))
+        .padding(horizontal = 12.dp, vertical = 8.dp)
+        .then(if (motion) Modifier.animateContentSize(tween(160)) else Modifier)) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
             if (showMicrophone) AssistantMicrophone(busy,listening,microphoneLevel,muted,onDictate,onTemporaryMicrophone,onCancelTemporaryMicrophone)
             CaptureIconControl(Icons.Default.PhotoCamera, "Take photo", enabled = !busy, onClick = onCamera)
@@ -45,7 +52,9 @@ internal fun AssistantControls(busy: Boolean, hasScreen: Boolean, listening: Boo
             CaptureIconControl(if (speaking) Icons.Default.Stop else Icons.Default.VolumeUp,
                 if (speaking) "Stop reading" else "Read reply aloud offline", onClick = onSpeak)
         }
-        if (transcript.isNotBlank()) Column(Modifier.fillMaxWidth().heightIn(max = 104.dp).verticalScroll(captionScroll).padding(vertical = 4.dp)) {
+        if (transcript.isNotBlank()) Column(Modifier.fillMaxWidth().heightIn(max = 104.dp).padding(vertical = 4.dp)
+            .background(text.copy(alpha = .08f), RoundedCornerShape(16.dp))
+            .verticalScroll(captionScroll).padding(horizontal = 12.dp, vertical = 8.dp)) {
             Text(transcript, color = text, style = MaterialTheme.typography.bodyMedium)
         }
         Text("Say “search for…” to use $searchService", color = text.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)

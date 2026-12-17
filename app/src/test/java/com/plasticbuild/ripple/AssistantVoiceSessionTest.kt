@@ -4,6 +4,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssistantVoiceSessionTest {
+    @Test fun finalSpeechOverlappingReplyIsDeliveredOnce() {
+        val session = AssistantVoiceSession(false)
+        session.awaitingReply(emptySet())
+        assertTrue(session.recognized("search for Niagara Falls"))
+        assertFalse(session.recognized("duplicate"))
+        assertNull(session.takeSpeech(true, true))
+        session.completedReply(false, null, null, emptyList())
+        assertEquals("search for Niagara Falls", session.takeSpeech(true, true))
+        assertNull(session.takeSpeech(true, true))
+        session.awaitingReply(emptySet())
+        session.recognized("cancel this")
+        session.cancel()
+        assertNull(session.takeSpeech(true, true))
+    }
+
     @Test fun freshInvocationListensOnlyOnceAfterReadyAndForeground() {
         val session = AssistantVoiceSession(true)
         assertFalse(session.claimLaunch(false, true))

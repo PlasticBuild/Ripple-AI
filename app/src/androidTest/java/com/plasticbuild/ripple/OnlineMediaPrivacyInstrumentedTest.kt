@@ -98,6 +98,7 @@ class OnlineMediaPrivacyInstrumentedTest {
         isolated.getSharedPreferences("circle_custom", 0).edit()
             .putBoolean("chat_history_saving", false).putBoolean("snapshot_history_enabled", false)
             .putBoolean("user_memory_enabled", false).putBoolean("local_ai_fusion", false)
+            .putBoolean(BackgroundResponseSettings.KEY, false) // Synthetic ContextWrapper has no Application lifecycle.
             .putBoolean(ChatRoutingSettings.LOCAL_ONLY_KEY, false).commit()
         prepared = true
         report.put("fixtureSha256", sha256(original)).put("fixtureHasRealExifGps", true)
@@ -424,8 +425,8 @@ class OnlineMediaPrivacyInstrumentedTest {
         launched.onActivity { assistant = it }
         compose.waitUntil(15_000) { onMain { currentAssistantConversation()?.let { !it.busy } == true } }
         onMain {
-            AssistantActivity::class.java.getDeclaredMethod("changeProvider", AssistantProviderChoice::class.java, Boolean::class.javaPrimitiveType)
-                .apply { isAccessible = true }.invoke(requireNotNull(assistant), AssistantProviderChoice(ChatProvider.LUMO), true)
+            AssistantActivity::class.java.getDeclaredMethod("changeProvider", AssistantProviderChoice::class.java, Boolean::class.javaPrimitiveType, Boolean::class.javaPrimitiveType)
+                .apply { isAccessible = true }.invoke(requireNotNull(assistant), AssistantProviderChoice(ChatProvider.LUMO), true, false)
         }
         compose.waitUntil(15_000) { onMain { currentAssistantConversation()?.provider == ChatProvider.LUMO } }
         onMain {
@@ -486,12 +487,17 @@ class OnlineMediaPrivacyInstrumentedTest {
         LumoAttachments.read(isolated, FileProvider.getUriForFile(app, app.packageName + ".fileprovider", selectedFile))
     }
 
-    private fun onlineKinds() = ProviderKind.entries.filter { it != ProviderKind.LOCAL }
+    // Website agents have WebView transports, not JSON API endpoints.
+    private fun onlineKinds() = ProviderKind.entries.filter { when (it) {
+        ProviderKind.LOCAL, ProviderKind.BRAVE_WEBSITE, ProviderKind.GOOGLE_WEBSITE, ProviderKind.DUCK_WEBSITE -> false
+        ProviderKind.LUMO, ProviderKind.CLAUDE, ProviderKind.GEMINI, ProviderKind.GROK,
+        ProviderKind.OPENAI, ProviderKind.OPENAI_COMPATIBLE, ProviderKind.LM_STUDIO -> true
+    } }
 
     private fun payload(kind: ProviderKind, prepared: SnapshotContextInput, vision: Boolean = true): JSONObject {
         if (kind == ProviderKind.LUMO) return LumoProtocol.payload(prepared.history, systemPrompt = prepared.systemPrompt, visualSearchPrompt = false)
         val record = ProviderRecord("custom_fixture", "Synthetic provider", kind, "synthetic-model",
-            if (kind == ProviderKind.OPENAI_COMPATIBLE) "https://fixture.invalid/v1" else "", vision)
+            if (kind == ProviderKind.OPENAI_COMPATIBLE || kind == ProviderKind.LM_STUDIO) "https://fixture.invalid/v1" else "", vision)
         return JSONObject(OnlineProviderProtocol.request(record, prepared.history, prepared.systemPrompt).bytes.toString(Charsets.UTF_8))
     }
 

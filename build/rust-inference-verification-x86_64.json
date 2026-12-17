@@ -4,7 +4,7 @@
   "passed": true,
   "abi": "x86_64",
   "wireAbi": 2,
-  "createdUtc": "2026-12-07T06:11:19.0720462Z",
+  "createdUtc": "2026-12-17T06:56:02.7512809Z",
   "scope": "Static Rust ELF/JNI/alignment and input hash gate; runtime status is inherited from the linked-artifact receipt",
   "elf64": true,
   "alignment16K": true,
@@ -25,7 +25,7 @@
     {
       "path": "app/build.gradle.kts",
       "bytes": 83001,
-      "sha256": "3ddc2ad0f222782e1cd99435a9d96b415fd3db4ffbde542a269944ed0bc9dca0"
+      "sha256": "3a6538e90f6830b8cb648f5d5a9155b13c8c56caceab8af5fdb8779426475c1f"
     },
     {
       "path": "app/geniex-keep.pro",

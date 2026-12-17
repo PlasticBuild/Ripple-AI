@@ -43,8 +43,9 @@ private class CaptureChromePosition { var coordinates: LayoutCoordinates? = null
 
 /** Exact counterpart of the native held-preview controls, including the first frame. */
 @Composable
-internal fun Modifier.captureChrome(radius: Dp): Modifier {
+internal fun Modifier.captureChrome(radius: Dp, compact: Boolean = true): Modifier {
     val context = LocalContext.current
+    val contrast = MaterialTheme.colorScheme.surface.copy(alpha = .62f)
     val pixels = with(LocalDensity.current) { radius.toPx() }
     val appearance = LocalAppearance.current
     val theme = LocalInterfaceTheme.current
@@ -54,6 +55,8 @@ internal fun Modifier.captureChrome(radius: Dp): Modifier {
     return capturePanelBackdrop(radius).onGloballyPositioned { position.coordinates = it }.drawWithCache {
         material.setBounds(0, 0, size.width.toInt(), size.height.toInt())
         onDrawBehind {
+            // Only back the labels and controls. Keep the full screenshot visible through the sheet.
+            if (compact) drawRoundRect(contrast, cornerRadius = androidx.compose.ui.geometry.CornerRadius(pixels))
             val root = frame?.viewport
             // One draw-only read of the shared absolute clock, with immediate
             // normal chrome for no-ripple/reduced-motion/finished sessions.

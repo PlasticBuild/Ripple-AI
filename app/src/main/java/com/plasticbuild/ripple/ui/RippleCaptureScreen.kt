@@ -1756,7 +1756,7 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
 @Composable
 internal fun Modifier.glass(radius:androidx.compose.ui.unit.Dp,readingSurface:Boolean=false,clearAssistantSurface:Boolean=false):Modifier {
  val context=LocalContext.current
- if(clearAssistantSurface)return clip(interfaceShape(radius)).captureChrome(radius)
+ if(clearAssistantSurface)return clip(interfaceShape(radius)).captureChrome(radius, compact=false)
  if(LocalInterfaceTheme.current!=ThemeStyle.CLASSIC)return capturePanelBackdrop(radius).interfaceSurface(radius,
   if(readingSurface)InterfaceProminence.PANEL else InterfaceProminence.CONTROL,clearBackdrop=clearAssistantSurface)
  val shape=RoundedCornerShape(radius)

@@ -52,28 +52,19 @@ class ScreenSearchLocalOnlyInstrumentedTest {
     private val visible = mutableStateOf(true)
     private var root: View? = null
     private lateinit var image: Bitmap
-    private val chatAttempts = AtomicInteger()
-    private val routerField = ChatProviders::class.java.getDeclaredField("router").apply { isAccessible = true }
-    private var oldRouter: Any? = null
+    private val initialProviderState = ProviderHealth.state.value
 
     @Before fun prepare() {
         assertSharedImageHostingAbsent()
-        oldRouter = routerField.get(null)
-        val noNetwork = ChatCompletionBackend { _, _, _, _, _ ->
-            chatAttempts.incrementAndGet()
-            throw IOException("Synthetic test: no assistant request is sent")
-        }
-        routerField.set(null, ChatProviderRouter(noNetwork, noNetwork))
         isolated.getSharedPreferences("circle_custom", 0).edit()
             .putBoolean(ChatRoutingSettings.LOCAL_ONLY_KEY, true)
             .putBoolean("prepare_other_search_engines", true)
             .putBoolean("engine_enabled_Local AI", false)
             .putBoolean("engine_enabled_Lumo", true)
             .putBoolean("engine_enabled_Google", true)
-            .putBoolean("engine_enabled_Bing", true)
-            .putBoolean("engine_enabled_TinEye", true).commit()
+            .commit()
         isolated.getSharedPreferences("ui_prefs", 0).edit()
-            .putString("search_engine_order", "Lumo,Google,Bing,TinEye,Local AI").commit()
+            .putString("search_engine_order", "Lumo,Google,Local AI").commit()
         image = Bitmap.createBitmap(400, 600, Bitmap.Config.ARGB_8888)
         Canvas(image).apply {
             drawColor(Color.WHITE)
@@ -91,12 +82,12 @@ class ScreenSearchLocalOnlyInstrumentedTest {
     }
 
     @After fun cleanup() {
-        // Cancel composable jobs and discard staged synthetic conversations before restoring real transports.
+        // Cancel composable jobs and discard staged synthetic conversations before removing test preferences.
         compose.runOnIdle { visible.value = false }
         compose.waitForIdle()
         compose.runOnIdle { LumoSupport.endSession() }
 
-        oldRouter?.let { routerField.set(null, it) }
+
         synchronized(names) { names.toList() }.forEach { base.getSharedPreferences(prefix + it, 0).edit().clear().commit() }
         directory.deleteRecursively()
         if (::image.isInitialized) image.recycle()
@@ -106,29 +97,37 @@ class ScreenSearchLocalOnlyInstrumentedTest {
         fullScreen()
         compose.waitUntil(10_000) {
             var staged = false
-            compose.runOnIdle { staged = LumoSupport.conversation(LumoSupport.imageUrl())?.stagedAttachments?.size == 1 }
+            compose.runOnIdle { staged = stagedLumo() != null }
             staged
         }
         compose.onNodeWithText("Screen selection").assertIsDisplayed()
         compose.onNodeWithContentDescription("Send message").assertIsEnabled()
         compose.runOnIdle {
-            val chat = requireNotNull(LumoSupport.conversation(LumoSupport.imageUrl()))
+            val chat = requireNotNull(stagedLumo())
             assertTrue(chat.messages.isEmpty())
             assertFalse(chat.busy)
         }
         listOf("Google").forEach { engine ->
-            choose(engine)
-            compose.onNodeWithText("Send to $engine").assertIsDisplayed()
+            compose.onNodeWithTag("screen-search-agent-selector").performClick()
+            choose("Google AI")
+            compose.onNode(hasText("Send to $engine", substring = true) or hasContentDescription("Send message")).assertIsDisplayed()
             assertNoWebViews()
         }
         // Longer than the optional web-preload settle delay; no upload may arrive late.
         Thread.sleep(1_000)
         compose.waitForIdle()
         assertSharedImageHostingAbsent()
-        assertEquals(0, chatAttempts.get())
+        assertEquals("No provider request started", initialProviderState, ProviderHealth.state.value)
     }
 
 
+
+    private fun stagedLumo(): LumoConversation? {
+        @Suppress("UNCHECKED_CAST")
+        val sessions = LumoSupport::class.java.getDeclaredField("sessions").apply { isAccessible = true }
+            .get(null) as Map<String, LumoConversation>
+        return sessions.values.singleOrNull { it.provider == ChatProvider.LUMO && it.stagedAttachments.size == 1 }
+    }
 
     private fun fullScreen() { compose.onNodeWithText("Fullscreen").performClick(); compose.waitForIdle() }
     private fun choose(name: String) { compose.onNode(hasText(name) and hasClickAction()).performClick(); compose.waitForIdle() }

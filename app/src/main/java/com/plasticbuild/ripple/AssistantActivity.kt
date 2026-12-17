@@ -214,10 +214,10 @@ class AssistantActivity : ComponentActivity() {
                         val conversation = LumoSupport.conversation(url)
                         BoxWithConstraints(Modifier.fillMaxWidth()) {
                             // The title is centered over the entire header,
-                            // including Collapse and Close (two 48dp controls).
+                            // including two 48dp controls and two 8dp gaps.
                             val titleWidth = (maxWidth - 136.dp).coerceAtLeast(48.dp).coerceAtMost(120.dp)
                             Text(conversation?.provider?.title ?: "Local AI", modifier = Modifier
-                                .align(Alignment.Center).offset(x = 48.dp).width(titleWidth).semantics { selected = true; role = Role.Tab },
+                                .align(Alignment.Center).offset(x = 56.dp).width(titleWidth).semantics { selected = true; role = Role.Tab },
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 color = androidx.compose.ui.graphics.Color(ThemeSupport.text(this@AssistantActivity)),
@@ -431,6 +431,11 @@ class AssistantActivity : ComponentActivity() {
         val microphoneAvailable = !loading && !staging && !retainedAttachmentBusy() && !conversation.busy && !conversation.mediaConsentPending
         voiceEcho.observe(speech.activeText.takeIf { speech.speaking }, android.os.SystemClock.elapsedRealtime())
         if (voiceSession.claimLaunch(microphoneAvailable, true)) requestDictation()
+        // Retire the previous turn before consuming a final transcript from the same frame.
+        val finishedReply = if (voiceSession.waitingForReply && microphoneAvailable)
+            voiceSession.completedReply(false, conversation.error, conversation.completedReplyId, conversation.messages.toList())
+        else null
+        val newSpeech = voiceSession.hasPendingSpeech
         voiceSession.takeSpeech(microphoneAvailable, true, captureReady = captureComplete)?.let { spoken ->
             if (!submitRequest(spoken, fromSpeech = true)) {
                 conversation.draft = listOf(conversation.draft.trimEnd(), spoken).filter { it.isNotBlank() }.joinToString("\n")
@@ -438,13 +443,13 @@ class AssistantActivity : ComponentActivity() {
                 if (message == null && !conversation.mediaConsentPending) message = "The voice request is in the composer. Review it and send when ready."
             }
         }
-        voiceSession.completedReply(conversation.busy || conversation.mediaConsentPending || retainedAttachmentBusy(), conversation.error, conversation.completedReplyId, conversation.messages.toList())?.let { reply ->
+        finishedReply?.takeUnless { newSpeech }?.let { reply ->
             if (AssistantPreferences.speakReplies(this)) {
                 WakeWordRuntime.assistantWakeReady(this, false)
                 speech.speak(reply)
             }
         }
-        val canListen = microphoneAvailable && !conversation.busy && voiceMic.wantsInput && !dictation.listening && (dictation.retryAllowed || microphoneReady)
+        val canListen = microphoneAvailable && !voiceSession.hasPendingSpeech &&  !conversation.busy && voiceMic.wantsInput && !dictation.listening && (dictation.retryAllowed || microphoneReady)
         if (microphoneReady && canListen) { microphoneReady = false; beginDictation() }
         else if (canListen && microphoneRestart?.isActive != true) {
             microphoneRestart = lifecycleScope.launch {

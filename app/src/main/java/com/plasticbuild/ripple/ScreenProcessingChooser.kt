@@ -23,9 +23,13 @@ internal object ScreenProcessingChooser {
         val scroll = ScrollView(context).apply { addView(menu) }
         val frame = android.graphics.Rect().also(anchor::getWindowVisibleDisplayFrame)
         val width = dp(236).coerceAtMost((frame.width() - dp(16)).coerceAtLeast(dp(120)))
-        val height = dp(228).coerceAtMost((frame.height() - dp(16)).coerceAtLeast(dp(96)))
-        val popup = PopupWindow(scroll, width, height, true).apply {
+        val maxHeight = (frame.height() - dp(16)).coerceAtLeast(dp(96))
+        val popup = PopupWindow(scroll, width, maxHeight, true).apply {
             setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+            // Keep hit targets stationary while the menu appears.
+            animationStyle = 0
+            enterTransition = null
+            exitTransition = null
             isOutsideTouchable = true
             elevation = dp(8).toFloat()
         }
@@ -50,7 +54,20 @@ internal object ScreenProcessingChooser {
             text = "This capture only · Settings sets the default"
             textSize = 12f; setTextColor(ink); setPadding(dp(8), dp(4), dp(8), dp(4))
         })
-        popup.showAsDropDown(anchor, 0, -anchor.height - height, Gravity.CENTER_HORIZONTAL)
+        // Prefer the open side of the toolbar, including when it was swiped to the top.
+        val location = IntArray(2).also { anchor.getLocationOnScreen(it) }
+        val above = location[1] - frame.top
+        val below = frame.bottom - location[1] - anchor.height
+        menu.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val height = menu.measuredHeight.coerceAtMost(minOf(maxHeight, maxOf(above, below, dp(96))))
+        popup.height = height
+        if (CaptureToolbarDock.motionAllowed(context)) {
+            menu.alpha = .65f
+            menu.animate().alpha(1f).setDuration(120L).start()
+        }
+        val offset = if (above >= height || above >= below) -anchor.height - height else 0
+        popup.showAsDropDown(anchor, 0, offset, Gravity.CENTER_HORIZONTAL)
         return popup
     }
 }
