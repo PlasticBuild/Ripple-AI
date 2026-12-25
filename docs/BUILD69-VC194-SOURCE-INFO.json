@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "target": {
+    "applicationId": "com.plasticbuild.ripple.app",
+    "versionCode": 194,
+    "versionName": "Build 69"
+  },
+  "publicationState": "Historical release",
+  "publicApkRelease": "https://github.com/PlasticBuild/Ripple-AI/releases/tag/build69-vc194",
+  "publicSourceRelease": "https://github.com/PlasticBuild/Ripple-AI/releases/tag/source-build69-vc194",
+  "sourceTreeSha256": "7b2dead2a32be184642da6dbeb9a5bcc76f66d2bfd8194855db99afb1a981b5a",
+  "apk": {
+    "bytes": 295624960,
+    "sha256": "8fa376d46c24414df6f518d88dc9cdf5dabb0e1f33ca9d87ed161bac07a778ce"
+  },
+  "sourceArchive": {
+    "bytes": 979925792,
+    "sha256": "7fa3c0dcbd7bb6c2c300791c75d6a36381f3f461fd97bc5263bf04c95442cd8f"
+  },
+  "supportModelUrls": [
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/locus-sm8750-c2048-q128-v1.part01.bin",
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/locus-sm8750-c2048-q128-v1.part02.bin",
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/locus-sm8750-c2048-q128-v1.part03.bin",
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/MODEL-ASSET-NOTICE.txt",
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/MODEL-ASSETS.json",
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/MODEL-LICENSES.zip",
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/MODIFICATIONS.json",
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/README.release.md",
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/SHA256SUMS.txt",
+    "https://github.com/PlasticBuild/Ripple-AI/releases/download/locus-sm8750-c2048-q128-v1/TRANSPORT.json"
+  ],
+  "legacyRuntimeCoverage": {
+    "textCases4": true,
+    "qwenImageProfiles": [
+      "quality"
+    ],
+    "otherVisionProfilesPhysicallyQualifiedFalse": true
+  },
+  "evidenceDigests": {
+    "publish-result-r1.json": "c3aadb8f0fe173507ad5c0a8c7b91806b7e6964859750766552b077b3ab40332",
+    "verify-result-r1.json": "69b1bcbab44da0d45c2cf3860a395d427e508b115a41a00b26d60c19a04e2157",
+    "ANONYMOUS-VERIFIED.json": "1adc677e52d1450ed64d59f3b38e67669bfef3be66487a2c67564cfe3bd4961c",
+    "UPDATE-VERIFIED.json": "cf5f4e5da9a4fe52d7dbb7b474c119fa8dc8f9e052f9f44df108aca6974a1f28"
+  },
+  "personalPhoneDataUploaded": false,
+  "allModelNumericalParityClaimed": false,
+  "endToEndSpeedupClaimed": false
+}
