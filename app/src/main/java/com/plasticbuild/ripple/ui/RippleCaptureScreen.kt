@@ -1,10 +1,7 @@
 package com.plasticbuild.ripple.ui
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.net.Uri
@@ -104,7 +101,7 @@ internal class CaptureSheetPresentation {
 @Composable
 fun RippleCaptureScreen(screenshot:Bitmap?,onClose:()->Unit,searchModeOverride:Boolean?=null,copyTextManager:CopyTextOverlayManager?=null,onCopyText:()->Unit={},onExitCopyMode:()->Unit={},homeLumoTarget:String?=null,
  assistantUrl:String?=null,assistantControls:(@Composable ()->Unit)?=null,onAssistantCrop:((Bitmap)->Boolean)?=null,onAssistantCropCancel:(()->Unit)?=null,onAssistantSubmit:((String)->Boolean)?=null,assistantSearchNavigation:AssistantSearchNavigation?=null,onAssistantSelectScreen:(()->Unit)?=null,assistantMicrophone:(@Composable ()->Unit)?=null,captureAlreadyVisible:Boolean=false,assistantHeader:(@Composable ()->Unit)?=null,assistantSubmissionEnabled:Boolean=true,initialText:String?=null,initialTextEngine:String?=null,initialTextContext:String?=null,
- assistantGhost:Boolean?=null,onAssistantGhostChange:((Boolean)->Unit)?=null,captureEffectStartUptime:Long=0L,onCaptureGhostChange:((Boolean)->Unit)?=null,assistantComposerHeader:(@Composable (@Composable ()->Unit)->Unit)?=null,onAssistantNewChat:(()->Unit)?=null,onCaptureFreshChat:((Bitmap?,Boolean)->Boolean)?=null) {
+ assistantGhost:Boolean?=null,onAssistantGhostChange:((Boolean)->Unit)?=null,captureEffectStartUptime:Long=0L,onCaptureGhostChange:((Boolean)->Unit)?=null,assistantComposerHeader:(@Composable (@Composable ()->Unit)->Unit)?=null,onAssistantNewChat:(()->Unit)?=null,onCaptureFreshChat:((Bitmap?,Boolean)->Boolean)?=null,privateTextHandoff:Boolean=false) {
  val context=LocalContext.current
  val freshChat=remember(screenshot,initialText){mutableStateOf<FreshScreenChatLaunch?>(null)}
  val composerKeyboard=remember(screenshot,initialText){CaptureComposerKeyboardPresentation()}
@@ -122,8 +119,11 @@ fun RippleCaptureScreen(screenshot:Bitmap?,onClose:()->Unit,searchModeOverride:B
  DisposableEffect(freshChat){onDispose{freshChat.value?.url?.let(LumoSupport::closeSearchConversation)}}
  var captureGhost by remember(screenshot,initialText){mutableStateOf(com.plasticbuild.ripple.data.BitmapRepository.captureGhost(screenshot)?:GhostPreferences.keepOn(context))}
  val attachedGhost=homeLumoTarget?.let{LumoSupport.conversation(it)?.ghost}
- val ghost=assistantGhost?:attachedGhost?:captureGhost
+ // A private text result opened over Translate has no bitmap owner. It
+ // must never replay the same selection into a public chat on recomposition.
+ val ghost=privateTextHandoff || (assistantGhost?:attachedGhost?:captureGhost)
  val changeGhost:((Boolean)->Unit)?=when {
+  privateTextHandoff->null
   assistantUrl!=null->onAssistantGhostChange
   homeLumoTarget!=null->null
   else->{ enabled->
@@ -549,7 +549,9 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
   if(backgroundLumoUrl==launch.previousUrl){preparationOwner.cancelBackground();backgroundLumoUrl=null}
   if(localPreloadUrl==launch.previousUrl)localPreloadUrl=null
   if(launch.engine !in visited)visited.add(launch.engine)
-  sheet.bottomSheetState.expand()
+  // Switching privacy recreates the owner, but the sheet already restored its prior position.
+  // Only the explicit New chat action should open a hidden result sheet.
+  if(launch.reprocessSelection)sheet.bottomSheetState.expand()
   onFreshChatAdopted(launch.url)
  }
  val screenTint=remember(accent){listOf(.50f,.85f,.20f,.65f,.50f).map{Color(ThemeSupport.mix(ThemeSupport.accent(context),android.graphics.Color.WHITE,it)).copy(alpha=.06f)}}
@@ -1030,6 +1032,7 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
  val route=remember(engines){
   object:SearchBridge.Target {
    override fun isActive()=lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+   override fun ghostSelection()=ghost
     override fun openText(value:String,name:String,quietContext:String?):Boolean{
      val requested=SearchEngine.fromName(name)?:return false
      if(ghost&&requested is SearchEngine.Custom){
@@ -1698,8 +1701,9 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
     }))
    textTool?.let{request->if(screenshot!=null){
     val selectAgain={textTool=null;selectingTextTool=request.action;scope.launch{sheet.bottomSheetState.hide()};Unit}
-    if(request.action==CaptureAction.FORMULA)CaptureFormulaDialog(screenshot,request.area,selectAgain,{textTool=null})
-    else CaptureTextToolDialog(screenshot,request,copyManager,onSelectArea=selectAgain,onDismiss={textTool=null})
+    val privateCopy=ghost || processor?.privateCapture()==true
+    if(request.action==CaptureAction.FORMULA)CaptureFormulaDialog(screenshot,request.area,privateCopy,selectAgain,{textTool=null})
+    else CaptureTextToolDialog(screenshot,request,copyManager,privateCopy,onSelectArea=selectAgain,onDismiss={textTool=null})
    }}
     if(actionSettingsOpen&&toolbar.showArrange)CaptureActionsDialog(actionConfiguration,onChange={updated->
     actionPreferences.edit().putString(CaptureActions.ORDER,updated.ordered.joinToString(","){it.id}).putStringSet(CaptureActions.HIDDEN,updated.hidden).apply()
@@ -1713,7 +1717,21 @@ private fun CaptureScreen(screenshot:Bitmap?,onClose:()->Unit,copyManager:CopyTe
      else if(smartError!=null){Text(smartError!!,color=text);TextButton(onClick=::startSmartScan){Text("Retry",color=text)}}
      else Column{
       if(entities.isEmpty()&&qrResults.isEmpty())Text("No links, phone numbers, email addresses or QR codes found.",color=text)
-      entities.forEach{hit->TextButton(onClick={cancelSmartScan();smartMode=false;(context.getSystemService(Context.CLIPBOARD_SERVICE)as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Text",hit.text));try{context.startActivity(Intent(hit.action,Uri.parse(hit.uri)))}catch(_:Exception){Toast.makeText(context,"No app can open this item",Toast.LENGTH_SHORT).show()}}){Text(hit.text,maxLines=2,overflow=TextOverflow.Ellipsis,color=text)}}
+      entities.forEach { hit ->
+       Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+        TextButton(onClick={
+         if(com.plasticbuild.ripple.utils.QrActions.openSmartHit(context,hit)) {
+          cancelSmartScan(); smartMode=false
+         } else Toast.makeText(context,"No app can open this item",Toast.LENGTH_SHORT).show()
+        }, modifier=Modifier.weight(1f).heightIn(min=48.dp)) {
+         Text(hit.text,modifier=Modifier.fillMaxWidth(),maxLines=2,overflow=TextOverflow.Ellipsis,color=text)
+        }
+        IconButton(onClick={CaptureClipboard.copyCode(context,"Text",hit.text,context.getString(com.plasticbuild.ripple.R.string.toast_copied))},
+            modifier=Modifier.size(48.dp)) {
+         Icon(Icons.Default.ContentCopy,"Copy "+hit.text,tint=text,modifier=Modifier.size(22.dp))
+        }
+       }
+      }
       if(qrResults.isNotEmpty())TextButton(onClick={cancelSmartScan();smartMode=false;qrMode=true}){Text("View QR codes (${qrResults.size})",color=text)}
      }
      backgroundLumoUrl?.takeIf{urls[backgroundEngine]==it}?.let{analysisUrl->
@@ -1771,21 +1789,44 @@ private fun GlassCircle(icon:ImageVector,label:String,enabled:Boolean=true,onCli
 @Composable
 private fun RowScope.ActionButton(label:String,icon:ImageVector,widthDp:Float,onClick:()->Unit){
  val context=LocalContext.current
- val classic=LocalInterfaceTheme.current==ThemeStyle.CLASSIC
- val material=if(classic)Modifier.clip(RoundedCornerShape(16.dp)).clickable{FeedbackHaptics.onToolbarPress(context);onClick()}
-  else {
-   val interaction=remember{MutableInteractionSource()}
-   val pressed by interaction.collectIsPressedAsState()
-   Modifier.clip(interfaceShape(16.dp)).then(if(pressed)Modifier.captureChrome(16.dp) else Modifier)
-   .clickable(interactionSource=interaction,indication=LocalIndication.current){FeedbackHaptics.onToolbarPress(context);onClick()}
-  }
-   Column(Modifier.width(widthDp.dp).heightIn(min=CaptureActions.ACTION_HEIGHT_DP.dp).then(material).padding(vertical=4.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
-   Box(Modifier.size(30.dp),contentAlignment=Alignment.Center){Icon(icon,label,tint=Color(ThemeSupport.text(context)),modifier=Modifier.size(24.dp))}
-   Spacer(Modifier.height(4.dp))
-   Box(Modifier.fillMaxWidth().heightIn(min=18.dp),contentAlignment=Alignment.Center){
-     Text(label,color=Color(ThemeSupport.text(context)),style=TextStyle(fontSize=CaptureActions.LABEL_SIZE_SP.sp,lineHeight=14.sp,platformStyle=PlatformTextStyle(includeFontPadding=false)),textAlign=TextAlign.Center,maxLines=1,overflow=TextOverflow.Ellipsis)
-   }
-  }
+ val classic = LocalInterfaceTheme.current == ThemeStyle.CLASSIC
+ val interaction = remember { MutableInteractionSource() }
+ val pressed by interaction.collectIsPressedAsState()
+ val motion = LocalInterfaceAnimations.current
+ val emphasis = animateFloatAsState(
+     if (pressed) 1f else 0f,
+     animationSpec = if (motion) tween(if (pressed) 75 else 155, easing = FastOutSlowInEasing) else snap(),
+     label = "Capture action press"
+ )
+ val ink = Color(ThemeSupport.text(context))
+ // Keep the whole slot tappable. Animate only the icon and its tonal backing.
+ Column(
+     Modifier.width(widthDp.dp).heightIn(min = CaptureActions.ACTION_HEIGHT_DP.dp)
+         .clip(if (classic) RoundedCornerShape(16.dp) else interfaceShape(16.dp))
+         .clickable(interactionSource = interaction, indication = LocalIndication.current,
+             role = androidx.compose.ui.semantics.Role.Button) {
+             FeedbackHaptics.onToolbarPress(context)
+             onClick()
+         }.padding(vertical = 4.dp),
+     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+ ) {
+     Box(Modifier.height(30.dp).width(46.dp), contentAlignment = Alignment.Center) {
+         if (!classic) Box(Modifier.matchParentSize().graphicsLayer {
+             alpha = emphasis.value * .12f
+         }.background(ink, interfaceShape(15.dp)))
+         Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp).graphicsLayer {
+             val scale = if (motion) 1f - .10f * emphasis.value else 1f
+             scaleX = scale
+             scaleY = scale
+         })
+     }
+     Spacer(Modifier.height(4.dp))
+     Box(Modifier.fillMaxWidth().heightIn(min=18.dp),contentAlignment=Alignment.Center){
+         Text(label,color=ink,style=TextStyle(fontSize=CaptureActions.LABEL_SIZE_SP.sp,lineHeight=14.sp,
+             fontWeight = if (classic) androidx.compose.ui.text.font.FontWeight.Normal else androidx.compose.ui.text.font.FontWeight.Medium,
+             platformStyle=PlatformTextStyle(includeFontPadding=false)),textAlign=TextAlign.Center,maxLines=1,overflow=TextOverflow.Ellipsis)
+     }
+ }
 }
 
 // The stock Material chevron is only 7.4dp tall. Keep the arrow as visibly tall

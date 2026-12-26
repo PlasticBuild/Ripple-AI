@@ -76,7 +76,11 @@ class OcrComparisonInstrumentedTest {
             assertTrue("Left column text missing", text.contains("Fresh", true))
             assertTrue("Right column text missing", text.contains("mountains", true))
             assertTrue("Turkish line missing", text.contains("etmek", true))
-            assertTrue("Leading article must survive admission", text.contains("A closer look"))
+            // Joining the whole screen made "...DATA closer look" pass with the A missing.
+            val heading = words.filter { it.bounds.centerY() in 196f..280f }.sortedBy { it.bounds.left }
+            assertEquals("Heading must preserve the leading article", listOf("A", "closer", "look"), heading.map { it.text })
+            assertTrue("Article must be selectable on its glyph, not in the following gap",
+                heading.first().bounds.contains(90f, 239f))
             assertTrue("Separator between real words must survive admission", text.contains("Separate words / separate columns"))
             val decoration = RectF(90f, 1670f, 990f, 1750f)
             assertFalse("Gradient must not become selectable text", words.any { RectF.intersects(it.bounds, decoration) })

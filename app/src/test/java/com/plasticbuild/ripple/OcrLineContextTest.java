@@ -29,6 +29,29 @@ public class OcrLineContextTest {
       word("closer",.86067706f,140,209,340,265),word("look",.7832031f,365,209,498,265)));
   assertEquals(original,article.box);assertEquals("A",article.text);
  }
+ @Test public void misplacedHeadingNeedsAnEmptyBoxAndAnActualAdjacentGlyph(){
+  android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(520,300,android.graphics.Bitmap.Config.ARGB_8888);
+  try {
+   bitmap.eraseColor(android.graphics.Color.BLACK);
+   OcrLineContext.Observation article=word("A",.5625f,116,205,136,273);
+   OcrLineContext.Observation next=word("closer",.827f,140,205,340,273);
+   OcrLineContext.Observation last=word("look",.779f,365,205,498,273);
+   assertNull(OcrLineContext.clippedInitial(bitmap,.786f,article,next,last));
+   for(int y=209;y<265;y++)for(int x=65;x<116;x++){
+    int dx=Math.abs(90-x);
+    if(Math.abs(dx-(y-209)*25/55)<4 || (y>=245 && y<250 && dx<16))
+     bitmap.setPixel(x,y,android.graphics.Color.WHITE);
+   }
+   Rect found=OcrLineContext.clippedInitial(bitmap,.786f,article,next,last);
+   assertNotNull(found);assertTrue(found.contains(90,239));
+   assertNull(OcrLineContext.clippedInitial(bitmap,.64f,article,next,last));
+   assertNull(OcrLineContext.clippedInitial(bitmap,.786f,word("4",.59f,116,205,136,273),next,last));
+   assertNull(OcrLineContext.clippedInitial(bitmap,.786f,word("A",.49f,116,205,136,273),next,last));
+   assertNull(OcrLineContext.clippedInitial(bitmap,.786f,article,next,word("look",.52f,365,205,498,273)));
+   bitmap.setPixel(128,239,android.graphics.Color.WHITE);
+   assertNull(OcrLineContext.clippedInitial(bitmap,.786f,article,next,last));
+  }finally{bitmap.recycle();}
+ }
  @Test public void measuredFooterKeepsSlashOnlyBetweenReadableWords(){
   List<OcrLineContext.Observation> footer=Arrays.asList(
       word("Separate",.8847656f,67,2296,186,2322),word("words",.8921875f,196,2296,276,2322),

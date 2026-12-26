@@ -245,7 +245,10 @@ public final class CopyOcr {
           element.getConfidence(),line.getConfidence(),OcrAcceptance.confidence(element.getConfidence(),line.getConfidence()),line.getElements().size()):null;
       if(box==null || box.isEmpty() || text==null || text.trim().isEmpty()){OcrNumericTrace.decide(numeric,OcrNumericTrace.Stage.BOUNDS_REJECTED);continue;}
       float confidence=OcrAcceptance.confidence(element.getConfidence(),line.getConfidence());
-      if(!OcrAcceptance.word(text,confidence,line.getConfidence(),script,line.getElements().size())
+      Rect recovered=script==0 && elementIndex==0 && text.length()==1 && Character.isLetter(text.charAt(0))
+          ?OcrLineContext.clippedInitial(source,line,box):null;
+      if(recovered!=null)box=recovered;
+      if(recovered==null && !OcrAcceptance.word(text,confidence,line.getConfidence(),script,line.getElements().size())
           && (contextual==null || !contextual[elementIndex])){
        OcrNumericTrace.decide(numeric,OcrNumericTrace.Stage.ADMISSION_REJECTED);
        // Exact rejected singleton value from PRIMARY Latin only. Foreign copies are not corroboration.

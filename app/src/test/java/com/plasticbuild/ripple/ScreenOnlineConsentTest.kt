@@ -183,4 +183,124 @@ class ScreenOnlineConsentTest {
         assertEquals(original,app.getSharedPreferences("circle_custom",0).all)
     }
 
+
+    @Test fun translationPanelWithoutLocalOnlySendsOnlySelectedTextAndRestoresCopy() {
+        ChatRoutingSettings.setLocalOnly(app,false)
+        ProcessingSettings.setPreferred(app,ProcessingMode.LOCAL)
+        app.getSharedPreferences("circle_custom",0).edit()
+            .putString(ProcessingSettings.ONLINE_PROVIDER_KEY,"custom_screen").commit()
+        val sent=mutableListOf<String>()
+        var screenshots=0
+        val p=ScreenProcessing(app,image,{nodes},{true},warm={_,_->},
+            providerRequest={_,_,_,_,_,_,_,_->screenshots++;error("Never upload the whole screen from a text panel")},
+            providerSelection={_,text,_->sent.add(text);"translated"}).also(processors::add)
+        p.start();idle()
+        val watch=p.observePanelSelection("Merhaba",BiConsumer { _,error->assertNull(error) })
+        p.activateFeature(true);p.selectForFeature(ProcessingMode.ONLINE,true);idle()
+        assertEquals(listOf("Merhaba"),sent)
+        assertTrue(p.state.value.privacy.contains("selected text"))
+        assertFalse(p.state.value.preparing)
+        assertNull(p.state.value.mediaConsentToken)
+        p.refreshNetwork();idle()
+        watch.close();idle()
+        assertEquals(ProcessingMode.LOCAL,p.state.value.preferred)
+        assertFalse(p.state.value.translationEnabled)
+        assertFalse(p.state.value.selectedTextActive)
+        p.activateFeature(true);p.refreshNetwork();idle()
+        assertEquals(ProcessingMode.LOCAL,p.state.value.preferred)
+        assertEquals(0,screenshots)
+    }
+
+    @Test fun panelClearsPreviousAnswerDuringProviderSwitchAndIgnoresOldOwnerClose() {
+        ChatRoutingSettings.setLocalOnly(app,false)
+        ProcessingSettings.setPreferred(app,ProcessingMode.LOCAL)
+        ProcessingSettings.setTranslationPreferred(app,ProcessingMode.LOCAL_AI)
+        app.getSharedPreferences("circle_custom",0).edit()
+            .putString(ProcessingSettings.ONLINE_PROVIDER_KEY,"custom_screen").commit()
+        ProviderPolicy.setTranslateEnabled(app,"custom_screen",true)
+        val next=CompletableDeferred<String>()
+        var calls=0
+        var latest:String?=null
+        val p=ScreenProcessing(app,image,{nodes},{true},warm={_,_->},
+            localAiRequest={_,_,_,_->error("No full-screen AI request")},
+            localAiSelection={"first"},
+            providerRequest={_,_,_,_,_,_,_,_->error("No image request")},
+            providerSelection={_,_,_->calls++;next.await()}).also(processors::add)
+        p.start();idle()
+        val callback=BiConsumer<String?,String?> { value,error->assertNull(error);latest=value }
+        val old=p.observePanelSelection("Hola",callback);idle()
+        assertEquals("first",latest)
+        p.selectForFeature(ProcessingMode.ONLINE,true);idle()
+        assertNull(latest);assertEquals(1,calls)
+        val replacement=p.observePanelSelection("Buenos días",callback);old.close();idle()
+        assertTrue(p.state.value.selectedTextActive)
+        assertEquals(ProcessingMode.ONLINE,p.state.value.preferred)
+        assertEquals(2,calls)
+        next.complete("second");idle()
+        assertEquals("second",latest)
+        replacement.close();idle()
+        assertEquals(ProcessingMode.LOCAL,p.state.value.preferred)
+        assertFalse(p.state.value.selectedTextActive)
+    }
+
+    @Test fun selectedTextPanelRetryExplicitlyResendsOnlyTheFailedTextOnce() {
+        app.getSharedPreferences("circle_custom",0).edit()
+            .putString(ProcessingSettings.ONLINE_PROVIDER_KEY,"custom_screen").commit()
+        ProcessingSettings.setTranslationPreferred(app,ProcessingMode.ONLINE)
+        val sent=mutableListOf<String>()
+        var screenshots=0
+        val p=ScreenProcessing(app,image,{nodes},{true},warm={_,_->},
+            providerRequest={_,_,_,_,_,_,_,_->screenshots++;error("Unexpected screenshot")},
+            providerSelection={id,text,local->
+                assertFalse(local)
+                ScreenOnlinePolicy.requireAllowed(app,id,translate=true,selection=text)
+                sent.add(text)
+                if(sent.size==1) throw IOException("Temporary failure")
+                "Hello"
+            }).also(processors::add)
+        p.start();idle()
+        val panel=TextTranslation.Panel(app,"Merhaba")
+        panel.localAnswer="Offline answer"
+        panel.startOnline();idle()
+        assertTrue(sent.isEmpty())
+        p.selectForFeature(ProcessingMode.ONLINE,true);idle()
+        assertEquals(listOf("Merhaba"),sent)
+        assertEquals("Offline answer",panel.translated)
+        assertEquals("Resend",panel.retryButton.text.toString())
+        assertEquals(android.view.View.VISIBLE,panel.retryButton.visibility)
+        assertTrue(panel.retryButton.performClick());idle()
+        assertEquals(listOf("Merhaba","Merhaba"),sent)
+        assertEquals("Hello",panel.translated)
+        assertEquals(android.view.View.GONE,panel.retryButton.visibility)
+        p.pause();p.resume();p.refreshNetwork();idle()
+        panel.onlineWatch.close();idle()
+        assertEquals(2,sent.size)
+        assertEquals(0,screenshots)
+        assertTrue(ChatRoutingSettings.localOnly(app))
+    }
+
+    @Test fun obsoletePanelRetryCannotAuthorizeAnotherSelection() {
+        app.getSharedPreferences("circle_custom",0).edit()
+            .putString(ProcessingSettings.ONLINE_PROVIDER_KEY,"custom_screen").commit()
+        ProcessingSettings.setTranslationPreferred(app,ProcessingMode.ONLINE)
+        val sent=mutableListOf<String>()
+        val p=ScreenProcessing(app,image,{nodes},{true},warm={_,_->},
+            providerSelection={_,text,_->sent.add(text);throw IOException("Offline")}).also(processors::add)
+        p.start();idle()
+        val panel=TextTranslation.Panel(app,"Old selection")
+        panel.localAnswer="Offline answer"
+        panel.startOnline();p.selectForFeature(ProcessingMode.ONLINE,true);idle()
+        assertEquals(listOf("Old selection"),sent)
+        assertEquals("Offline answer",panel.searchText())
+        val replacement=p.observePanelSelection("New selection"){_,_->}
+        idle()
+        assertNull("stale panel can no longer copy or search the old answer", panel.searchText())
+        panel.retryButton.performClick();idle()
+        assertEquals(listOf("Old selection"),sent)
+        assertFalse(p.state.value.translationOnlineAuthorized)
+        panel.onlineWatch.close()
+        p.selectForFeature(ProcessingMode.ONLINE,true);idle()
+        assertEquals(listOf("Old selection","New selection"),sent)
+        replacement.close();idle()
+    }
 }

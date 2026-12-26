@@ -562,4 +562,28 @@ class ScreenProcessingTest {
         assertFalse(copyApproved.copy(connected=false).copyAssisted)
     }
 
+
+    @Test fun selectedTextPanelUsesTranslationPreferenceAndRestoresCachedCopyMode() {
+        ProcessingSettings.setPreferred(app, ProcessingMode.LOCAL_AI)
+        var screens = 0
+        var texts = 0
+        val p = ScreenProcessing(app, image, { nodes }, { false }, warm = { _, _ -> },
+            localAiRequest = { input, _, source, target ->
+                screens++; OnlineScreenResult(input, emptyList(), emptyList(), source, target)
+            },
+            localAiSelection = { texts++; "translated" }).also(processors::add)
+        p.start(); idle()
+        val cached = p.result()
+        assertNotNull(cached)
+        val watch = p.observePanelSelection("Merhaba") { _, error -> assertNull(error) }
+        idle()
+        assertEquals(ProcessingMode.LOCAL, p.state.value.preferred)
+        assertEquals(0, texts)
+        p.selectForFeature(ProcessingMode.LOCAL_AI, true); idle()
+        assertEquals(1, texts)
+        watch.close(); idle()
+        assertEquals(ProcessingMode.LOCAL_AI, p.state.value.preferred)
+        assertSame(cached, p.result())
+        assertEquals(1, screens)
+    }
 }

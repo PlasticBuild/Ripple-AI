@@ -235,14 +235,34 @@ class AssistantActivity : ComponentActivity() {
                     assistantControls = {
                         val conversation = LumoSupport.conversation(url)
                         Column {
-                            translation?.let { result -> AssistantTranslationCard(result,
-                                onCancel = { cancelTranslation(); message = "Translation canceled. Nothing was sent online." },
-                                onDismiss = { cancelTranslation() },
-                                onCopy = { value ->
-                                    getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(
-                                        android.content.ClipData.newPlainText("On-device translation", value))
-                                }, onRead = ::readTranslation,
-                                onSettings = { if (!requireUnlock()) { stopVoiceWork(); startActivity(MainActivity.settingsIntent(this@AssistantActivity)) } }) }
+                            translation?.let { result ->
+                                // Ignore queued taps from an earlier card, provider or privacy session.
+                                fun currentCard() = translation === result && chatUrl == url && conversation != null &&
+                                    LumoSupport.conversation(url) === conversation && !isFinishing &&
+                                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                                AssistantTranslationCard(result,
+                                    onCancel = { if (currentCard()) {
+                                        cancelTranslation()
+                                        message = "Translation canceled. Nothing was sent online."
+                                    } },
+                                    onDismiss = { if (currentCard()) cancelTranslation() },
+                                    onCopy = { value ->
+                                        if (currentCard() && !deviceLocked()) {
+                                            val copied = CaptureClipboard.write(this@AssistantActivity,
+                                                "On-device translation", value, conversation?.ghost != false)
+                                            if (!copied || android.os.Build.VERSION.SDK_INT < 33) {
+                                                android.widget.Toast.makeText(this@AssistantActivity,
+                                                    if (copied) "Translation copied" else "Could not copy this translation. Try again.",
+                                                    android.widget.Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    },
+                                    onRead = { if (currentCard() && !deviceLocked()) readTranslation(it) },
+                                    onSettings = { if (currentCard() && !requireUnlock()) {
+                                        stopVoiceWork()
+                                        startActivity(MainActivity.settingsIntent(this@AssistantActivity))
+                                    } })
+                            }
                             AssistantControls(
                             showMicrophone = false,
                             busy = loading || staging || attachmentBusy || conversation?.busy == true,
@@ -678,7 +698,7 @@ class AssistantActivity : ComponentActivity() {
                     translation = AssistantTranslationPresentation("", result)
                     if (result is AssistantTranslationEngine.Result.Success) {
                         conversation.draft = draft.complete(conversation.draft)
-                        if (AssistantPreferences.speakReplies(this@AssistantActivity)) readTranslation(result.text)
+                        if (!result.verbatim && AssistantPreferences.speakReplies(this@AssistantActivity)) readTranslation(result.text)
                     }
                 }
             } catch (cancelled: CancellationException) { throw cancelled }

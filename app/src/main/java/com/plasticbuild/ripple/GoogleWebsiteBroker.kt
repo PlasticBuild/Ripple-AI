@@ -203,7 +203,11 @@ internal class GoogleWebsiteBroker(private val context: Context, val ghost: Bool
             if (activeWait >= 120_000L) throw IOException("Google AI did not answer within 120 seconds (${request.state.websiteProgress.detail}). Nothing was resent; review this turn before retrying.")
         }
     }
-    fun observationAllowed(): Boolean = pending?.let { it.attention == null || it.recheckRequested } ?: true
+    // Keep the page for follow-ups, but stop reading it between requests. Manual
+    // verification only grants the existing explicit Recheck its owned read.
+    fun observationAllowed(): Boolean = pending?.let {
+        it.state === state && it.reviewed && !it.result.isCompleted && (it.attention == null || it.recheckRequested)
+    } == true
     fun openWebsiteForReview(request: Request) {
         if (pending !== request || request.attention == null || request.result.isCompleted) return
         try { available(); request.recheck(); request.manualWebsite = true; request.recheckRequested = false }

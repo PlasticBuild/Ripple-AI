@@ -10,6 +10,7 @@ public final class SearchBridge {
   default boolean openResult(String url){return false;}
   default boolean openChatResult(String url,String chatSessionId){return false;}
   default boolean isActive(){return true;}
+  default boolean ghostSelection(){return false;}
  }
  private static final ArrayList<WeakReference<Target>> targets=new ArrayList<>();
  private SearchBridge(){}
@@ -20,7 +21,7 @@ public final class SearchBridge {
  public static synchronized void unregister(Target target){
   for(int i=targets.size()-1;i>=0;i--){Target value=targets.get(i).get();if(value==null||value==target)targets.remove(i);}
  }
- private static synchronized Target current(){
+ static synchronized Target current(){
   for(int i=targets.size()-1;i>=0;i--){
    Target value=targets.get(i).get();
    if(value==null)targets.remove(i);

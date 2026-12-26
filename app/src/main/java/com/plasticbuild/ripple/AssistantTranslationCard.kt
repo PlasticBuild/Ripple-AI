@@ -27,7 +27,8 @@ internal fun AssistantTranslationCard(state: AssistantTranslationPresentation, o
                     TextButton(onClick = onCancel) { Text("Cancel") }
                 }
                 is AssistantTranslationEngine.Result.Success -> {
-                    Text("${AssistantTranslationRequest.languageName(result.source)} → ${AssistantTranslationRequest.languageName(result.target)}",
+                    Text(if (result.verbatim) "Original text · no translation needed"
+                         else "${AssistantTranslationRequest.languageName(result.source)} → ${AssistantTranslationRequest.languageName(result.target)}",
                         style = MaterialTheme.typography.labelSmall)
                     SelectionContainer { Text(result.text, Modifier.fillMaxWidth().heightIn(max = 160.dp).verticalScroll(rememberScrollState())) }
                     Row {

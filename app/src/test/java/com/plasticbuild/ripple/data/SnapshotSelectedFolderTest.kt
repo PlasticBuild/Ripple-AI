@@ -32,7 +32,8 @@ class SnapshotSelectedFolderTest {
         var corruptAnalysis = false
         var unavailable = false
         private fun check() { if (unavailable) throw SnapshotLocationException("Folder permission revoked") }
-        override fun list(): List<SnapshotDocument> { check(); return bytes.map { SnapshotDocument(it.key, it.key, it.value.size.toLong(), System.currentTimeMillis(), false) } }
+        var listCalls = 0
+        override fun list(): List<SnapshotDocument> { check(); listCalls++; return bytes.map { SnapshotDocument(it.key, it.key, it.value.size.toLong(), System.currentTimeMillis(), false) } }
         override fun create(name: String, mime: String): SnapshotDocument {
             check(); if (name.endsWith(".jpg")) assertTrue(".nomedia must predate every JPEG", bytes.containsKey(".nomedia"))
             if (bytes.containsKey(name)) throw IOException("duplicate")
@@ -56,6 +57,38 @@ class SnapshotSelectedFolderTest {
         .put("version", 1).put("snapshotId", snapshot.id).put("capturedAt", snapshot.capturedAt)
         .put("width", snapshot.width).put("height", snapshot.height).put("completedAt", time)
         .put("text", text).toString().toByteArray(Charsets.UTF_8)
+
+    @Test fun progressUsesOneFolderListingAndRechecksStateBeforeReading() = runBlocking {
+        val docs = Documents()
+        val selected = SafSnapshotBackend(docs, temporary.newFolder())
+        val image = bitmap()
+        try {
+            val items = List(8) { requireNotNull(selected.save(image, now)) }
+            val contents = items.map { analysis(it) }
+            items.forEachIndexed { i, snapshot -> selected.writeAnalysis(snapshot, contents[i]) }
+            docs.listCalls = 0
+            val rows = SnapshotStore.readAnalysisBatch(selected, items, now)
+            assertEquals(1, docs.listCalls)
+            contents.forEachIndexed { i, bytes -> assertArrayEquals(bytes, rows[i]) }
+            selected.writeLibraryState(items[0].copy(deletedAt = now, libraryRevision = 1))
+            selected.setPinned(items[1].id, true)
+            val pinned = requireNotNull(selected.find(items[1].id, now))
+            val after = SnapshotStore.readAnalysisBatch(selected,
+                listOf(items[0], items[1], items[2].copy(width = 99), items[3]), now)
+            assertNull(after[0])
+            assertNull(after[1])
+            assertNull(after[2])
+            assertArrayEquals(contents[3], after[3])
+            val expired = SnapshotStore.readAnalysisBatch(selected, listOf(items[3], pinned), now + 365L * 86_400_000)
+            assertNull(expired[0])
+            assertArrayEquals(contents[1], expired[1])
+            docs.unavailable = true
+            assertThrows(SnapshotLocationException::class.java) {
+                runBlocking { SnapshotStore.readAnalysisBatch(selected, items, now) }
+            }
+            Unit
+        } finally { image.recycle() }
+    }
 
     @Test fun pinMovesToSelectedFolderAndBackAndPreventsExpiry() {
         val original = SnapshotDiskStore(temporary.newFolder()); val image = bitmap()

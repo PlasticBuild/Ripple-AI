@@ -4,16 +4,21 @@
 
 ## Latest stable release
 
-**Build 83 (vc223)** · [Download Android APK](https://github.com/PlasticBuild/Ripple-AI/releases/download/build83-vc223/Ripple-Build83-vc223.apk) · [Release notes](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build83-vc223) · [Source archive](https://github.com/PlasticBuild/Ripple-AI/releases/tag/source-build83-vc223)
+**Build 84 (vc225)** · [Download Android APK](https://github.com/PlasticBuild/Ripple-AI/releases/download/build84-vc225/Ripple-Build84-vc225.apk) · [Release notes](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build84-vc225) · [Source archive](https://github.com/PlasticBuild/Ripple-AI/releases/tag/source-build84-vc225)
 
 ## Source and build status
 
-This tree imports the public source export for Build 83 (vc223). The [release identity](BUILD83-VC223-SOURCE-INFO.json) records the upstream development commit and signed APK checksum. The Git commit introducing this tree represents one release snapshot.
+This tree imports the public source export for Build 84 (vc225). The [release identity](BUILD84-VC225-SOURCE-INFO.json) records the upstream development commit and signed APK checksum. The Git commit introducing this tree represents one release snapshot.
 
-The Gradle project specifies Android SDK 37.1 and Build Tools 36.0.0. The public export is missing the pinned Tesseract Maven inputs under `third_party/build-dependencies/` and the `app/libs/onnxruntime-android-1.23.2.aar` input. The included manifest and rebuild script target Build 60 (vc137). A clean build of this snapshot has yet to be verified. The [archived export README](docs/ARCHIVE-README.md) preserves the original notes and third-party notices.
+Use Android SDK 37.1 and Build Tools 36.0.0. This release includes the pinned Tesseract and ONNX Runtime Android dependencies.
+
+To include document tools, extract `assets/document-tools-pack.zip` from the matching APK and check its SHA-256 against `zipSha256` in `app/src/main/assets/document-tools-pack.json`. Supply its absolute path to Gradle with `-PrippleDocumentToolsPack=<path>` when running `:app:assembleRelease`.
+
+The legacy manifest and rebuild script target Build 60. A clean build from this public export has yet to be verified. The [archived export README](docs/ARCHIVE-README.md) preserves the original notes and third-party notices.
 
 ## Release history
 
+- [Build 83 (vc223)](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build83-vc223)
 - [Build 82 (vc222)](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build82-vc222)
 - [Build 81 (vc221)](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build81-vc221)
 - [Build 80 (vc220)](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build80-vc220)

@@ -23,6 +23,7 @@ class SelectedTextTranslationBuild59InstrumentedTest {
         val target = when {
             args.getString("b59SelectedTranslation") == "qa59-explicit" -> "com.plasticbuild.ripple.qa59"
             args.getString("post82Translation") == "direct-qa" -> "com.plasticbuild.ripple.app.direct161qa"
+            args.getString("idleTranslation") in setOf("emulator", "device") -> "com.plasticbuild.ripple.app.idleqa"
             else -> null
         }
         assumeTrue(target != null)
@@ -31,7 +32,7 @@ class SelectedTextTranslationBuild59InstrumentedTest {
         assertNull("No active captured screen may be used by this synthetic fixture", ScreenProcessing.current())
         val report = JSONArray()
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
-            for (source in listOf("Hola, buenos días. El gato está durmiendo en el jardín.", "The cat is sleeping in the garden.")) {
+            for (source in listOf("Hola, buenos dÃ­as. El gato estÃ¡ durmiendo en el jardÃ­n.", "The cat is sleeping in the garden.")) {
                 lateinit var panel: TextTranslation.Panel
                 val opened = CountDownLatch(1)
                 scenario.onActivity { activity -> panel = TextTranslation.Panel(activity, source); panel.show(); opened.countDown() }
@@ -51,6 +52,24 @@ class SelectedTextTranslationBuild59InstrumentedTest {
                             assertTrue(translated.contains("cat", true) && translated.contains("garden", true))
                             assertNotEquals(source, translated)
                         } else assertEquals(source, translated)
+                        if (args.getString("idleTranslation") in setOf("emulator", "device")) {
+                            val start = translated.indexOf("cat", ignoreCase = true)
+                            assertTrue(start >= 0)
+                            android.text.Selection.setSelection(panel.result.text as android.text.Spannable, start, start+3)
+                            panel.render()
+                            val word = translated.substring(start, start+3)
+                            assertEquals(word, panel.searchText())
+                            val clip = TextTranslation.translationClip(panel.searchText(), true)
+                            assertEquals(word, clip.getItemAt(0).text.toString())
+                            assertTrue(requireNotNull(clip.description.extras).getBoolean("android.content.extra.IS_SENSITIVE"))
+                            // Do not touch a physical phone's clipboard.
+                            if (args.getString("idleTranslation") == "emulator") {
+                                assertTrue(panel.copyButton.performClick())
+                                val pasted = android.widget.EditText(it)
+                                assertTrue(pasted.onTextContextMenuItem(android.R.id.paste))
+                                assertEquals(word, pasted.text.toString())
+                            }
+                        }
                     }
                 } finally {
                     scenario.onActivity { panel.dialog.dismiss() }

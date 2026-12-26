@@ -11,6 +11,12 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LifecycleEventObserver;
+import com.plasticbuild.ripple.data.BitmapRepository;
+import java.util.function.BooleanSupplier;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.net.URLEncoder;
@@ -44,24 +50,104 @@ public final class SearchSupport {
         open(context,text,null,beforeNavigate);
     }
     public static void open(Context context,String text,String quietContext,Runnable beforeNavigate) {
-        if(context==null || text==null || text.trim().isEmpty())return;
+        open(context,text,quietContext,beforeNavigate,()->true);
+    }
+
+    private static boolean ghostSelection(Context context, SearchBridge.Target owner) {
+        if(context instanceof TranslateActivity && ((TranslateActivity)context).getIntent()
+                .getBooleanExtra(TextSearchResultsActivity.GHOST,false))return true;
+        BitmapRepository captures=BitmapRepository.INSTANCE;
+        Boolean ghost=captures.captureGhost(captures.getScreenshot());
+        return Boolean.TRUE.equals(ghost) || (owner!=null && owner.ghostSelection()) ||
+            (ghost==null && owner==null && GhostPreferences.INSTANCE.keepOn(context));
+    }
+
+    private static boolean usable(Context context) {
+        if(context instanceof android.app.Activity) {
+            android.app.Activity activity=(android.app.Activity)context;
+            if(activity.isFinishing() || activity.isDestroyed())return false;
+        }
+        if(context instanceof LifecycleOwner && !((LifecycleOwner)context).getLifecycle()
+                .getCurrentState().isAtLeast(Lifecycle.State.RESUMED))return false;
+        return ScreenSessionDismissal.captureAllowed(context);
+    }
+
+    public static void open(Context context,String text,String quietContext,Runnable beforeNavigate,BooleanSupplier stillCurrent) {
+        if(context==null || text==null || text.trim().isEmpty() || !usable(context) || !stillCurrent.getAsBoolean())return;
         if(!SelectedTextSearch.valid(text)){Toast.makeText(context,"Select a shorter passage to search (up to 16,000 characters).",Toast.LENGTH_LONG).show();return;}
-        final String selection=text;final List<String> engines=destinations(context);
+        final SearchBridge.Target owner=SearchBridge.current();
+        final ScreenProcessing processor=ScreenProcessing.current();
+        final long revision=BitmapRepository.INSTANCE.getTextOwnerRevision();
+        final boolean ghost=ghostSelection(context,owner);
+        final boolean localOnly=ChatRoutingSettings.INSTANCE.localOnly(context);
+        final List<String> engines=destinations(context);
+        if(ghost)engines.removeIf(engine->!TextSearchResultsActivity.ghostEngine(engine));
         if(engines.isEmpty()){
-            Toast.makeText(context,"Enable Local AI, Lumo, Google AI, Duck.ai or Brave AI to search text.",Toast.LENGTH_LONG).show();
+            Toast.makeText(context,ghost?"Enable Local AI or Lumo to search privately.":"Enable Local AI, Lumo, Google AI, Duck.ai or Brave AI to search text.",Toast.LENGTH_LONG).show();
             return;
         }
-        Dialog dialog=new Dialog(context,ThemeSupport.dialogTheme(context));
+        Dialog dialog=new Dialog(context,ThemeSupport.dialogTheme(context)){
+            private ScreenSessionDismissal guard;
+            private final LifecycleEventObserver observer=(source,event)->{
+                if(event==Lifecycle.Event.ON_STOP || event==Lifecycle.Event.ON_DESTROY)dismiss();
+            };
+            @Override protected void onStart(){
+                super.onStart();
+                guard=new ScreenSessionDismissal(context,this::dismiss,false);
+                if(context instanceof LifecycleOwner)((LifecycleOwner)context).getLifecycle().addObserver(observer);
+            }
+            @Override protected void onStop(){
+                if(context instanceof LifecycleOwner)((LifecycleOwner)context).getLifecycle().removeObserver(observer);
+                if(guard!=null){guard.close();guard=null;}
+                super.onStop();
+            }
+        };
         LinearLayout panel=new LinearLayout(context);panel.setOrientation(LinearLayout.VERTICAL);
-        int pad=dp(context,16);panel.setPadding(pad,pad,pad,pad);panel.setBackground(ThemeSupport.glassDrawable(context));
-        CloseButton close=new CloseButton(context,dialog::dismiss);LinearLayout.LayoutParams closeLayout=new LinearLayout.LayoutParams(dp(context,48),dp(context,48));closeLayout.gravity=Gravity.END;panel.addView(close,closeLayout);
-        TextView heading=new TextView(context);heading.setText("Search with");heading.setTextSize(18);heading.setTextColor(ThemeSupport.text(context));panel.addView(heading);
+        int pad=dp(context,16), touch=dp(context,48);
+        panel.setPadding(pad,pad,pad,pad);panel.setBackground(ThemeSupport.glassDrawable(context));
+        LinearLayout header=new LinearLayout(context);header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView heading=new TextView(context);heading.setText("Search with");heading.setTextSize(18);
+        heading.setAccessibilityHeading(true);heading.setTextColor(ThemeSupport.text(context));
+        header.addView(heading,new LinearLayout.LayoutParams(0,-2,1f));
+        header.addView(new CloseButton(context,dialog::dismiss),new LinearLayout.LayoutParams(touch,touch));
+        panel.addView(header,new LinearLayout.LayoutParams(-1,-2));
+        ScrollView viewport=new ScrollView(context);
+        LinearLayout choices=new LinearLayout(context);choices.setOrientation(LinearLayout.VERTICAL);
+        viewport.addView(choices,new ScrollView.LayoutParams(-1,-2));
+        panel.addView(viewport,new LinearLayout.LayoutParams(-1,-2,1f));
         for(String engine:engines){
-            Button button=new Button(context);button.setAllCaps(false);button.setText(destinationLabel(context,engine));button.setTextColor(ThemeSupport.text(context));button.setBackground(ThemeSupport.glassDrawable(context));
-            LinearLayout.LayoutParams layout=new LinearLayout.LayoutParams(-1,dp(context,48));layout.topMargin=dp(context,8);panel.addView(button,layout);
-            button.setOnClickListener(view->{dialog.dismiss();if(beforeNavigate!=null)beforeNavigate.run();route(context,engine,selection,quietContext);});
+            Button button=new Button(context);button.setAllCaps(false);button.setText(destinationLabel(context,engine));
+            button.setTextColor(ThemeSupport.text(context));button.setBackground(ThemeSupport.glassDrawable(context));
+            button.setMinHeight(touch);button.setMinimumHeight(touch);button.setSingleLine(false);
+            button.setPadding(pad,pad/2,pad,pad/2);
+            LinearLayout.LayoutParams layout=new LinearLayout.LayoutParams(-1,-2);layout.topMargin=dp(context,8);choices.addView(button,layout);
+            button.setOnClickListener(view->{
+                // An old button must not forward text to a new capture or silently
+                // turn an earlier Prepare choice into a Send after settings change.
+                if(!dialog.isShowing() || !view.isAttachedToWindow())return;
+                boolean current=usable(context) && processor==ScreenProcessing.current() &&
+                    revision==BitmapRepository.INSTANCE.getTextOwnerRevision() && owner==SearchBridge.current() &&
+                    ghost==ghostSelection(context,owner) && localOnly==ChatRoutingSettings.INSTANCE.localOnly(context) &&
+                    stillCurrent.getAsBoolean() && destinations(context).contains(engine);
+                dialog.dismiss();
+                if(!current)return;
+                if(beforeNavigate!=null)beforeNavigate.run();
+                // Closing a parent panel can synchronously replace the active route.
+                // Never deliver the previous selection to a newly registered chat.
+                if(!ScreenSessionDismissal.captureAllowed(context) || owner!=SearchBridge.current() ||
+                    revision!=BitmapRepository.INSTANCE.getTextOwnerRevision() ||
+                    ghost!=ghostSelection(context,owner) || localOnly!=ChatRoutingSettings.INSTANCE.localOnly(context))return;
+                if(ghost){
+                    // When Translate covers the original chat, its bridge is paused.
+                    // The replacement results owner must inherit transient Ghost mode.
+                    if(owner!=null && owner.ghostSelection()){
+                        owner.openText(text,engine,null);
+                    }else TextSearchResultsActivity.openGhost(context,text,engine);
+                }else route(context,engine,text,quietContext);
+            });
         }
-        NativeAppFontBinding.bind(panel);
+        NativeAppFontBinding fonts=NativeAppFontBinding.bind(panel);
+        dialog.setOnDismissListener(ignored->fonts.close());
         dialog.setContentView(panel);Window window=dialog.getWindow();
         if(window!=null){if(!(context instanceof android.app.Activity))window.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY);window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);window.setBackgroundDrawableResource(android.R.color.transparent);WindowBackdropBlur.install(window);window.setGravity(Gravity.CENTER);}
         dialog.show();if(window!=null)window.setLayout(Math.min(dp(context,340),context.getResources().getDisplayMetrics().widthPixels-dp(context,32)),-2);

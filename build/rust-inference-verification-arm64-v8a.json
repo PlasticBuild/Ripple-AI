@@ -4,7 +4,7 @@
   "passed": true,
   "abi": "arm64-v8a",
   "wireAbi": 2,
-  "createdUtc": "2026-12-17T08:44:40.1740327Z",
+  "createdUtc": "2026-12-26T12:36:11.8896341Z",
   "scope": "Static Rust ELF/JNI/alignment and input hash gate; runtime status is inherited from the linked-artifact receipt",
   "elf64": true,
   "alignment16K": true,
@@ -19,13 +19,13 @@
     },
     {
       "path": "rust/inference-build/arm64-v8a.json",
-      "bytes": 518354,
-      "sha256": "3eb3a9ef25c4eb22905fd293537d300961eb44b6e934924d42d7f445385dc8ed"
+      "bytes": 518369,
+      "sha256": "16021264eb17ae7be5b923bd0c0bf4ae980dee9d2284694f4afb0c7477c2afa8"
     },
     {
       "path": "app/build.gradle.kts",
       "bytes": 83001,
-      "sha256": "514a77bb0c6e954eb57647ed1c7be64b1d749b5055be72447852ffbbfc913af7"
+      "sha256": "13eee22077f716ffc9f97e9a0688cb8ba2021c5651eedd156de75f0ce31a3492"
     },
     {
       "path": "app/geniex-keep.pro",
@@ -114,8 +114,8 @@
     },
     {
       "path": "app/src/main/java/com/plasticbuild/ripple/LocalModelManager.kt",
-      "bytes": 50531,
-      "sha256": "900b0ec6e1e3b81d1fcb6f59ab8973aa906c0bc32af195e5af3cb30b3f665dbe"
+      "bytes": 50432,
+      "sha256": "390a49a90cc7a58fd1e628cc4a50b94217014fc574f8f2b6410803a3b4a7ea67"
     },
     {
       "path": "app/src/main/java/com/plasticbuild/ripple/ImportedLocalModels.kt",

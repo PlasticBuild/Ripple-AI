@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -39,18 +40,29 @@ fun InterfaceBackground(modifier: Modifier = Modifier, active: Boolean = true) {
     val permission = LocalInterfaceAnimations.current && active && pattern.animated
     val colors = MaterialTheme.colorScheme
     val phase = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(permission, style) {
-        runInterfaceMotion(permission, InterfaceBackgroundPattern.forStyle(style).periodMillis,
-            initialPhase = phase.floatValue, frame = { withFrameNanos { it } },
-            pause = { delay(INTERFACE_FRAME_DELAY_MS) }) { phase.floatValue = it }
-    }
-    Box(modifier.clearAndSetSemantics { }.drawWithCache {
+    val backdrop = modifier.clearAndSetSemantics { }.backgroundMotion(permission, style, pattern.periodMillis, phase)
+    Box(backdrop.drawWithCache {
         val painter = InterfaceBackgroundPainter(size.width, size.height, density, style,
             colors.primary.toArgb(), colors.secondary.toArgb(), colors.tertiary.toArgb())
         onDrawBehind {
             drawIntoCanvas { painter.draw(it.nativeCanvas, phase.floatValue) }
         }
     })
+}
+
+/** Record only the moving backdrop on each tick. Default layer properties need
+ * no offscreen bitmap. Losing focus removes the effect and the layer together. */
+@Composable
+internal fun Modifier.backgroundMotion(enabled: Boolean, style: ThemeStyle, periodMillis: Long,
+    phase: MutableFloatState): Modifier {
+    if (!enabled || periodMillis <= 0L) return this
+    val running = remember(style, periodMillis) { mutableStateOf(true) }
+    LaunchedEffect(style, periodMillis) {
+        runInterfaceMotion(true, periodMillis, initialPhase = phase.floatValue,
+            frame = { withFrameNanos { it } }, pause = { delay(INTERFACE_FRAME_DELAY_MS) }) { phase.floatValue = it }
+        running.value = false
+    }
+    return if (running.value) graphicsLayer { } else this
 }
 
 /** A bounded 30 Hz draw clock, aligned to display frames; never recomposes screen contents. */
@@ -77,13 +89,24 @@ internal suspend fun runInterfaceMotion(enabled: Boolean, periodMillis: Long, in
     if (!enabled) return
     var previous = frame()
     var phase = initialPhase.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
-    while (currentCoroutineContext().isActive) {
+    // Decorative motion is an entrance effect. Hold its last frame until this
+    // surface becomes active again. No idle timer or frame subscriber remains.
+    var elapsed = 0f
+    val cruise = 4_000f
+    val coast = 2_000f
+    while (currentCoroutineContext().isActive && elapsed < cruise + coast) {
         pause()
         val now = frame()
         // Stalled frame delivery must not produce a jump or a catch-up burst.
         val deltaMillis = ((now - previous).coerceAtLeast(0L) / 1_000_000f).coerceAtMost(150f)
         previous = now
-        phase = (phase + deltaMillis / periodMillis.coerceAtLeast(1_000L)) % 1f
+        val end = (elapsed + deltaMillis).coerceAtMost(cruise + coast)
+        // Integrate a linear slowdown so 60 Hz and 120 Hz panels settle alike.
+        val from = (elapsed - cruise).coerceAtLeast(0f)
+        val to = (end - cruise).coerceAtLeast(0f)
+        val advance = end - elapsed - (to * to - from * from) / (2f * coast)
+        elapsed = end
+        phase = (phase + advance / periodMillis.coerceAtLeast(1_000L)) % 1f
         update(phase)
     }
 }

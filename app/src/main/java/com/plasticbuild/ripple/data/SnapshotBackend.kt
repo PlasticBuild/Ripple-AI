@@ -22,8 +22,11 @@ internal interface SnapshotBackend {
     fun importSnapshot(snapshot: Snapshot, original: () -> InputStream, thumbnail: () -> InputStream): Boolean
     fun readAnalysis(snapshot: Snapshot): ByteArray?
     fun writeAnalysis(snapshot: Snapshot, bytes: ByteArray)
-    /** Capture provider listings once per search, not once per candidate photo. */
-    fun analysisReader(): (Snapshot) -> ByteArray? = ::readAnalysis
+    /** Share one listing per search or progress batch. For cached gallery rows,
+     * pass activeAt to revalidate the stored record and retention before reading. */
+    fun analysisReader(activeAt: Long? = null): (Snapshot) -> ByteArray? = { snapshot ->
+        if (activeAt == null || find(snapshot.id, activeAt) == snapshot) readAnalysis(snapshot) else null
+    }
     fun setPinned(id: String, pinned: Boolean)
     fun delete(id: String)
     fun deleteAll()
@@ -71,13 +74,21 @@ internal object SnapshotMetadata {
     }
 }
 
+/** Document providers can return a broken stream. Never spin under the gallery lock. */
+internal fun InputStream.readSnapshotChunk(buffer: ByteArray, offset: Int = 0): Int {
+    require(offset in buffer.indices)
+    val count = read(buffer, offset, buffer.size - offset)
+    if (count == 0) throw IOException("Snapshot stream made no progress.")
+    return count
+}
+
 internal data class SnapshotDigest(val bytes: Long, val sha256: List<Byte>)
 internal fun copySnapshotBytes(input: InputStream, output: OutputStream?, maxBytes: Long = SnapshotStore.MAX_STORAGE_BYTES): SnapshotDigest {
     val digest = MessageDigest.getInstance("SHA-256")
     val buffer = ByteArray(64 * 1024)
     var total = 0L
     while (true) {
-        val size = input.read(buffer)
+        val size = input.readSnapshotChunk(buffer)
         if (size < 0) break
         total += size
         if (total > maxBytes) throw GalleryFullException()

@@ -40,6 +40,8 @@ object BitmapRepository {
     private var copyTextOnly = false
     private var acceptedCopyTextGeneration = 0L
     private var captureEpoch = 0L
+    /** Reject deferred text actions even when a new capture reuses the same bitmap. */
+    val textOwnerRevision: Long get() = captureEpoch
 
     fun setScreenshot(bitmap: Bitmap?, context: Context? = null) {
         // Reusing this exact frozen owner is not a new capture or new permission.

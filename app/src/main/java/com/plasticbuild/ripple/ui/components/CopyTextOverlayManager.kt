@@ -1,7 +1,5 @@
 /* Copyright (C) 2025 AKS-Labs; SPDX-License-Identifier: GPL-3.0-or-later */
 package com.plasticbuild.ripple.ui.components
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.*
 import android.view.Gravity
@@ -16,6 +14,20 @@ import com.plasticbuild.ripple.*
 import com.plasticbuild.ripple.formula.FormulaCancellation
 import com.plasticbuild.ripple.formula.FormulaFailure
 import kotlin.math.*
+
+/**
+ * Resolve selected display words in reading order, using the page index assigned
+ * during projection. Reject stale geometry as a unit, never copy a partial result.
+ */
+internal fun selectedCaptureWords(selected: List<Word>, displayed: List<Word>, original: List<Word>): List<Word>? {
+    if (displayed.size != original.size) return null
+    return selected.map { word ->
+        if (displayed.getOrNull(word.index) !== word) return null
+        val source = original[word.index]
+        source.copy(bounds = RectF(source.bounds))
+    }
+}
+
 /** One frozen capture: opening Find or another keyboard never captures the app again. */
 class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bitmap?, private val localOnly: Boolean = false,
     private val passivePreparation: Boolean = true) {
@@ -58,7 +70,8 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
      * authorize passive OCR/warmup or the saved online processing defaults.
      */
     fun startProcessingForExplicitTool(expected: Bitmap): Boolean {
-        if (released || screenshot !== expected || expected.isRecycled) return false
+        if (released || paused || screenshot !== expected || expected.isRecycled ||
+            !ScreenSessionDismissal.captureAllowed(context)) return false
         processing.start()
         return ScreenProcessing.current() === processing
     }
@@ -302,16 +315,10 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
                     Toast.makeText(context, copyNotice, Toast.LENGTH_SHORT).show()
                     return@launch
                 }
-                if (!copyDelivery.take(request)) return@launch
+                // A lock can precede the screen-off broadcast during formula recognition.
+                if (!ScreenSessionDismissal.captureAllowed(context) || !copyDelivery.take(request)) return@launch
                 claimed = true
-                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                    .setPrimaryClip(ClipData.newPlainText(label, value).apply {
-                        // Ask Android and keyboards to hide previews for private captures.
-                        if (localOnly) description.extras = android.os.PersistableBundle().apply {
-                            putBoolean("android.content.extra.IS_SENSITIVE", true)
-                        }
-                    })
-                BitmapRepository.acceptCopyText(capture)
+                if (!CaptureClipboard.copySelection(context, capture, label, value, localOnly)) return@launch
                 if (detail != null) Toast.makeText(context, detail, Toast.LENGTH_SHORT).show()
             } catch (stopped: CancellationException) { throw stopped }
             catch (_: Exception) {
@@ -420,7 +427,8 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
             zoom.resize(width.toFloat(), height.toFloat())
             destination.set(zoom.left, zoom.top, zoom.right, zoom.bottom)
             // CopyFind/CopyHighlights expect screen coordinates and subtract this origin once.
-            words = original.map { word -> word.copy(bounds = RectF(zoom.viewX(word.bounds.left) + origin[0],
+            // Only the display copies use page indices. OCR indices may restart in each node.
+            words = original.mapIndexed { index, word -> word.copy(index = index, bounds = RectF(zoom.viewX(word.bounds.left) + origin[0],
                 zoom.viewY(word.bounds.top) + origin[1], zoom.viewX(word.bounds.right) + origin[0], zoom.viewY(word.bounds.bottom) + origin[1])) }
             contours = CopyHighlights.path(this, words); invalidate()
             // Reuse the already circled area. A table selection must include its columns,
@@ -552,7 +560,7 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
                     selectionRevision++
                     removeCallbacks(showActions)
                     val first = selected.firstOrNull()?.bounds; val last = selected.lastOrNull()?.bounds
-                    if(selected.isNotEmpty()){start=words.indexOf(selected.first());end=words.indexOf(selected.last())}
+                    if (selected.isNotEmpty()) { start = selected.first().index; end = selected.last().index }
                     drag = when {
                         first != null && near(event.x, event.y, first.left, first.bottom) -> 1
                         last != null && near(event.x, event.y, last.right, last.bottom) -> 2
@@ -590,16 +598,16 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
         private fun showPopup() {
             if (!isAttachedToWindow || selected.isEmpty() && selectedCaptureArea == null) return
             popup?.dismiss(); popup = null
-            val text = CopyOcr.selectionText(selected)
-            val copyWords = selected.mapNotNull { word -> words.indexOf(word).takeIf { it >= 0 }?.let(original::getOrNull) }
-                .map { it.copy(bounds = RectF(it.bounds)) }
+            val copyWords = selectedCaptureWords(selected, words, original) ?: return
+            // Copy, Translate and Search should agree on spacing at every zoom level.
+            val text = CopyOcr.selectionText(copyWords)
             val structuredAllowed = !selectedEdgeWords
             val copyArea = selectedCaptureArea?.let(::Rect)
             val revision = selectionRevision
             if (text.isBlank() && copyArea == null) return
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL;setPadding(dp(6), dp(4), dp(6), dp(4)) }
             val actionRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            val scroll = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(actionRow, FrameLayout.LayoutParams(-2, -1)) }
+            val scroll = HorizontalScrollView(context).apply { isFillViewport = true; isHorizontalScrollBarEnabled = false; addView(actionRow, FrameLayout.LayoutParams(-2, -1)) }
             row.addView(scroll, LinearLayout.LayoutParams(0, dp(48), 1f))
             val toolbarPosition = CaptureToolbarPosition.forCapture(screenshot)
             // Swiping does not enter action(), which intentionally clears selection.
@@ -615,24 +623,47 @@ class CopyTextOverlayManager(private val context: Context, screenshotBitmap: Bit
                     java.util.function.Supplier { destination }, dp(24).toFloat(), glass)
             }
             refreshBackground()
-            fun action(label: String, run: () -> Unit) {
+            fun action(label: String, retainSelection: Boolean = false, run: () -> Unit) {
                 actionRow.addView(Button(context).apply {
                     this.text = label; isAllCaps = false; textSize = 14f; minWidth = 0; minimumWidth = 0; setPadding(dp(12), 0, dp(12), 0)
-                    setTextColor(ThemeSupport.text(context)); background = null
+                    ThemeSupport.textAction(this, actionRow.childCount == 0)
                     setOnClickListener {
-                        if (released || paused || !this@SelectionView.isAttachedToWindow || view !== this@SelectionView || revision != selectionRevision) return@setOnClickListener
-                        clearSelection(); run()
+                        if (released || paused || !this@SelectionView.isAttachedToWindow || view !== this@SelectionView ||
+                            revision != selectionRevision || !ScreenSessionDismissal.captureAllowed(context)) return@setOnClickListener
+                        if (retainSelection) {
+                            removeCallbacks(showActions)
+                            popup?.dismiss()
+                            popup = null
+                        } else clearSelection()
+                        run()
                     }
-                }, LinearLayout.LayoutParams(-2, dp(48)))
+                }, LinearLayout.LayoutParams(-2, dp(48), 1f))
             }
             action("Copy") { copyAutomatically(copyWords, this@SelectionView, structuredAllowed, copyArea) }
             if (text.isNotBlank()) {
-                action("Translate") { TextTranslation.open(context, text) }
-                action("Search") { SearchSupport.open(context, text, cachedTextContext(), null) }
+                action("Translate", retainSelection = true) {
+                    // The modal owns the only active provider control until it closes.
+                    val previousDock = toolDock?.takeIf { it.visibility == View.VISIBLE }
+                    previousDock?.visibility = View.INVISIBLE
+                    TextTranslation.open(context, text) {
+                        if (previousDock === toolDock) previousDock?.visibility = View.VISIBLE
+                        if (!released && !paused && isAttachedToWindow && view === this@SelectionView && revision == selectionRevision) {
+                            removeCallbacks(showActions)
+                            post(showActions)
+                        }
+                    }
+                }
+                action("Search") {
+                    val ownerRevision = selectionRevision
+                    SearchSupport.open(context, text, cachedTextContext(), null) {
+                        !released && !paused && isAttachedToWindow && view === this@SelectionView &&
+                            ownerRevision == selectionRevision
+                    }
+                }
             }
             com.plasticbuild.ripple.AppearanceObserver.observe(row) {
                 refreshBackground()
-                for (i in 0 until actionRow.childCount) (actionRow.getChildAt(i) as? Button)?.setTextColor(ThemeSupport.text(context))
+                for (i in 0 until actionRow.childCount) (actionRow.getChildAt(i) as? Button)?.let { ThemeSupport.textAction(it, i == 0) }
             }
             swipeBubble.measure(MeasureSpec.makeMeasureSpec(min(dp(360), CaptureToolbarDock.selectionViewportWidth(this)), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             val popupWidth = swipeBubble.measuredWidth; val popupHeight = swipeBubble.measuredHeight

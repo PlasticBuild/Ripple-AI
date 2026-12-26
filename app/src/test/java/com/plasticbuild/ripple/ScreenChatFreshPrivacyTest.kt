@@ -141,6 +141,17 @@ class ScreenChatFreshPrivacyTest {
         assertTrue(processor.state.value.copyAssisted)
     }
 
+    @Test fun pendingTranslateTapIsIgnoredIfTheScreenLocksBeforeDispatch() {
+        val lock=shadowOf(app.getSystemService(android.app.KeyguardManager::class.java))
+        val manager=CopyTextOverlayManager(app,image,localOnly=true,passivePreparation=false).also(managers::add)
+        lock.setIsDeviceLocked(true)
+        try {
+            assertFalse(manager.startProcessingForExplicitTool(image))
+            assertDormant(manager)
+        } finally { lock.setIsDeviceLocked(false) }
+        assertTrue(manager.startProcessingForExplicitTool(image))
+    }
+
     @Test fun directTranslateWithoutOpeningCopyGetsTheExactEnabledLocalChooserWithoutPassiveWork() {
         BitmapRepository.suppressPassivePreparation(image)
         BitmapRepository.setGhost(image, false)

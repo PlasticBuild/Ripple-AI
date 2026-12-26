@@ -1,9 +1,6 @@
 package com.plasticbuild.ripple.ui
 
 import android.app.ActivityManager
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
 import androidx.compose.foundation.layout.*
@@ -18,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.plasticbuild.ripple.LocalVisionRuntime
-import com.plasticbuild.ripple.data.BitmapRepository
+import com.plasticbuild.ripple.CaptureClipboard
 import com.plasticbuild.ripple.formula.*
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -29,7 +26,7 @@ private class FormulaMemoryUnavailable : java.io.IOException()
 
 /** Explicit optional model setup and a local, capture-owned request; never sends pixels to a server. */
 @Composable
-internal fun CaptureFormulaDialog(image: Bitmap, area: Rect, onSelectArea: () -> Unit, onDismiss: () -> Unit) {
+internal fun CaptureFormulaDialog(image: Bitmap, area: Rect, privateCapture: Boolean, onSelectArea: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     val alive = remember(image, area) { AtomicBoolean(true) }
@@ -148,8 +145,7 @@ internal fun CaptureFormulaDialog(image: Bitmap, area: Rect, onSelectArea: () ->
                     latex?.let { value ->
                         SelectionContainer { Text(value) }
                         OutlinedButton({
-                            (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("LaTeX", value))
-                            BitmapRepository.acceptCopyText(image)
+                            CaptureClipboard.copySelection(context, image, "LaTeX", value, privateCapture)
                         }, Modifier.fillMaxWidth()) { Text("Copy LaTeX") }
                     }
                     TextButton(onSelectArea) { Text("Select another area") }

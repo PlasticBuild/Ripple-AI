@@ -149,6 +149,15 @@ class SnapshotStoreTest {
         bitmap.recycle()
     }
 
+    @Test fun resumedLibraryRefreshRestoresOneMaintenanceJobBeforeItFinishes() = runBlocking {
+        val scheduler = context.getSystemService(JobScheduler::class.java)
+        scheduler.cancel(SnapshotCleanupJob.JOB_ID)
+        repeat(2) {
+            SnapshotStore.refresh(context).join()
+            assertEquals(1, scheduler.allPendingJobs.count { it.id == SnapshotCleanupJob.JOB_ID })
+        }
+    }
+
     @Test fun cleanupUsesOneDailyNoNetworkJob() {
         val scheduler = context.getSystemService(JobScheduler::class.java)
         SnapshotCleanupJob.ensure(context)

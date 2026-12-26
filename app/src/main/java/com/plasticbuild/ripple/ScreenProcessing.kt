@@ -54,7 +54,9 @@ data class ProcessingState(
     fun providerId(mode: ProcessingMode = preferred): String = when (mode) { ProcessingMode.LOCAL_AI -> localAiProviderId; ProcessingMode.ONLINE -> onlineProviderId; ProcessingMode.BRAVE -> "ask_brave"; else -> "ocr" }
     fun title(mode: ProcessingMode): String = when (mode) { ProcessingMode.LOCAL -> "Local"; ProcessingMode.LOCAL_AI -> if (localAiProviderId == "local") "Local AI" else "Local AI · ${ChatProvider.fromKey(localAiProviderId).title}"; ProcessingMode.ONLINE -> ChatProvider.fromKey(onlineProviderId).title; ProcessingMode.BRAVE -> AskBraveBrowser.NAME }
     val label: String get() = when { preferred == ProcessingMode.LOCAL_AI -> title(ProcessingMode.LOCAL_AI); online -> title(preferred); else -> "Local" }
-    val privacy: String get() = when (preferred) { ProcessingMode.LOCAL -> "Processed on your device"; ProcessingMode.LOCAL_AI -> "On-device AI; no screen upload"; ProcessingMode.ONLINE -> "Enabled screen features send the capture to ${ChatProvider.fromKey(onlineProviderId).title}"; ProcessingMode.BRAVE -> "Brave AI receives local OCR text only; the screenshot stays on this device" }
+    val privacy: String get() = if (selectedTextActive && preferred.isOnline)
+        "Only selected text is sent to ${title(preferred)}. The screenshot stays on this device."
+    else when (preferred) { ProcessingMode.LOCAL -> "Processed on your device"; ProcessingMode.LOCAL_AI -> "On-device AI; no screen upload"; ProcessingMode.ONLINE -> "Enabled screen features send the capture to ${ChatProvider.fromKey(onlineProviderId).title}"; ProcessingMode.BRAVE -> "Brave AI receives local OCR text only; the screenshot stays on this device" }
     val detail: String? get() = when {
         preferred == ProcessingMode.ONLINE && mediaStatus != null -> mediaStatus
         preferred == ProcessingMode.ONLINE && privateAttachments && !mediaAskEveryTime -> "Local description · using local screen results"
@@ -114,6 +116,13 @@ class ScreenProcessing internal constructor(
     private var mediaPopupAnchor: android.view.View? = null
     private var selectionTarget: String? = null
     private var selectionOwner = 0L
+    private var selectionJob: Job? = null
+    private data class PanelReturn(val translation: Boolean, val state: ProcessingState,
+        val existingGrants: Set<Pair<String, Boolean>>, val paused: Boolean)
+    private var panelReturn: PanelReturn? = null
+    fun privateCapture(): Boolean = !allowOnline
+    fun privateClipboard(): Boolean = privateCapture() ||
+        (bitmap != null && !com.plasticbuild.ripple.data.BitmapRepository.captureIsPublic(bitmap))
     private var translationFeature = false
     private val featureModes = mutableMapOf(false to mutableState.value.preferred,
         true to (if (allowOnline && allowPassivePreparation) ProcessingSettings.translationPreferred(context) else ProcessingMode.LOCAL))
@@ -234,7 +243,7 @@ class ScreenProcessing internal constructor(
     fun select(mode: ProcessingMode) {
         if (closed) return
         val accepted = if (!allowOnline && mode.isOnline) ProcessingMode.LOCAL else mode
-        featureModes[translationFeature] = accepted
+        if (panelReturn == null) featureModes[translationFeature] = accepted
         hostPaused = false
         if (accepted != state.value.preferred) { revokeConsent(); stopOnline() }
         mutableState.value = state.value.copy(preferred = accepted, connected = allowOnline && internetReady(), failure = null,
@@ -243,6 +252,7 @@ class ScreenProcessing internal constructor(
         if (!state.value.assisted) stopOnline() else ensureOnline()
     }
     internal fun activateFeature(translation: Boolean) {
+        if (panelReturn != null) return // Reattaching either control must not switch the active text panel.
         if (translationFeature != translation) {
             revokeConsent(); stopOnline()
             mutableState.value = state.value.copy(mediaUseLocalResults = false, mediaStatus = null)
@@ -253,13 +263,13 @@ class ScreenProcessing internal constructor(
     internal fun selectForFeature(mode: ProcessingMode, translation: Boolean) {
         if (closed || (!allowOnline && mode.isOnline)) return
         translationFeature = translation
-        featureModes[translation] = mode
+        if (panelReturn == null) featureModes[translation] = mode
         hostPaused = false
         revokeConsent(); stopOnline()
         if (state.value.preferred != mode) stopOnline()
         if (mode != ProcessingMode.LOCAL) {
             val id = state.value.providerId(mode)
-            if (sessionFeatures.add(id to translation)) {
+            if (sessionFeatures.add(id to translation) && panelReturn == null) {
                 results.keys.removeAll { it.first == id }
                 stopOnline()
             }
@@ -269,7 +279,7 @@ class ScreenProcessing internal constructor(
         if (mode.isOnline && ChatRoutingSettings.localOnly(context) && visible.value && internetReady()) {
             onlineConsent = ScreenOnlineConsent(state.value.providerId(mode), translation, source, target,
                 if (translation) selectionTarget else null)
-            results.keys.removeAll { it.first == state.value.providerId(mode) }
+            if (panelReturn == null) results.keys.removeAll { it.first == state.value.providerId(mode) }
             if (translation) selectionTarget?.let { selectedText.remove(state.value.providerId(mode) to it) }
             stopOnline()
         }
@@ -330,16 +340,46 @@ class ScreenProcessing internal constructor(
         return Closeable { job.cancel() }
     }
     /** The selected-text panel still computes its local answer alongside this cancellable online answer. */
-    fun observeSelection(text: String, answer: java.util.function.BiConsumer<String?, String?>): Closeable {
+    fun observeSelection(text: String, answer: java.util.function.BiConsumer<String?, String?>): Closeable =
+        watchSelection(text, answer, panel = false)
+
+    /** Install the text-only guard before attaching the translation picker. */
+    fun observePanelSelection(text: String, answer: java.util.function.BiConsumer<String?, String?>): Closeable =
+        watchSelection(text, answer, panel = true)
+
+    private class SelectionWatch(val job: Job, val dispose: () -> Unit) : Closeable {
+        override fun close() = dispose()
+    }
+
+    /** Old buttons can outlive the panel that owns the current selected text. */
+    fun ownsSelection(watch: Closeable): Boolean =
+        !closed && visible.value && watch is SelectionWatch && watch.job === selectionJob && watch.job.isActive
+
+    private fun watchSelection(text: String, answer: java.util.function.BiConsumer<String?, String?>,
+        panel: Boolean): Closeable {
+        if (closed) return Closeable {}
         val owner = ++selectionOwner
+        selectionJob?.cancel()
         revokeConsent()
         selectionTarget = text
-        mutableState.value = state.value.copy(selectedTextActive = true)
+        if (panel && panelReturn == null) {
+            panelReturn = PanelReturn(translationFeature, state.value, sessionFeatures.toSet(), hostPaused)
+            stopOnline()
+            translationFeature = true
+            mutableState.value = state.value.copy(selectedTextActive = true, preferred = featureModes.getValue(true),
+                failure = null, resultDetail = null, mediaUseLocalResults = false, mediaStatus = null)
+        } else mutableState.value = state.value.copy(selectedTextActive = true)
         val job = scope.launch {
             state.combine(visible) { current, shown -> SelectionRequest(current.preferred,
                 current.translationAssisted && shown, current.providerId(), current.onlineConsentRevision) }
-                .distinctUntilChanged().collectLatest { (mode, assisted, providerId) ->
-                if (!assisted) { answer.accept(null, null); return@collectLatest }
+                .distinctUntilChanged().collectLatest { request ->
+                val (mode, assisted, providerId) = request
+                fun current() = !closed && owner == selectionOwner && request == state.value.let {
+                    SelectionRequest(it.preferred, it.translationAssisted && visible.value, it.providerId(), it.onlineConsentRevision)
+                }
+                if (!current()) return@collectLatest
+                if (panel || !assisted) answer.accept(null, null)
+                if (!assisted) return@collectLatest
                 try {
                     val key = providerId to text
                     val cached = selectedText[key]
@@ -372,17 +412,37 @@ class ScreenProcessing internal constructor(
                         }
                     }
                     ensureActive()
+                    if (!current()) return@collectLatest
                     while (selectedText.size >= 32) selectedText.remove(selectedText.keys.first())
                     selectedText[key] = result
                     answer.accept(result, null)
                 } catch (cancelled: CancellationException) { throw cancelled }
-                catch (failure: Exception) { answer.accept(null, failure.message ?: "AI translation couldn't finish.") }
+                catch (failure: Exception) {
+                    ensureActive()
+                    if (current()) answer.accept(null, failure.message ?: "AI translation couldn't finish.")
+                }
             }
         }
-        return Closeable {
+        selectionJob = job
+        return SelectionWatch(job) {
             job.cancel()
-            if (selectionOwner == owner) {
-                revokeConsent(); selectionTarget = null
+            if (!closed && selectionOwner == owner && selectionJob === job) {
+                selectionJob = null
+                revokeConsent()
+                panelReturn?.let { previous ->
+                    // A text-only choice cannot authorize a later whole-screen request.
+                    sessionFeatures.retainAll(previous.existingGrants)
+                    translationFeature = previous.translation
+                    hostPaused = previous.paused
+                    val old = previous.state
+                    mutableState.value = state.value.copy(preferred = old.preferred)
+                    refreshNetwork() // Recheck revoked permissions while the text-only guard is still set.
+                    // Closing a text panel must never reset a previous screenshot refusal.
+                    mutableState.value = state.value.copy(failure = old.failure,
+                        mediaUseLocalResults = old.mediaUseLocalResults, mediaStatus = old.mediaStatus)
+                    panelReturn = null
+                }
+                selectionTarget = null
                 mutableState.value = state.value.copy(selectedTextActive = false)
             }
         }
@@ -472,6 +532,8 @@ class ScreenProcessing internal constructor(
             onlineConsentRevision = state.value.onlineConsentRevision + 1)
     }
     private fun ensureOnline() {
+        // Selected text has its own request. Never start an image or whole-screen OCR request alongside it.
+        if (selectionTarget != null) return
         if (state.value.preferred == ProcessingMode.ONLINE && PrivacyProcessingSettings.enabled(context) && !state.value.mediaAskEveryTime) {
             stopOnline(); mutableState.value = state.value.copy(privateAttachments = true)
             return
@@ -482,8 +544,6 @@ class ScreenProcessing internal constructor(
         }
         if (!started || closed || hostPaused || !visible.value || !state.value.assisted || (!state.value.copyAssisted && !state.value.translationAssisted) || state.value.failure != null || onlineJob?.isActive == true || result(source, target) != null) return
         if (!allowOnline && state.value.preferred.isOnline) return
-        // A selected-text Send must never also authorize the captured screenshot.
-        if (state.value.preferred.isOnline && state.value.localOnly && selectionTarget != null) return
         val image = bitmap?.takeUnless { it.isRecycled } ?: return
         val input = source; val output = target; val mode = state.value.preferred; val providerId = state.value.providerId(); val turn = ++generation
         val copyAllowed = state.value.copyAssisted && featureModes[false] == mode
@@ -565,7 +625,7 @@ class ScreenProcessing internal constructor(
     override fun close() {
         if (closed) return
         closed = true; stopOnline()
-        onlineConsent = null; selectionTarget = null
+        onlineConsent = null; selectionTarget = null; panelReturn = null; selectionJob = null
         if (listening) try { manager?.unregisterNetworkCallback(callback) } catch (_: RuntimeException) { }
         prefs.unregisterOnSharedPreferenceChangeListener(preferenceWatch)
         scope.cancel(); results.clear(); selectedText.clear(); sessionFeatures.clear()

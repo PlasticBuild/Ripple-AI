@@ -6,6 +6,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -27,6 +30,36 @@ import com.plasticbuild.ripple.ThemeStyle
 @RunWith(AndroidJUnit4::class)
 class ReducedMotionPagerIndicatorTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun backdropLayerExistsOnlyWhileMovingAndReleasesAtRest() {
+        val enabled = mutableStateOf(false)
+        val phase = mutableFloatStateOf(0f)
+        var isolated = false
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val layer = Modifier.backgroundMotion(enabled.value, ThemeStyle.CLASSIC, 60_000L, phase)
+            Box(layer.width(24.dp).height(24.dp))
+            SideEffect { isolated = layer !== Modifier }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertFalse(isolated); enabled.value = true }
+        compose.mainClock.advanceTimeBy(250)
+        compose.runOnIdle {
+            assertTrue(isolated)
+            assertTrue(phase.floatValue > 0f)
+            enabled.value = false
+        }
+        compose.mainClock.advanceTimeBy(100)
+        val paused = compose.runOnIdle { assertFalse(isolated); phase.floatValue }
+        compose.mainClock.advanceTimeBy(500)
+        compose.runOnIdle { assertEquals(paused, phase.floatValue, 0f); enabled.value = true }
+        compose.mainClock.advanceTimeBy(7_000)
+        compose.runOnIdle {
+            assertTrue(phase.floatValue > paused)
+            assertFalse(isolated)
+        }
+        compose.mainClock.autoAdvance = true
+    }
 
     @Test fun disabledDecorativeMotionStillTracksAnUnfinishedFingerDrag() {
         compose.setContent {

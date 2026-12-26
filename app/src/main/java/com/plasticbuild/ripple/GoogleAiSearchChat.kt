@@ -1046,7 +1046,9 @@ internal fun GoogleAiSearchChat(
     var localManual by remember(browserSessionId, state.revision) { mutableStateOf(false) }
     val manual = if (hostOnly) websiteManual else localManual
     var providerWait by remember(state) { mutableLongStateOf(state.requestPolicy.remainingMillis()) }
-    LaunchedEffect(state, state.providerWaitRevision, active) {
+    val retainedHostIdle = hostOnly && !websiteObservationEnabled && !websiteAutomationHeld
+    LaunchedEffect(state, state.providerWaitRevision, active, retainedHostIdle) {
+        if (retainedHostIdle) return@LaunchedEffect
         do {
             providerWait = state.requestPolicy.remainingMillis()
             if (!active) break
@@ -1211,6 +1213,9 @@ internal fun GoogleAiSearchChat(
         onDispose { state.cancelPending(ownerRevision, suspendImages = true) }
     }
     GoogleWebsiteReaderEffect(view, active, visible, manual, browserSessionId, state.revision, websiteObservationEnabled, websiteAutomationHeld) { readerView ->
+        // A settled page needs no DOM or view wait. A follow-up can already own
+        // this same state when the idle effect launches, so never cancel it here.
+        if (retainedHostIdle) return@GoogleWebsiteReaderEffect
         val epoch = browserOwnerRevision
         val web = readerView ?: run {
             state.websiteProgress = GoogleAiSearchState.WebsiteProgress.VIEW_WAIT

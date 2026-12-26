@@ -38,6 +38,10 @@ public final class ScreenTranslator {
     private static Bitmap preparedSource;
     static Intent translationIntent(Context context){
         Intent intent=new Intent(context,TranslateActivity.class);
+        // The Assistant may own a temporary Ghost screen outside BitmapRepository.
+        // Capture the policy before Translate covers and pauses its active bridge.
+        SearchBridge.Target target=SearchBridge.current();
+        if(target!=null && target.ghostSelection())intent.putExtra(TextSearchResultsActivity.GHOST,true);
         if(!(context instanceof android.app.Activity))intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return intent;
     }
@@ -173,7 +177,7 @@ public final class ScreenTranslator {
             captureOwner=owner;
             bitmap=image;closeAction=close;processing=ScreenProcessing.current();
             root=new FrameLayout(context){protected void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);applyTheme();}};root.setBackgroundColor(Color.BLACK);
-            canvas=new Overlay(context,image);canvas.search=selected->{hideKeyboard();SearchSupport.open(hostContext.getBaseContext(),selected,searchContext(),()->closeAction.run());};canvas.fullTranslation=corrections::show;canvas.original=true;root.addView(canvas,new FrameLayout.LayoutParams(-1,-1));
+            canvas=new Overlay(context,image);canvas.search=selected->{hideKeyboard();SearchSupport.open(hostContext.getBaseContext(),selected,searchContext(),()->closeAction.run(),()->!closed&&!paused&&root.isAttachedToWindow());};canvas.fullTranslation=corrections::show;canvas.original=true;root.addView(canvas,new FrameLayout.LayoutParams(-1,-1));
             bar=new LinearLayout(context);bar.setOrientation(LinearLayout.VERTICAL);bar.setPadding(dp(context,8),dp(context,4),dp(context,8),dp(context,4));
             LinearLayout languages=new LinearLayout(context);languages.setGravity(Gravity.CENTER_VERTICAL);
             CaptureToolbarPosition headerPosition=CaptureToolbarPosition.forHeader(captureOwner);
@@ -417,7 +421,7 @@ public final class ScreenTranslator {
                 final List<Region> findOriginals=copyRegions(regions);
                 main.post(()->{if(!closed&&!paused){localOriginals=findOriginals;displayProcessing();}});
                 List<Region> units=ScreenTranslationPlan.units(regions);
-                int translated=0, english=0, skipped=0, failed=0;
+                int translated=0, english=0, skipped=0, failed=0, verbatim=0;
                 String targetName=languageName(targetLanguage);
                 Set<String> unavailable=new HashSet<>();
                 List<Region> translatedRegions=new ArrayList<>();
@@ -426,6 +430,7 @@ public final class ScreenTranslator {
                 for(int regionIndex=0;regionIndex<units.size();regionIndex++) {Region r=units.get(regionIndex);
                     check();
                     if(r.diagnostics!=null)r.diagnostics.group(regionIndex,regionIndex,units.size(),units.size());
+                    if(ScreenTranslationPlan.VERBATIM.equals(r.language)){verbatim++;continue;}
                     String language=TranslateLanguage.fromLanguageTag(r.language);
                     if(targetLanguage.equals(language)){english++;continue;}
                     if(language==null){skipped++;continue;}
@@ -451,7 +456,8 @@ public final class ScreenTranslator {
                     }
                     check(); stage="Translation";update("Translating into "+targetName+" on this device...");
                     try {
-                        r.translated=Tasks.await(clientLifetimes.get(language).track(client.translate(ScreenTranslationPlan.translationText(r.original))),30,TimeUnit.SECONDS);
+                        LocalTranslationText text=new LocalTranslationText(ScreenTranslationPlan.translationText(r.original));
+                        r.translated=TranslationEngine.translate(text,client,clientLifetimes.get(language),30);
                         check();
                         if(r.translated==null || r.translated.trim().isEmpty() || r.translated.equals(r.original)){skipped++;continue;}
                         if(scratch==null)scratch=new RegionScratch();
@@ -461,7 +467,8 @@ public final class ScreenTranslator {
                     }catch(ExecutionException | TimeoutException e){failed++;lastFailure=e;}
                 }
                 if(failed>0 || ocrErrors>0){retryNeeded=true;String summary="";if(translated>0){summary=translated+(translated==1?" translation is available.":" translations are available.");if(failed>0)summary+=" "+failed+(failed==1?" text region could not be translated.":" text regions could not be translated.");if(ocrErrors>0)summary+=" Screen text recognition was incomplete.";if("auto".equals(sourceLanguage))summary+=" Source languages were selected by auto-detect.";summary+="\n";}update(summary+TranslationEngine.failure("Translation/model",lastFailure));}
-                else if(translated==0)update(english==units.size()?"This screen is already in "+targetName+".":"No text could be translated reliably.");
+                else if(translated==0 && verbatim>0 && verbatim==units.size())update("No translation needed. The original text is unchanged.");
+                else if(translated==0)update(english+verbatim==units.size()?"This screen is already in "+targetName+".":"No text could be translated reliably.");
                 else main.post(()->{if(!closed)status.setVisibility(View.GONE);});
                 check();
                 main.post(()->{if(!closed&&!paused){localResults=translatedRegions;displayProcessing();}});
@@ -558,6 +565,7 @@ public final class ScreenTranslator {
         final List<Region> selectionOrder=new ArrayList<>();
         final Map<Region,Integer> offsets=new IdentityHashMap<>();
         String selectionText="";int start=-1,end=-1,drag,bubbleAction=-1;boolean copying,newSelection;float downX,downY;
+        final java.text.BreakIterator characters=java.text.BreakIterator.getCharacterInstance(Locale.ROOT);
         final CaptureDockSwipeGesture bubbleSwipe;
         boolean bubbleGesture;
         final RectF copyBubble=new RectF();final PointF firstHandle=new PointF(),lastHandle=new PointF();
@@ -631,7 +639,17 @@ public final class ScreenTranslator {
         float textTop(Region r){return r.box.top+Math.max(0,(r.box.height()-r.inkHeight)/2f)-r.inkTop;}
         void clearSelection(){start=end=-1;drag=0;bubbleAction=-1;copyBubble.setEmpty();invalidate();}
         void snapshot(){snapshot(ordered());}
-        void snapshot(List<Region> local){selectionOrder.clear();selectionOrder.addAll(local);offsets.clear();StringBuilder b=new StringBuilder();for(Region r:selectionOrder){if(b.length()>0)b.append('\n');offsets.put(r,b.length());b.append(r.translated);}selectionText=b.toString();}
+        void snapshot(List<Region> local){selectionOrder.clear();selectionOrder.addAll(local);offsets.clear();StringBuilder b=new StringBuilder();for(Region r:selectionOrder){if(b.length()>0)b.append('\n');offsets.put(r,b.length());b.append(r.translated);}selectionText=b.toString();characters.setText(selectionText);}
+        // Dragging past the other handle must leave one whole character, not one UTF-16 unit.
+        void moveSelectionHandle(int position){
+            if(drag==1){
+                int edge=Math.max(0,Math.min(position,end-1));
+                start=characters.isBoundary(edge)?edge:characters.preceding(edge);
+            }else if(drag==2){
+                int edge=Math.min(selectionText.length(),Math.max(start+1,position));
+                end=characters.isBoundary(edge)?edge:characters.following(edge);
+            }
+        }
         void snapshot(Region anchor){
             List<Region> all=ordered();List<RectF> geometry=new ArrayList<>(all.size());
             for(Region r:all){float height=Math.max(1,Math.min(r.box.height(),r.height));geometry.add(new RectF(r.box.left,r.box.top,r.box.right,r.box.top+height));}
@@ -697,7 +715,7 @@ public final class ScreenTranslator {
               if(drag==0)return true;
               if(newSelection && Math.hypot(e.getX()-downX,e.getY()-downY)<android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop())return true;
               newSelection=false;
-              Region target=nearest(x,y,false);if(target!=null){int pos=offsets.get(target)+offsetAt(target,x,y);if(drag==1)start=Math.max(0,Math.min(pos,end-1));else end=Math.min(selectionText.length(),Math.max(start+1,pos));invalidate();}return true;
+              Region target=nearest(x,y,false);if(target!=null){int pos=offsets.get(target)+offsetAt(target,x,y);moveSelectionHandle(pos);invalidate();}return true;
              case MotionEvent.ACTION_UP:
               if(pendingFullTranslation!=null){Region region=pendingFullTranslation;pendingFullTranslation=null;
                if(regions.contains(region)&&region.layout==null&&region.box.contains((int)x,(int)y)&&

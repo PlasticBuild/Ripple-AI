@@ -222,6 +222,39 @@ class LocalAutomaticModelTest {
         assertNull(LocalModelManager.resolveForTask(app, LocalModelTask.CHAT))
     }
 
+    @Test fun twoPackFusionCanRetryWithBalancedAfterBonsaiFailsButStillRequiresResources() = runBlocking<Unit> {
+        val installed = LocalModelCatalog.standardProfiles.associate { it.id to LocalModelFiles(it.id, "projector") }
+        val failed = setOf(LocalModelCatalog.bonsai2.id)
+        val candidates = requireNotNull(LocalModelManager.routedCandidates(installed, true, failed,
+            RustInferenceWorkerBackend.AUTOMATIC))
+        assertEquals(setOf("quality"), candidates.keys)
+        val healthy = LocalDeviceResources(4_000 * mib, false, true, 95, false, 0, true)
+        suspend fun admit(resources: LocalDeviceResources) = LocalFusionAdmission.choose(
+            candidates.keys, LocalModelTask.CHAT, resources, verifiedResidentProfileId = null,
+            preferredProfileId = LocalModelCatalog.bonsai2.id, preferSmallForText = false,
+            textNeed = LocalTextRequestNeed.COMPLEX, releaseIdle = null, readResources = { resources },
+            bonsaiPrimary = true, excludedProfileIds = failed)
+        assertEquals("quality", admit(healthy).choice?.profileId)
+        assertEquals(LocalModelAdmissionRejection.Reason.INSUFFICIENT_MEMORY,
+            admit(healthy.copy(availableBytes = 800 * mib)).rejection?.reason)
+        assertEquals(LocalModelAdmissionRejection.Reason.SEVERE_HEAT,
+            admit(healthy.copy(thermalStatus = android.os.PowerManager.THERMAL_STATUS_SEVERE)).rejection?.reason)
+    }
+
+    @Test fun fallbackCannotCountAnAbsentPrimaryOrReturnAnIncompatibleOrExcludedModel() {
+        val primary = LocalModelCatalog.bonsai2.id
+        val alternative = LocalModelCatalog.ultraQuality.id
+        val installed = listOf(primary, alternative).associateWith { LocalModelFiles(it, "projector") }
+        assertNull(LocalModelManager.routedCandidates(installed - primary, true, setOf(primary),
+            RustInferenceWorkerBackend.AUTOMATIC))
+        assertTrue(requireNotNull(LocalModelManager.routedCandidates(installed, true, setOf(primary),
+            RustInferenceWorkerBackend.CPU)).isEmpty())
+        assertTrue(requireNotNull(LocalModelManager.routedCandidates(installed, true, installed.keys,
+            RustInferenceWorkerBackend.AUTOMATIC)).isEmpty())
+        assertEquals(setOf(alternative), LocalModelManager.routedCandidates(installed, true, setOf(primary),
+            RustInferenceWorkerBackend.AUTOMATIC)?.keys)
+    }
+
     @Test fun fusionMissingPacksAndManualMissingSelectionHaveDifferentRequestLocalReasons() = runBlocking {
         installTinyFixture()
         LocalFusion.setEnabled(app, true)

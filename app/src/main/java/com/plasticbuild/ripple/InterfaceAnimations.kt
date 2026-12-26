@@ -49,7 +49,8 @@ object InterfaceAnimations {
 }
 
 /** Effective permission, not merely the saved switch. Functional navigation stays available. */
-val LocalInterfaceAnimations = staticCompositionLocalOf { false }
+// Focus, power and lifecycle changes should invalidate only motion consumers.
+val LocalInterfaceAnimations = compositionLocalOf { false }
 
 internal object InterfaceMotionPolicy {
     fun allowed(enabled: Boolean, resumed: Boolean, focused: Boolean, visible: Boolean,

@@ -95,6 +95,16 @@ object LocalModelManager {
             backend == RustInferenceWorkerBackend.AUTOMATIC) LocalModelCatalog.quality.id else null
     }
 
+    /** Fusion requires two installed packs, not two additional packs after a failed primary.
+     * Null means incomplete setup. An empty map means no allowed candidate for this request. */
+    internal fun routedCandidates(installed: Map<String, LocalModelFiles>, fusion: Boolean,
+        excludedProfileIds: Set<String>, requiredBackend: RustInferenceWorkerBackend?): Map<String, LocalModelFiles>? {
+        if (fusion && !LocalModelCatalog.fusionReady(installed.keys)) return null
+        if (excludedProfileIds.isEmpty() && requiredBackend == null) return installed
+        return installed.filterKeys { id -> id !in excludedProfileIds &&
+            (requiredBackend == null || supportsBackend(LocalModelCatalog.requireProfile(id), requiredBackend)) }
+    }
+
     /** A caller-owned reason describes this exact admission; ordinary nullable callers keep their API. */
     internal suspend fun resolveForTask(context: Context, task: LocalModelTask, preferSmallForText: Boolean = false,
         textNeed: LocalTextRequestNeed = LocalTextRequestNeed.EVERYDAY,
@@ -107,15 +117,15 @@ object LocalModelManager {
         val automatic = !fusion && automatic(context)
         val preferred = if (fusion) LocalFusion.preferredProfileId(context) else null
         val routing = fusion || automatic
-        val available = if (routing) profiles.filter { it.automaticEligible && (OptionalModelSettings.enabled(context) || LocalModelCatalog.defaultModel(it)) && it.id !in excludedProfileIds &&
-            (requiredBackend == null || supportsBackend(it, requiredBackend)) }.mapNotNull { profile ->
+        val showOptional = routing && OptionalModelSettings.enabled(context)
+        val installed = if (routing) profiles.filter { it.automaticEligible &&
+            (showOptional || LocalModelCatalog.defaultModel(it)) }.mapNotNull { profile ->
             currentCoroutineContext().ensureActive()
             installedModel(context, profile.id)?.let { profile.id to it }
         }.toMap() else emptyMap()
-        // Fusion needs at least two installed chat-and-photo packs; it never downloads one.
-        if (fusion && !LocalModelCatalog.fusionReady(available.keys)) {
+        val available = routedCandidates(installed, fusion, excludedProfileIds, requiredBackend) ?: run {
             onRejected?.invoke(LocalModelAdmissionRejection(LocalModelAdmissionRejection.Reason.FUSION_NEEDS_PACKS,
-                installedPacks = LocalModelCatalog.fusionCandidates.count { it.id in available }))
+                installedPacks = LocalModelCatalog.fusionCandidates.count { it.id in installed }))
             return@withContext null
         }
         val resident = if (routing && task == LocalModelTask.CHAT)
@@ -137,7 +147,7 @@ object LocalModelManager {
         currentCoroutineContext().ensureActive()
         if (routing && (LocalFusion.enabled(context) != fusion || (!fusion && LocalModelManager.automatic(context) != automatic) ||
             (fusion && LocalFusion.preferredProfileId(context) != preferred) ||
-            available.any { (id, files) -> installedModel(context, id) != files }))
+            installed.any { (id, files) -> installedModel(context, id) != files }))
             throw CancellationException("The selected Local AI models changed during admission. Try again.")
         val profile = if (routing) {
             if (chosen == null) {

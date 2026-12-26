@@ -144,6 +144,22 @@ public final class ThemeSupport {
     public static long composeGlassOutline(Context c) { return ((long)glassOutline(c)&0xffffffffL)<<32; }
     public static long composeGlassTop(Context c){return ((long)glassTop(c)&0xffffffffL)<<32;}
     public static long composeGlassBottom(Context c){return ((long)glassBottom(c)&0xffffffffL)<<32;}
+    /** Shared quiet action treatment for Copy and the selected translation panel. */
+    public static void textAction(android.widget.Button button, boolean primary) {
+        Context context=button.getContext();
+        int ink=text(context);
+        button.setTextColor(ink);
+        button.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));
+        android.graphics.drawable.GradientDrawable face=new android.graphics.drawable.GradientDrawable();
+        float radius=cornerRadius(context,16*context.getResources().getDisplayMetrics().density);
+        face.setCornerRadius(radius);
+        face.setColor(primary ? (accent(context)&0xffffff)|0x24000000 : 0);
+        android.graphics.drawable.GradientDrawable mask=new android.graphics.drawable.GradientDrawable();
+        mask.setCornerRadius(radius);
+        mask.setColor(android.graphics.Color.WHITE);
+        button.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf((ink&0xffffff)|0x24000000),face,mask));
+    }
     public static android.widget.Button menuButton(Context c,Runnable action){return new CloseButton(c,action,true);}
     public static long composeText(Configuration c){return ((long)(AppearancePreferences.isDark(app,isDarkConfiguration(c))?0xfff5f5f7:0xff18191c)&0xffffffffL)<<32;}
     public static android.graphics.drawable.GradientDrawable glassDrawable(Context c){

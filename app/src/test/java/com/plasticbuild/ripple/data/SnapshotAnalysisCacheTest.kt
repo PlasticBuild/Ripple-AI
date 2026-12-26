@@ -1,6 +1,9 @@
 package com.plasticbuild.ripple.data
 
 import android.graphics.Bitmap
+import com.plasticbuild.ripple.SnapshotAnalysis
+import com.plasticbuild.ripple.SnapshotAnalysisBlock
+import com.plasticbuild.ripple.SnapshotProgressReader
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -27,6 +30,34 @@ class SnapshotAnalysisCacheTest {
         .put("version", 1).put("snapshotId", snapshot.id).put("capturedAt", snapshot.capturedAt)
         .put("width", snapshot.width).put("height", snapshot.height).put("completedAt", time)
         .put("text", text).toString().toByteArray(Charsets.UTF_8)
+
+    @Test fun statusParsingDiscardsContentsAndSkipsMalformedRows() {
+        val reader = SnapshotProgressReader()
+        assertNull(reader.progressStatus("{}".toByteArray()))
+        val status = SnapshotAnalysis("photo", 1, 100, 100, 2, ocrStatus = "complete")
+        val original = status.copy(description = "private photo", notes = listOf("private note"),
+            blocks = listOf(SnapshotAnalysisBlock("private text", 0, 0, 10, 20, "private translation", "en")))
+        assertEquals(status, reader.progressStatus(original.json().toByteArray()))
+    }
+
+    @Test fun localProgressBatchesRejectExpiredTrashedAndTamperedRows() = runBlocking {
+        val directory = temporary.newFolder()
+        val store = SnapshotDiskStore(directory)
+        val items = List(3) { capture(store) }
+        val contents = items.map { json(it) }
+        items.forEachIndexed { i, snapshot -> store.writeAnalysis(snapshot, contents[i]) }
+        store.writeLibraryState(items[0].copy(deletedAt = now, libraryRevision = 1))
+        File(directory, SnapshotAnalysisCache.name(items[1].id, contents[1])).writeBytes(json(items[1], text = "edited"))
+        val rows = SnapshotStore.readAnalysisBatch(store, items, now)
+        assertNull(rows[0])
+        assertNull(rows[1])
+        assertArrayEquals(contents[2], rows[2])
+        assertNull(SnapshotStore.readAnalysisBatch(store, items, now + 365L * 86_400_000)[2])
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { SnapshotStore.readAnalysisBatch(store, List(9) { items[2] }, now) }
+        }
+        Unit
+    }
 
     @Test fun newerResultReplacesOnlyAnalysisAndRejectsStaleCompletion() {
         val directory = temporary.newFolder(); val store = SnapshotDiskStore(directory); val snapshot = capture(store)

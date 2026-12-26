@@ -12,8 +12,10 @@ import java.util.concurrent.*;
 
 /** Explicit translation-pack actions. SDK operations never run on the UI thread. */
 public final class LanguagePacks {
- private static final Object LOCK=new Object();
- private static final String REQUESTED="requested_models", REVISION="pack_revision";
+ private static final Object LOCK=OfflinePacks.LOCK;
+ private enum Operation { INSTALL, REDOWNLOAD, DELETE }
+ private static final String REQUESTED="requested_models";
+ static final String REVISION="pack_revision";
  private static String activeTag,activeAction;
  private static final Executor FINISH=command->{Thread t=new Thread(command,"circle-pack-finish");t.setDaemon(true);t.start();};
  private LanguagePacks(){}
@@ -31,11 +33,7 @@ public final class LanguagePacks {
   Set<TranslateRemoteModel> models=Tasks.await(RemoteModelManager.getInstance().getDownloadedModels(TranslateRemoteModel.class),20,TimeUnit.SECONDS);
   Set<String> installed=new HashSet<>();for(TranslateRemoteModel model:models)installed.add(model.getLanguage());
   // Completes an explicit download that finished after the previous process exited.
-  Set<String> requested=new HashSet<>(OfflinePacks.preferences(app).getStringSet(REQUESTED,Collections.<String>emptySet()));
-  for(String tag:requested)if(installed.contains(tag)){
-   synchronized(LOCK){if(tag.equals(activeTag))continue;}
-   OfflinePacks.setUserRemoved(app,tag,false);setRequested(app,tag,false);
-  }
+  reconcileDownloaded(app,installed);
   Set<String> tags=new LinkedHashSet<>();for(String tag:TranslateLanguage.getAllLanguages()){
    String language=TranslateLanguage.fromLanguageTag(tag);if(language!=null && !TranslateLanguage.ENGLISH.equals(language))tags.add(language);
   }
@@ -44,34 +42,60 @@ public final class LanguagePacks {
   return Collections.unmodifiableList(packs);
  }
 
- public static boolean delete(Context c,String tag){return begin(c,tag,false);}
- public static boolean redownload(Context c,String tag){return begin(c,tag,true);}
- private static boolean begin(Context caller,String tag,boolean download){
+ // An Android download can finish after we have already shown a failure. Only
+ // retire explicit requests confirmed by the SDK. Preserve deletion errors and
+ // declined downloads, and never race a newer operation for the same language.
+ static void reconcileDownloaded(Context app,Set<String> installed) {
+  synchronized(LOCK){
+   SharedPreferences prefs=OfflinePacks.preferences(app);
+   Set<String> requested=new HashSet<>(prefs.getStringSet(REQUESTED,Collections.<String>emptySet()));
+   for(String tag:requested)if(installed.contains(tag) && !tag.equals(activeTag)){
+    OfflinePacks.setUserRemoved(app,tag,false);
+    setRequested(app,tag,false);
+    prefs.edit().remove("pack_error_"+tag).apply();
+   }
+  }
+ }
+ public static boolean install(Context c,String tag){return begin(c,tag,Operation.INSTALL);}
+ public static boolean delete(Context c,String tag){return begin(c,tag,Operation.DELETE);}
+ public static boolean redownload(Context c,String tag){return begin(c,tag,Operation.REDOWNLOAD);}
+ private static boolean begin(Context caller,String tag,Operation operation){
   String language=TranslateLanguage.fromLanguageTag(tag);
   if(language==null || TranslateLanguage.ENGLISH.equals(language))return false;
   final Context app=caller.getApplicationContext();
   synchronized(LOCK){
-   if(activeTag!=null || !OfflinePacks.ready(app))return false;
-   activeTag=language;activeAction=download?"Downloading on Wi-Fi…":"Deleting…";
+   if(activeTag!=null || !OfflinePacks.individualActionAllowed())return false;
+   if(operation!=Operation.INSTALL && !OfflinePacks.ready(app))return false;
+   activeTag=language;activeAction=operation==Operation.DELETE?"Deleting…":"Downloading on Wi-Fi…";
    OfflinePacks.preferences(app).edit().putString("pack_error_"+language,"").apply();changed(app);
-   Thread worker=new Thread(()->operate(app,language,download),"circle-language-pack");worker.setDaemon(true);
+   Thread worker=new Thread(()->operate(app,language,operation),"circle-language-pack");worker.setDaemon(true);
    try{worker.start();}catch(RuntimeException e){finish(app,language,e);return false;}
    return true;
   }
  }
 
- private static void operate(Context app,String tag,boolean download){
+ private static void operate(Context app,String tag,Operation operation){
   boolean previouslyRemoved=OfflinePacks.isUserRemoved(app,tag),deleted=false;
   try{
    // Never destroy a usable pack before finding out that redownload is offline.
-   if(download && !wifi(app))throw new IllegalStateException("Connect to Wi-Fi to redownload this pack.");
+   if(operation!=Operation.DELETE && !wifi(app))throw new IllegalStateException("Connect to Wi-Fi to download this pack.");
    TranslationEngine.initialize(app);
    TranslateRemoteModel model=new TranslateRemoteModel.Builder(tag).build();RemoteModelManager manager=RemoteModelManager.getInstance();
-   OfflinePacks.setUserRemoved(app,tag,true);
-   Tasks.await(manager.deleteDownloadedModel(model),30,TimeUnit.SECONDS);
-   if(Tasks.await(manager.isModelDownloaded(model),20,TimeUnit.SECONDS))throw new IllegalStateException("This pack could not be deleted. Try again.");
-   deleted=true;
-   if(!download){setRequested(app,tag,false);finish(app,tag,null);return;}
+   // A list row may be stale if translation installed the model in the meantime.
+   // A plain Download never enters the destructive repair path.
+   boolean installed=Tasks.await(manager.isModelDownloaded(model),20,TimeUnit.SECONDS);
+   if(operation==Operation.INSTALL && installed){
+    OfflinePacks.setUserRemoved(app,tag,false);setRequested(app,tag,false);finish(app,tag,null);return;
+   }
+   if(operation==Operation.DELETE || (operation==Operation.REDOWNLOAD && installed)){
+    OfflinePacks.setUserRemoved(app,tag,true);
+    if(installed){
+     Tasks.await(manager.deleteDownloadedModel(model),30,TimeUnit.SECONDS);
+     if(Tasks.await(manager.isModelDownloaded(model),20,TimeUnit.SECONDS))throw new IllegalStateException("This pack could not be deleted. Try again.");
+    }
+    deleted=true;
+    if(operation==Operation.DELETE){setRequested(app,tag,false);finish(app,tag,null);return;}
+   }
    setRequested(app,tag,true);
    Task<Void> task=manager.download(model,new DownloadConditions.Builder().requireWifi().build());
    // Keep the action busy until the SDK task completes, even if Wi-Fi disappears.
@@ -85,21 +109,45 @@ public final class LanguagePacks {
     }catch(Exception e){failure=e;if(e instanceof InterruptedException)Thread.currentThread().interrupt();}
     finish(app,tag,failure);
    });
+   // The existing worker waits for one milestone only. Never poll, interrupt
+   // the download, or release its ownership before the completion callback.
+   try { Tasks.await(task,12,TimeUnit.SECONDS); }
+   catch(TimeoutException slow) {
+    if(!task.isComplete() && TranslationEngine.pausedPack(app,tag,"en",false)!=null)
+     reportDelayed(app,tag,task);
+   } catch(InterruptedException interrupted){Thread.currentThread().interrupt();}
+   catch(ExecutionException | RuntimeException ignored){ /* completion listener owns failures */ }
   }catch(Exception e){
    if(e instanceof InterruptedException)Thread.currentThread().interrupt();
-   if(!deleted)OfflinePacks.setUserRemoved(app,tag,previouslyRemoved);
+   if(!deleted && operation!=Operation.INSTALL)OfflinePacks.setUserRemoved(app,tag,previouslyRemoved);
    finish(app,tag,e);
+  }
+ }
+
+ static void reportDelayed(Context app,String tag,Task<Void> task) {
+  synchronized(LOCK){
+   if(task.isComplete() || !tag.equals(activeTag))return;
+   activeAction="Download delayed. Check Wi-Fi. You can close this screen while Android retries.";
+   changed(app);
   }
  }
 
  private static void finish(Context app,String tag,Exception failure){
   synchronized(LOCK){
    if(failure!=null)OfflinePacks.preferences(app).edit().putString("pack_error_"+tag,message(failure)).apply();
-   if(tag.equals(activeTag)){activeTag=null;activeAction=null;}
+   if(tag.equals(activeTag)){activeTag=null;activeAction=null;OfflinePacks.individualActionFinished(app);}
    changed(app);
   }
  }
- static String message(Throwable e){for(int i=0;i<8 && e.getCause()!=null;i++)e=e.getCause();String s=e.getMessage();if(s==null || s.trim().isEmpty())s=e.getClass().getSimpleName();return s.length()>160?s.substring(0,160):s;}
+ static String message(Throwable e){
+  for(int i=0;i<8 && e.getCause()!=null;i++)e=e.getCause();
+  String s=e.getMessage();
+  if("No existing model file".equalsIgnoreCase(s))
+   return "The language pack did not download. Check Wi-Fi and try again.";
+  if(e instanceof TimeoutException)return "The language pack is taking too long. Check Wi-Fi and try again.";
+  if(s==null || s.trim().isEmpty())s=e.getClass().getSimpleName();
+  return s.length()>160?s.substring(0,160):s;
+ }
  private static void changed(Context app){SharedPreferences p=OfflinePacks.preferences(app);p.edit().putInt(REVISION,p.getInt(REVISION,0)+1).apply();}
  private static void setRequested(Context app,String tag,boolean requested){
   synchronized(LOCK){SharedPreferences p=OfflinePacks.preferences(app);Set<String> tags=new HashSet<>(p.getStringSet(REQUESTED,Collections.<String>emptySet()));if(requested?tags.add(tag):tags.remove(tag))p.edit().putStringSet(REQUESTED,tags).apply();}

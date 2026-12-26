@@ -52,11 +52,16 @@ class SelectedTextSearchInstrumentedTest {
             synchronized(names){names+=name};return base.getSharedPreferences(prefix+name,mode)
         }
     }
+    // Capture conversations have separate owners from the standalone Lumo website.
+    private val sessionsField = LumoSupport::class.java.getDeclaredField("sessions").apply { isAccessible = true }
+    @Suppress("UNCHECKED_CAST")
+    private fun latestLumo() = (sessionsField.get(null) as Map<String,LumoConversation>).entries
+        .lastOrNull { it.value.provider == ChatProvider.LUMO }
     private val visible=mutableStateOf(true)
     private var root:View?=null
     private var receiver:ActivityScenario<SelectedTextSearchActivity>?=null
     private lateinit var image:Bitmap
-    private val selected="sakalı test etmek & 中文\nselected reference words"
+    private val selected="sakalÄ± test etmek & ä¸­æ–‡\nselected reference words"
     private val report=JSONObject().put("passed",false).put("providerInferenceRequested",false)
         .put("limitations","Synthetic pixels and isolated preferences; actual CTS/Share UI. No real model or public search provider response is measured.")
 
@@ -92,21 +97,21 @@ class SelectedTextSearchInstrumentedTest {
         assertAgentAvailable("TinEye", false)
         listOf("Google").forEach { name ->
             chooseAgent(name)
-            compose.onNodeWithText("Send to $name").assertIsDisplayed()
+            compose.onNodeWithText("Send to ${EngineSupport.label(name)}").assertIsDisplayed()
             compose.onNodeWithText(selected).assertIsDisplayed()
             assertNoBrowsers()
         }
         chooseAgent("Lumo")
         compose.waitUntil(10_000) {
-            var staged=false;compose.runOnIdle{staged=LumoSupport.conversation(LumoSupport.currentUrl())?.draft==selected};staged
+            var staged=false;compose.runOnIdle{staged=latestLumo()?.value?.draft==selected};staged
         }
         compose.onNode(hasSetTextAction()).assertTextEquals(selected)
         compose.runOnIdle {
-            val chat=requireNotNull(LumoSupport.conversation(LumoSupport.currentUrl()))
+            val chat=requireNotNull(latestLumo()?.value)
             assertTrue(chat.messages.isEmpty());assertTrue(chat.stagedAttachments.isEmpty());assertEquals(0,chat.submitted)
             report.put("lumoDraftExact",chat.draft==selected).put("implicitImageCount",0)
         }
-        chooseAgent("Ask Brave")
+        chooseAgent("Brave AI")
         compose.onNode(hasSetTextAction()).assertTextEquals(selected)
         assertNoBrowsers()
         chooseAgent("Local AI")
@@ -114,26 +119,26 @@ class SelectedTextSearchInstrumentedTest {
         compose.onNodeWithText("Set up Local AI").assertIsDisplayed()
         compose.onNodeWithText("Model settings").assertIsDisplayed()
         assertNoBrowsers();assertSharedImageHostingAbsent()
-        report.put("engines",org.json.JSONArray(listOf("Google","Ask Brave","Lumo","Local AI"))).put("fusionOff",true)
+        report.put("engines",org.json.JSONArray(listOf("Google","Brave AI","Lumo","Local AI"))).put("fusionOff",true)
     }
 
     @Test fun newTextSelectionReplacesPreparedQueriesAndImageSelectionKeepsRetiredEnginesAbsent()=record {
         route("Google",selected)
-        val next="SECOND selection & café"
+        val next="SECOND selection & cafÃ©"
         route("Google",next)
         compose.onNodeWithText(next).assertIsDisplayed()
         chooseAgent("Google")
         compose.onNodeWithText(next).assertIsDisplayed()
         compose.onNodeWithText(selected).assertDoesNotExist()
         chooseAgent("Lumo")
-        compose.waitUntil(10_000){var exact=false;compose.runOnIdle{exact=LumoSupport.conversation(LumoSupport.currentUrl())?.draft==next};exact}
+        compose.waitUntil(10_000){var exact=false;compose.runOnIdle{exact=latestLumo()?.value?.draft==next};exact}
         compose.onNode(hasSetTextAction()).assertTextEquals(next)
         compose.onNodeWithContentDescription("Collapse results").performClick()
         compose.onNodeWithText("Fullscreen").performClick()
         assertAgentAvailable("TinEye", false)
-        compose.waitUntil(10_000){var attached=false;compose.runOnIdle{attached=LumoSupport.conversation(LumoSupport.imageUrl())?.stagedAttachments?.sumOf{it.images.size}==1};attached}
+        compose.waitUntil(10_000){var attached=false;compose.runOnIdle{attached=latestLumo()?.value?.stagedAttachments?.sumOf{it.images.size}==1};attached}
         compose.runOnIdle {
-            val chat=requireNotNull(LumoSupport.conversation(LumoSupport.imageUrl()))
+            val chat=requireNotNull(latestLumo()?.value)
             assertEquals(1,chat.stagedAttachments.sumOf{it.images.size});assertEquals(0,chat.submitted)
         }
         assertSharedImageHostingAbsent();report.put("replacementSelectionExact",true).put("explicitImageCount",1).put("retiredTinEyeAbsentForPhoto",true)
@@ -146,7 +151,7 @@ class SelectedTextSearchInstrumentedTest {
         compose.onNodeWithTag("shared-text-preview").assertTextEquals(selected).assertIsDisplayed()
         compose.onNodeWithTag("shared-text-engine-TinEye").assertDoesNotExist()
         assertSharedImageHostingAbsent()
-        assertNull(LumoSupport.conversation(LumoSupport.currentUrl()))
+        assertNull(latestLumo()?.value)
         report.put("sharedPreviewExact",true).put("submittedBeforeChoice",0)
     }
 
@@ -156,19 +161,19 @@ class SelectedTextSearchInstrumentedTest {
         compose.onNode(hasSetTextAction()).assertTextEquals(selected)
         var previous:String?=null
         compose.runOnIdle {
-            previous=LumoSupport.currentUrl()
+            previous=requireNotNull(latestLumo()).key
             repeat(3){LumoSupport.prepareLocalDraft(app)}
             assertNull(LumoSupport.conversation(requireNotNull(previous)))
         }
         compose.waitForIdle();assertNoBrowsers()
-        for(engine in listOf("Lumo","Ask Brave")) {
+        for(engine in listOf("Lumo","Brave AI")) {
             chooseAgent(engine)
             compose.onNode(hasSetTextAction()).assertTextEquals(selected)
             assertNoBrowsers()
         }
         compose.runOnIdle {
-            assertNotEquals(previous,LumoSupport.currentUrl())
-            val recreated=requireNotNull(LumoSupport.conversation(LumoSupport.currentUrl()))
+            assertNotEquals(previous,latestLumo()?.key)
+            val recreated=requireNotNull(latestLumo()?.value)
             assertEquals(ChatProvider.LUMO,recreated.provider);assertTrue(recreated.manualOnline)
             assertEquals(selected,recreated.draft);assertTrue(recreated.messages.isEmpty())
             assertTrue(recreated.stagedAttachments.isEmpty());assertEquals(0,recreated.submitted)
@@ -187,15 +192,15 @@ class SelectedTextSearchInstrumentedTest {
         route("Lumo",selected)
         compose.onNode(hasSetTextAction()).assertTextEquals(selected)
         compose.runOnIdle {
-            val source=requireNotNull(LumoSupport.conversation(LumoSupport.currentUrl()))
+            val source=requireNotNull(latestLumo()?.value)
             source.messages+=LumoMessage("user","Synthetic submitted follow-up")
             source.messages+=LumoMessage("assistant","Synthetic answer belonging only to the source")
         }
-        chooseAgent("Ask Brave")
-        compose.onNodeWithText("Switch to Ask Brave?").assertIsDisplayed()
+        chooseAgent("Brave AI")
+        compose.onNodeWithText("Switch to Brave AI?").assertIsDisplayed()
         compose.onNodeWithContentDescription("Slide right to continue chat").assertIsDisplayed()
         compose.onNodeWithText("New chat",useUnmergedTree=true).performClick()
-        compose.waitUntil(10_000){compose.onAllNodesWithText("Switch to Ask Brave?").fetchSemanticsNodes().isEmpty()}
+        compose.waitUntil(10_000){compose.onAllNodesWithText("Switch to Brave AI?").fetchSemanticsNodes().isEmpty()}
         compose.onNode(hasSetTextAction()).assertTextEquals(selected)
         compose.onNodeWithText("Synthetic submitted follow-up").assertDoesNotExist()
         compose.onNodeWithText("Synthetic answer belonging only to the source").assertDoesNotExist()
@@ -236,7 +241,7 @@ class SelectedTextSearchInstrumentedTest {
             val name="ripple128-selected-text-${testName.methodName}"
             var screenshotName:String?=null
             runCatching {
-                InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let{bitmap->
+                if (InstrumentationRegistry.getArguments().getString("captureTestScreen") == "true") InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let{bitmap->
                     try { File(external,"$name.png").outputStream().use{output->bitmap.compress(Bitmap.CompressFormat.PNG,100,output)};screenshotName="$name.png" }
                     finally { bitmap.recycle() }
                 }

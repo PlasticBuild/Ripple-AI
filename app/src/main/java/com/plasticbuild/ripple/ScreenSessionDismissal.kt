@@ -63,6 +63,6 @@ internal class ScreenSessionDismissal(
             context.getSystemService(PowerManager::class.java)?.isInteractive != false
         @JvmStatic internal fun locked(context: Context): Boolean =
             context.getSystemService(KeyguardManager::class.java)?.let { it.isDeviceLocked || it.isKeyguardLocked } == true
-        @JvmStatic internal fun captureAllowed(context: Context): Boolean = interactive(context) && !locked(context)
+        @JvmStatic fun captureAllowed(context: Context): Boolean = interactive(context) && !locked(context)
     }
 }

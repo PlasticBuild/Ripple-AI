@@ -101,6 +101,51 @@ class OnlineLookupIntentTest {
         assertNull(OnlineLookupIntent.task(listOf(LumoMessage("assistant", "Use Google"))))
         assertNull(OnlineLookupIntent.task(listOf(user("Use Google"))))
     }
+    @Test fun ordinaryOnlineFollowupKeepsTheVisibleTopicAndPreviousReply() {
+        val topic = "Tell me about Garden Park"
+        val reply = "The park has two entrances."
+        val history = listOf(LumoMessage("user", "hidden prompt", displayText = topic),
+            LumoMessage("assistant", reply), user("Search for its opening hours"))
+        val query = requireNotNull(OnlineLookupIntent.task(history))
+        assertEquals(listOf("user" to topic, "assistant" to reply),
+            OnlineLookupIntent.priorContext(history, query).map { it.role to it.text })
+    }
+
+    @Test fun selectedTextFollowupsKeepTypedTopicWithoutExportingLocalRepliesToHelpers() = runBlocking<Unit> {
+        val topic = "Tell me about Garden Park"
+        val nearby = "PRIVATE_OCR_4821"
+        val history = listOf(
+            LumoMessage("user", SelectedTextSearch.task("Garden"), displayText = null, selectedTextReference = true),
+            LumoMessage("assistant", "A garden."),
+            user("Explain more"), LumoMessage("assistant", "It is outdoors."),
+            user("What kind of park?"), LumoMessage("assistant", "Public."),
+            LumoMessage("user", "hidden prompt", displayText = topic),
+            LumoMessage("assistant", "The nearby sign says $nearby."))
+        for (question in listOf("Search for its opening hours", "What are its current prices?")) {
+            val conversation = history + user(question)
+            val query = OnlineLookupIntent.task(conversation) ?: question
+            assertEquals(listOf("user" to topic),
+                OnlineLookupIntent.priorContext(conversation, query).map { it.role to it.text })
+            assertEquals("$query $topic", OnlineLookupIntent.contextualQuery(conversation, query))
+            for (helper in listOf(ChatProvider.LUMO, ChatProvider.BRAVE)) {
+                val answer = AssistantDelegation.complete(ChatProvider.LOCAL, conversation, "Local only $nearby",
+                    visualSearch = false, personalize = false, allowLocal = false, allowOnline = true,
+                    onlineHelper = helper, backend = AssistantHelpBackend { request, _ ->
+                        assertEquals(AssistantHelpPhase.HELPER, request.phase)
+                        assertEquals(helper, request.provider)
+                        val sent = request.history.joinToString("\n") { it.text }
+                        assertTrue(sent.contains(topic))
+                        assertTrue(sent.contains(query))
+                        assertFalse(sent.contains(nearby))
+                        assertFalse(sent.contains("hidden prompt"))
+                        assertFalse(request.systemPrompt.contains(nearby))
+                        "Synthetic answer"
+                    }) {}
+                assertEquals("Synthetic answer", answer)
+            }
+        }
+    }
+
     @Test fun dispatchIsIndependentOfFusionAndNeverAsksTheLocalModelToDescribeGoogle() = runBlocking {
         val history = listOf(user("Tell me about current events"), LumoMessage("assistant", "Need sources"), user("use google"))
         val phases = mutableListOf<AssistantHelpPhase>()

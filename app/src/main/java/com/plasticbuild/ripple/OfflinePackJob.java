@@ -35,9 +35,12 @@ public final class OfflinePackJob extends JobService implements SharedPreference
             // Replace older broad UNMETERED jobs once; otherwise opening the app
             // must not reset Android's setup backoff or schedule another worker.
             if (existing != null && wifi.equals(existing.getRequiredNetwork())
-                && existing.isRequireBatteryNotLow()) return;
+                && existing.isRequireBatteryNotLow() && existing.isRequireCharging()) return;
             JobInfo job = new JobInfo.Builder(JOB_ID, new ComponentName(app, OfflinePackJob.class))
                 .setRequiredNetwork(wifi)
+                // The complete library is large. TranslationEngine still fetches an
+                // individual requested pair immediately, independent of this job.
+                .setRequiresCharging(true)
                 .setRequiresBatteryNotLow(true)
                 .setPersisted(true)
                 .setBackoffCriteria(300000L, JobInfo.BACKOFF_POLICY_EXPONENTIAL)

@@ -82,10 +82,12 @@ final class TranslationRegionCorrection {
             try {
                 check(ticket);TranslationEngine.initialize(app);
                 String text=rescanOnly?rescan(app,ticket):edited;check(ticket);
-                String language=ticket.source;
+                LocalTranslationText selection=new LocalTranslationText(text);
+                String language=selection.hasWords()?ticket.source:ticket.target;
                 if("auto".equals(language)){
                     LanguageIdentifier identifier=LanguageIdentification.getClient(new LanguageIdentificationOptions.Builder().setConfidenceThreshold(0.01f).build());TranslationEngine.TaskLease lifetime=new TranslationEngine.TaskLease(null,identifier::close);
-                    try{language=TranslationLanguages.resolve(Tasks.await(lifetime.track(identifier.identifyPossibleLanguages(text)),20,TimeUnit.SECONDS),text);}finally{lifetime.closeAndAwait();}
+                    String sample=selection.detectionText();
+                    try{language=TranslationLanguages.resolve(Tasks.await(lifetime.track(identifier.identifyPossibleLanguages(sample)),20,TimeUnit.SECONDS),sample);}finally{lifetime.closeAndAwait();}
                 }
                 check(ticket);language=TranslateLanguage.fromLanguageTag(language);
                 if(language==null)throw new IllegalStateException("Choose an input language, then try this region again.");
@@ -93,7 +95,7 @@ final class TranslationRegionCorrection {
                 if(!language.equals(ticket.target)){
                     Translator client=TranslationEngine.prepare(app,language,ticket.target,message->progress(owner,ticket,message));
                     TranslationEngine.TaskLease lifetime=new TranslationEngine.TaskLease(null,client::close);
-                    try{check(ticket);answer=Tasks.await(lifetime.track(client.translate(ScreenTranslationPlan.translationText(text))),30,TimeUnit.SECONDS);}finally{lifetime.closeAndAwait();}
+                    try{check(ticket);answer=TranslationEngine.translate(selection,client,lifetime,30);}finally{lifetime.closeAndAwait();}
                 }
                 check(ticket);if(answer==null||answer.trim().isEmpty())throw new IllegalStateException("No translation was returned. Your existing region is unchanged.");
                 result=new ScreenTranslator.Region(ticket.selected);result.original=text;result.words.clear();result.diagnostics=null;result.translated=answer;result.language=language;

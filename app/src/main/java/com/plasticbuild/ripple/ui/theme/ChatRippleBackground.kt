@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import kotlinx.coroutines.delay
 import com.plasticbuild.ripple.LocalInterfaceAnimations
 import com.plasticbuild.ripple.LocalInterfaceTheme
 import com.plasticbuild.ripple.ThemeStyle
@@ -29,16 +28,9 @@ fun ChatRippleBackground(modifier: Modifier = Modifier, active: Boolean) {
     val allowed = active && LocalInterfaceAnimations.current
     val phase = remember { mutableFloatStateOf(0f) }
     val colors = MaterialTheme.colorScheme
-    LaunchedEffect(allowed, style) {
-        val period = when (style) {
-            ThemeStyle.CLASSIC, ThemeStyle.GRAPHITE, ThemeStyle.PAPER, ThemeStyle.STUDIO -> 16_000L
-            ThemeStyle.PRISMATIC -> 24_000L
-            ThemeStyle.MINERAL -> 40_000L
-        }
-        runInterfaceMotion(allowed, period, phase.floatValue,
-            frame = { withFrameNanos { it } }, pause = { delay(INTERFACE_FRAME_DELAY_MS) }) { phase.floatValue = it }
-    }
-    Box(modifier.clearAndSetSemantics { }.drawWithCache {
+    val period = if (style == ThemeStyle.PRISMATIC) 24_000L else 40_000L
+    val backdrop = modifier.clearAndSetSemantics { }.backgroundMotion(allowed, style, period, phase)
+    Box(backdrop.drawWithCache {
         val wash = Brush.radialGradient(listOf(colors.primary.copy(alpha = .10f), colors.tertiary.copy(alpha = .035f),
             colors.primary.copy(alpha = 0f)), radius = size.maxDimension * .8f)
         // Wide, very faint layers diffuse each rim; the center never becomes a

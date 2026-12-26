@@ -35,7 +35,8 @@ internal object WakeWordPreferences {
     fun setForeground(context: Context, value: Boolean) { prefs(context).edit().putBoolean(FOREGROUND, value).apply() }
     fun setBackground(context: Context, value: Boolean) { prefs(context).edit().putBoolean(BACKGROUND, value).apply() }
     fun disable(context: Context) { prefs(context).edit().putBoolean(FOREGROUND, false).putBoolean(BACKGROUND, false).apply() }
-    fun relevant(key: String?) = key == FOREGROUND || key == BACKGROUND
+    // Android also delivers a null key when the entire preferences file is cleared.
+    fun relevant(key: String?) = key == null || key == FOREGROUND || key == BACKGROUND
 }
 
 internal data class WakeWordUiState(val listening: Boolean = false, val status: String = "Hey Ripple is off")
@@ -67,6 +68,7 @@ internal object WakeWordRuntime {
         }
     }
     private val foregroundChanged = Runnable { reconcile() }
+    private val preferencesUpdated = Runnable { reconcile() }
 
     fun initialize(context: Context) {
         if (Looper.myLooper() != Looper.getMainLooper()) { main.post { initialize(context.applicationContext) }; return }
@@ -77,24 +79,21 @@ internal object WakeWordRuntime {
             override fun onActivityResumed(activity: Activity) {
                 resumed.add(activity)
                 visible = resumed.isNotEmpty()
-                main.removeCallbacks(foregroundChanged)
                 reconcile()
             }
-            override fun onActivityPaused(activity: Activity) {
-                resumed.remove(activity)
-                visible = resumed.isNotEmpty()
-                // Re-evaluate capture immediately; delay service stop briefly for an activity handover.
-                listeningService?.get()?.refreshEligibility()
-                main.removeCallbacks(foregroundChanged)
+            private fun leave(activity: Activity) {
+                // A pause is normally followed by destroy. Only the last resumed
+                // activity leaving changes visibility, including in split screen.
+                if (!resumed.remove(activity) || resumed.isNotEmpty()) return
+                visible = false
+                val service = listeningService?.get()
+                if (service == null && !startPending) return
+                // Re-evaluate capture now. Only defer the service stop for a handover.
+                service?.refreshEligibility()
                 main.postDelayed(foregroundChanged, 300L)
             }
-            override fun onActivityDestroyed(activity: Activity) {
-                resumed.remove(activity)
-                visible = resumed.isNotEmpty()
-                listeningService?.get()?.refreshEligibility()
-                main.removeCallbacks(foregroundChanged)
-                main.postDelayed(foregroundChanged, 300L)
-            }
+            override fun onActivityPaused(activity: Activity) = leave(activity)
+            override fun onActivityDestroyed(activity: Activity) = leave(activity)
             override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
             override fun onActivityStarted(activity: Activity) = Unit
             override fun onActivityStopped(activity: Activity) = Unit
@@ -102,7 +101,10 @@ internal object WakeWordRuntime {
         })
         val preferences = app.getSharedPreferences("circle_custom", Context.MODE_PRIVATE)
         prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (WakeWordPreferences.relevant(key)) main.post { reconcile() }
+            if (WakeWordPreferences.relevant(key)) {
+                main.removeCallbacks(preferencesUpdated)
+                main.post(preferencesUpdated)
+            }
         }.also(preferences::registerOnSharedPreferenceChangeListener)
     }
 
@@ -156,7 +158,7 @@ internal object WakeWordRuntime {
         VoiceInteractionService.isActiveService(context, ComponentName(context, RippleVoiceService::class.java))
     }.getOrDefault(false)
 
-    fun backgroundAssistantReady(context: Context) = defaultAssistant(context) && voiceService?.get() != null
+    fun backgroundAssistantReady(context: Context) = voiceService?.get() != null && defaultAssistant(context)
     fun microphoneAllowed(context: Context) = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     fun notificationsAllowed(context: Context) =
         (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
@@ -226,6 +228,10 @@ internal object WakeWordRuntime {
 
     private fun reconcile() {
         val app = application ?: return
+        // Read the current settings once, including an explicit UI change which
+        // may have also queued both preference keys and a lifecycle callback.
+        main.removeCallbacks(foregroundChanged)
+        main.removeCallbacks(preferencesUpdated)
         val foreground = WakeWordPreferences.foreground(app)
         val background = WakeWordPreferences.background(app)
         val keepRunning = (visible && (foreground || background)) || (background && defaultAssistant(app))

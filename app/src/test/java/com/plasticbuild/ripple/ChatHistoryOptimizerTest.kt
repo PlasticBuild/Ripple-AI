@@ -22,6 +22,36 @@ import android.content.ComponentName
 @Config(sdk = [35], shadows = [HostAtomicFile::class])
 class ChatHistoryOptimizerTest {
     private val app get() = RuntimeEnvironment.getApplication()
+    @Test fun compressionDoesNotDelayOrRetireTheUsersWarmModel() = runBlocking {
+        val use = ChatHistoryOptimizer.ModelUse(settle = { error("Idle pass cannot wait") },
+            release = { error("No model was requested") })
+        use.finish()
+    }
+
+    @Test fun multipleGenerationsShareOneWaitAndReleaseOnce() = runBlocking {
+        var waits = 0
+        var releases = 0
+        var checks = 0
+        val use = ChatHistoryOptimizer.ModelUse({ waits++ }, { releases++ })
+        repeat(3) { use.beforeGeneration { checks++ } }
+        assertEquals(1, waits)
+        assertEquals(4, checks)
+        use.finish()
+        use.finish()
+        assertEquals(1, releases)
+    }
+
+    @Test fun wakingDuringSettlingDoesNotRetireAnUnrelatedModel() = runBlocking {
+        var eligible = true
+        val use = ChatHistoryOptimizer.ModelUse({ eligible = false }, { error("Did not reach the model") })
+        try {
+            use.beforeGeneration { if (!eligible) throw kotlinx.coroutines.CancellationException("Screen on") }
+            fail("Must recheck after settling")
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            assertFalse(eligible)
+        } finally { use.finish() }
+    }
+
     private fun history() = (0 until 12).map { index ->
         LumoMessage(if (index % 2 == 0) "user" else "assistant",
             "Turn $index: Turkish İstanbul, explicit request and unresolved decision. ".repeat(10), id = "turn-$index")
@@ -146,6 +176,20 @@ class ChatHistoryOptimizerTest {
         assertSame(source[0], compact.single { it.id == source[0].id })
         assertEquals(source.flatMap { it.attachments }, compact.flatMap { it.attachments })
         assertEquals(12, source.size) // UI history is untouched.
+    }
+    @Test fun compressedSelectionKeepsItsPrivacyMarkerWithoutMarkingOrdinaryChats() {
+        val ordinary = history()
+        assertFalse(SelectedTextSearch.isReference(ChatContextSummary.apply(ordinary, cache(ordinary)).first()))
+        val selected = ordinary.toMutableList().apply {
+            this[0] = first().copy(selectedTextReference = true)
+        }
+        val compact = ChatContextSummary.apply(selected, cache(selected))
+        assertTrue(compact.size < selected.size)
+        assertTrue(SelectedTextSearch.isReference(compact.first()))
+        val modelHistory = SelectedTextSearch.modelHistory(compact)
+        assertNull(modelHistory.first().displayText)
+        assertEquals(compact.first().text, modelHistory.first().text)
+        assertEquals(selected.takeLast(8), compact.takeLast(8))
     }
     @Test fun changedTextOrPhotoInvalidatesCachedSummary() {
         val original = history()

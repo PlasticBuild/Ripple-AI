@@ -65,4 +65,19 @@ class AutomaticHelpDecisionPolicyTest {
                 AutomaticHelpDecisionPolicy.websitePurpose(phase))
         }
     }
+
+    @Test fun routingAdapterPreservesHelperRolesAndVisualExclusionsForAutomaticAndFusion() {
+        for (mode in listOf(AutomaticModelMode.AUTOMATIC, AutomaticModelMode.FUSION)) {
+            val helper = decision.copy(mode = mode, role = AutomaticRequestRole.HELPER)
+            val routed = route(helper, phase = AssistantHelpPhase.HELPER)
+            assertSame(helper, routed)
+            assertEquals(3, routed.role.wireCode)
+            val visual = decision.copy(mode = mode, visual = true)
+            val prepared = route(visual)
+            assertEquals(mode, prepared.mode)
+            assertEquals(15, prepared.wireFlags())
+            assertEquals(if (mode == AutomaticModelMode.AUTOMATIC) AutomaticRequestRole.PRIMARY_ANSWER
+                else AutomaticRequestRole.INTERNAL_DECISION, prepared.role)
+        }
+    }
 }

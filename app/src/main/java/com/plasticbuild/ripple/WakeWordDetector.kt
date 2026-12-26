@@ -9,6 +9,8 @@ import android.media.MediaRecorder
 import android.os.Process
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ExecutorService
@@ -43,11 +45,13 @@ internal class WakeWordDetector(
     private val deadlines: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor { task ->
         Thread(task, "ripple-wake-cancel").apply { isDaemon = true }
     },
+    private val delivery: Executor = Executor { it.run() },
 ) : AutoCloseable {
     private val generation = AtomicInteger()
     private val requested = AtomicBoolean()
     private val closed = AtomicBoolean()
     private val budget = WakeWordBudget()
+    private var stopSignal: CountDownLatch? = null
     @Volatile private var microphone: WakeWordMicrophone? = null
     @Volatile private var decoder: WakeWordDecoder? = null
 
@@ -56,28 +60,53 @@ internal class WakeWordDetector(
     @Synchronized fun start() {
         if (closed.get() || !requested.compareAndSet(false, true)) return
         val token = generation.incrementAndGet()
-        lane.execute { capture(token) }
+        val stopped = CountDownLatch(1)
+        stopSignal = stopped
+        lane.execute { capture(token, stopped) }
     }
 
     fun stop() {
-        requested.set(false)
-        generation.incrementAndGet()
-        // Release capture immediately; native cancellation is cooperative, never a forced free.
-        runCatching { microphone?.close() }
-        runCatching { decoder?.cancel() }
+        val (mic, engine) = synchronized(this) {
+            requested.set(false)
+            generation.incrementAndGet()
+            stopSignal?.countDown()
+            stopSignal = null
+            microphone to decoder
+        }
+        // Only stop resources owned by the retiring session. No native call under the state lock.
+        runCatching { mic?.close() }
+        runCatching { engine?.cancel() }
+    }
+
+    @Synchronized private fun retire(token: Int): Boolean {
+        if (token != generation.get()) return false
+        stopSignal = null
+        return requested.getAndSet(false) && !closed.get()
+    }
+
+    private fun status(token: Int, message: String) {
+        delivery.execute { if (active(token)) onStatus(message) }
     }
 
     private fun active(token: Int) = requested.get() && !closed.get() && generation.get() == token && allowed()
 
-    private fun capture(token: Int) {
+    private fun capture(token: Int, stopped: CountDownLatch) {
+        var terminal: (() -> Unit)? = null
         val frame = ShortArray(WakeWordPolicy.FRAME_SAMPLES)
         val gate = WakeWordCandidateGate()
         try {
             while (active(token)) {
                 if (!budget.canStart(now())) {
                     val seconds = ((budget.retryAt(now()) - now() + 999L) / 1_000L).coerceAtLeast(1)
-                    onStatus("Wake recognition resumes in $seconds s · noise/work budget")
-                    while (active(token) && now() < budget.retryAt(now())) Thread.sleep(100L)
+                    status(token, "Wake recognition resumes in $seconds s · noise/work budget")
+                    // The mic is closed here. Wait for the actual budget deadline or a stop,
+                    // instead of polling ten times per second while the device is quiet.
+                    while (active(token)) {
+                        val time = now()
+                        val delay = budget.retryAt(time) - time
+                        if (delay <= 0) break
+                        if (stopped.await(delay, TimeUnit.MILLISECONDS)) return
+                    }
                     if (!active(token)) return
                 }
                 val mic = microphoneFactory()
@@ -87,7 +116,7 @@ internal class WakeWordDetector(
                     if (!active(token)) return
                     mic.start()
                     var lastAudio = now()
-                    onStatus("Listening for Hey Ripple")
+                    status(token, "Listening for Hey Ripple")
                     while (active(token) && candidate == null) {
                         val count = mic.read(frame)
                         when {
@@ -106,7 +135,7 @@ internal class WakeWordDetector(
                 val audio = candidate ?: return
                 try {
                     if (active(token) && recognize(token, audio)) {
-                        if (active(token)) onWake()
+                        if (active(token)) terminal = onWake
                         return
                     }
                 } finally { audio.fill(0f); gate.clear() }
@@ -114,11 +143,19 @@ internal class WakeWordDetector(
         } catch (interrupted: InterruptedException) {
             Thread.currentThread().interrupt()
         } catch (error: Throwable) {
-            if (active(token)) onFailure(error)
+            if (active(token)) terminal = { onFailure(error) }
         } finally {
             frame.fill(0)
             gate.clear()
-            if (generation.get() == token) requested.set(false)
+            // Keep this request occupied until the service consumes its terminal event.
+            // An eligibility refresh must not start another capture in the delivery gap.
+            val event = terminal
+            if (event == null) retire(token)
+            else try {
+                delivery.execute { if (retire(token) && allowed()) event() }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                retire(token)
+            }
         }
     }
 
@@ -133,7 +170,7 @@ internal class WakeWordDetector(
             runCatching { candidateEngine.get()?.cancel() }
         }, decodeCancelMs, TimeUnit.MILLISECONDS)
         try {
-            onStatus("Checking wake phrase on device")
+            status(token, "Checking wake phrase on device")
             if (!active(token)) return false
             engine = decoderFactory()
             candidateEngine.set(engine)

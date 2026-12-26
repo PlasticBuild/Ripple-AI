@@ -15,19 +15,22 @@ public final class OfflinePackSettings extends LinearLayout implements SharedPre
     private final Button packsToggle;
     private final LanguagePackView packs;
     private boolean expanded;
-    private final boolean startOnAttach;
     private final SharedPreferences preferences;
     private boolean attached;
     private final Runnable refresh = this::refreshState;
 
-    private void refreshState(){bind();if(expanded)packs.refresh();}
+    private boolean inventoryChanged;
+    private void refreshState(){
+        bind();
+        if(expanded && inventoryChanged)packs.refresh();
+        inventoryChanged=false;
+    }
 
     public OfflinePackSettings(Context context) { this(context, true); }
 
-    /** Search may display these controls without authorizing setup or downloads. */
+    /** Both Settings and Search are passive. Keep the legacy two-argument constructor. */
     public OfflinePackSettings(Context context, boolean startOnAttach) {
         super(context);
-        this.startOnAttach = startOnAttach;
         setOrientation(VERTICAL);
         setPadding(dp(12), dp(12), dp(12), dp(12));
         preferences = OfflinePacks.preferences(context);
@@ -36,10 +39,10 @@ public final class OfflinePackSettings extends LinearLayout implements SharedPre
         state.setPadding(0, dp(8), 0, dp(4));
         explanation = label("", 12);
         retry = new Button(context);
-        retry.setText(startOnAttach ? "Retry setup" : "Set up offline language packs");
+        retry.setText("Download all on Wi-Fi");
         retry.setAllCaps(false);
         retry.setOnClickListener(view -> {
-            if (startOnAttach || OfflinePacks.status(getContext()).contains("Retry")) OfflinePacks.retry(getContext());
+            if (OfflinePacks.failed(getContext())) OfflinePacks.retry(getContext());
             else OfflinePacks.start(getContext());
         });
         addView(title, new LayoutParams(-1, -2));
@@ -76,18 +79,17 @@ public final class OfflinePackSettings extends LinearLayout implements SharedPre
         if (!status.contentEquals(state.getText())) state.setText(status);
         boolean ready = OfflinePacks.ready(getContext());
         String detail = ready ? "Installed languages work on this device without an internet connection."
-            : "One-time Wi-Fi setup: about 2 GB. After setup, translation works fully offline.";
+            : "Choose a language below or translate now to download just what you need. The full library (about 2 GB) downloads automatically while charging on unmetered Wi-Fi.";
         if (!detail.contentEquals(explanation.getText())) explanation.setText(detail);
-        retry.setVisibility(!ready && (!startOnAttach || status.contains("Retry")) ? View.VISIBLE : View.GONE);
-        packsToggle.setVisibility(ready?View.VISIBLE:View.GONE);
-        if(!ready && expanded){expanded=false;packs.expand(false);packsToggle.setText("Language packs ▾");}
+        retry.setText(OfflinePacks.failed(getContext()) ? "Retry setup" : "Download all on Wi-Fi");
+        retry.setVisibility(!ready && (!OfflinePacks.preparing() || OfflinePacks.failed(getContext())) ? View.VISIBLE : View.GONE);
+        retry.setEnabled(!LanguagePacks.busy());
     }
 
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         attached = true;
         preferences.registerOnSharedPreferenceChangeListener(this);
-        if (startOnAttach) OfflinePacks.start(getContext());
         bind();
     }
 
@@ -95,11 +97,14 @@ public final class OfflinePackSettings extends LinearLayout implements SharedPre
         attached = false;
         preferences.unregisterOnSharedPreferenceChangeListener(this);
         removeCallbacks(refresh);
+        inventoryChanged=false;
         super.onDetachedFromWindow();
     }
 
     public void onSharedPreferenceChanged(SharedPreferences changed, String key) {
         if (!attached) return;
+        // Progress counters only change the header. Requery once on a state transition or explicit action.
+        if(key==null || LanguagePacks.REVISION.equals(key) || "complete".equals(key) || "state".equals(key))inventoryChanged=true;
         removeCallbacks(refresh);
         post(refresh);
     }

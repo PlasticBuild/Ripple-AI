@@ -24,6 +24,60 @@ class AssistantTranslationEngineTest {
     }
     private val request = AssistantTranslationRequest("vegetable", "tr")
 
+    @Test fun inlineTrackingCodesAndLinksStayExactAndDuplicateWordsTranslateOnce() = runBlocking<Unit> {
+        val backend = Backend()
+        val mixed = "vegetable 0000123456 vegetable https://example.org/A?x=12"
+        val result = AssistantTranslationEngine.run(request.copy(text = mixed), backend, { true })
+        assertEquals(AssistantTranslationEngine.Result.Success(
+            "sebze 0000123456 sebze https://example.org/A?x=12", "en", "tr"), result)
+        assertEquals(listOf("identify:vegetable vegetable", "inventory", "open:en:tr",
+            "translate:vegetable", "close"), backend.calls)
+    }
+
+    @Test fun literalOnlyResultsAreCopyableWithoutLanguageCallsOrFalseAttribution() = runBlocking<Unit> {
+        for (literal in listOf("AB-0123456789", "https://example.org/u?id=123", "0001 0203 0405 2222 4444 55")) {
+            val backend = Backend()
+            val result = AssistantTranslationEngine.run(request.copy(text = literal), backend, { true })
+            assertEquals(AssistantTranslationEngine.Result.Success(literal, "zxx", "tr"), result)
+            assertTrue(backend.calls.isEmpty())
+        }
+    }
+
+    @Test fun firstProgressCanRetireTheOwnerBeforeDetection() = runBlocking<Unit> {
+        val backend = Backend()
+        var alive = true
+        try {
+            AssistantTranslationEngine.run(request, backend, { alive }, progress = { alive = false })
+            fail("Retired owner must not continue")
+        } catch (_: CancellationException) { }
+        assertTrue(backend.calls.isEmpty())
+    }
+
+    @Test fun retirementBetweenFieldsStopsTheNextCallAndClosesOneSession() = runBlocking<Unit> {
+        var alive = true
+        val backend = Backend().apply { translate = { alive = false; "sebze" } }
+        try {
+            AssistantTranslationEngine.run(request.copy(text = "vegetable AB-12345 fruit"), backend, { alive })
+            fail("Retired owner must not publish")
+        } catch (_: CancellationException) { }
+        assertEquals(listOf("identify:vegetable fruit", "inventory", "open:en:tr", "translate:vegetable", "close"), backend.calls)
+    }
+
+    @Test fun totalBudgetCoversRepeatedOutputAndLiteralFieldsWithoutTruncation() = runBlocking<Unit> {
+        val backend = Backend().apply { translate = { "a".repeat(2046) } }
+        val result = AssistantTranslationEngine.run(request.copy(text = "fruit AB-12345 fruit"), backend, { true })
+        assertTrue(result is AssistantTranslationEngine.Result.Unavailable)
+        assertEquals(1, backend.calls.count { it.startsWith("translate:") })
+        assertEquals("close", backend.calls.last())
+    }
+
+    @Test fun aBlankPartCannotSilentlyReturnOnlyTheIdentifier() = runBlocking<Unit> {
+        val backend = Backend().apply { translate = { " " } }
+        val result = AssistantTranslationEngine.run(request.copy(text = "fruit AB-12345"), backend, { true })
+        assertTrue(result is AssistantTranslationEngine.Result.Unavailable)
+        assertEquals("close", backend.calls.last())
+    }
+
     @Test fun naturalRequestUsesTheExactDetectedPairAndClosesTheClient() = runBlocking<Unit> {
         val backend = Backend(); val status = mutableListOf<String>()
         val result = AssistantTranslationEngine.run(request, backend, { true }, { status += it })

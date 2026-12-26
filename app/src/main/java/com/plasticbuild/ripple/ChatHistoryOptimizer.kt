@@ -83,6 +83,7 @@ internal object ChatHistoryOptimizer {
     }
     @Synchronized internal fun releaseBackground(owner: Job) { if (current === owner) current = null }
     internal fun eligible(context: Context): Boolean {
+        if (!IdleMaintenanceGuard.automaticAiAllowed(context)) return false
         if (!enabled(context) || !IdleMaintenanceGuard.screenIdle(context) ||
             context.getSystemService(BatteryManager::class.java)?.isCharging != true) return false
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
@@ -94,6 +95,30 @@ internal object ChatHistoryOptimizer {
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }
+    // A compression-only pass never loads a model and must not evict a warm chat.
+    // The idle optimizer processes entries sequentially and shares one settling wait.
+    internal class ModelUse(
+        private val settle: suspend () -> Unit = { delay(2_000) },
+        private val release: () -> Unit = { LocalVisionRuntime.releaseIfIdle() },
+    ) {
+        private var started = false
+        suspend fun beforeGeneration(checkEligibility: () -> Unit) {
+            currentCoroutineContext().ensureActive()
+            checkEligibility()
+            if (!started) {
+                settle()
+                currentCoroutineContext().ensureActive()
+                checkEligibility()
+                started = true
+            }
+        }
+        fun finish() {
+            if (!started) return
+            started = false
+            release()
+        }
+    }
+
     internal suspend fun run(context: Context) {
         val app = WorkspaceStore.base(context)
         val content = WorkspaceStore.bound(context)
@@ -105,6 +130,7 @@ internal object ChatHistoryOptimizer {
             override fun onLost(network: Network) { if (!eligible(app)) owner.cancel() }
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) { if (!eligible(app)) owner.cancel() }
         }
+        val modelUse = ModelUse()
         var registered = false
         var idleGuard: IdleMaintenanceGuard? = null
         try {
@@ -115,11 +141,15 @@ internal object ChatHistoryOptimizer {
             LocalVisionRuntime.automaticRequest(app) { withTimeout(120_000) {
                 ChatHistoryStore.refresh(content)
                 UserMemoryStore.refresh(content) // Retention runs even without models or automatic learning.
-                // Let the foreground runtime's delayed background release settle before loading a model.
-                delay(2_000)
+                currentCoroutineContext().ensureActive()
                 if (!WorkspaceStore.isSelected(content) || !eligible(app) || foreground()) throw CancellationException("Maintenance yielded")
                 val prefs = WorkspaceStore.preferences(content)
                 val candidates = ChatHistoryStore.listForMaintenance(content).sortedBy { it.id }
+                if (candidates.isEmpty()) {
+                    WorkspaceStore.editPreferences(content) { it.putLong("chat_optimizer_last", System.currentTimeMillis()) }
+                    mutableStatus.value = "No saved chats to optimize"
+                    return@withTimeout
+                }
                 val cursor = prefs.getString("chat_optimizer_cursor", null)
                 val split = candidates.indexOfFirst { it.id == cursor } + 1
                 val ordered = candidates.drop(split) + candidates.take(split)
@@ -137,8 +167,10 @@ internal object ChatHistoryOptimizer {
                             val chat = ChatHistoryStore.loadForMaintenance(content, entry.id)
                             if (chat != null) {
                                 val generate: suspend (String, String) -> String = { system, user ->
-                                    currentCoroutineContext().ensureActive()
-                                    if (!WorkspaceStore.isSelected(content) || !eligible(app) || foreground()) throw CancellationException("Maintenance yielded")
+                                    modelUse.beforeGeneration {
+                                        if (!WorkspaceStore.isSelected(content) || !eligible(app) || foreground())
+                                            throw CancellationException("Maintenance yielded")
+                                    }
                                     LocalVisionRuntime.initialize(app)
                                     LocalModelManager.recordUse(requireNotNull(modelRoute))
                                     withTimeout(40_000) { LocalVisionRuntime.generate(model.modelPath, model.projectorPath,
@@ -167,26 +199,24 @@ internal object ChatHistoryOptimizer {
             idleGuard?.close()
             if (registered) try { connectivity?.unregisterNetworkCallback(watcher) } catch (_: RuntimeException) { }
             releaseBackground(owner)
-            LocalVisionRuntime.releaseIfIdle()
+            modelUse.finish()
         }
     }
 }
 
 class ChatHistoryOptimizerJob : JobService() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var work: Job? = null
+    private val run = IdleMaintenanceRun()
     override fun onStartJob(params: JobParameters): Boolean {
         if (!ChatHistoryOptimizer.eligible(applicationContext)) return false
-        work?.cancel()
-        work = scope.launch {
-            var retry = false
-            try { ChatHistoryOptimizer.run(applicationContext) }
-            catch (_: CancellationException) { retry = true }
-            catch (_: Exception) { retry = true }
-            withContext(NonCancellable + Dispatchers.Main) { jobFinished(params, retry && ChatHistoryOptimizer.enabled(applicationContext)) }
+        run.start({ ChatHistoryOptimizer.run(applicationContext) }) { retry ->
+            jobFinished(params, retry && IdleMaintenanceGuard.automaticAiAllowed(applicationContext) &&
+                ChatHistoryOptimizer.enabled(applicationContext))
         }
         return true
     }
-    override fun onStopJob(params: JobParameters): Boolean { work?.cancel(); work = null; return ChatHistoryOptimizer.enabled(applicationContext) }
-    override fun onDestroy() { scope.cancel(); super.onDestroy() }
+    override fun onStopJob(params: JobParameters): Boolean {
+        run.stop()
+        return IdleMaintenanceGuard.automaticAiAllowed(applicationContext) && ChatHistoryOptimizer.enabled(applicationContext)
+    }
+    override fun onDestroy() { run.close(); super.onDestroy() }
 }

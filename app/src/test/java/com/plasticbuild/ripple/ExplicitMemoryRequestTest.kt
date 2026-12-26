@@ -34,7 +34,7 @@ class ExplicitMemoryRequestTest {
     @Test fun literalQuotesApostropheAndNegativePersonalPreferenceArePlainFacts() {
         assertEquals("My dog's name is Ada.", (ExplicitMemoryRequest.parse("Remember that My dog's name is Ada.") as ExplicitMemoryRequest.Decision.Remember).note)
         assertEquals("I don't like sweet tea.", (ExplicitMemoryRequest.parse("Remember that I don't like sweet tea.") as ExplicitMemoryRequest.Decision.Remember).note)
-        assertEquals("my preferred name is “Atilla”", (ExplicitMemoryRequest.parse("Remember that my preferred name is “Atilla”") as ExplicitMemoryRequest.Decision.Remember).note)
+        assertEquals("my preferred name is “Morgan”", (ExplicitMemoryRequest.parse("Remember that my preferred name is “Morgan”") as ExplicitMemoryRequest.Decision.Remember).note)
         assertEquals("I'm a 'coffee person'.", (ExplicitMemoryRequest.parse("Remember that I'm a 'coffee person'.") as ExplicitMemoryRequest.Decision.Remember).note)
         assertEquals("\"I prefer metric\"", (ExplicitMemoryRequest.parse("Remember that \"I prefer metric\"") as ExplicitMemoryRequest.Decision.Remember).note)
     }

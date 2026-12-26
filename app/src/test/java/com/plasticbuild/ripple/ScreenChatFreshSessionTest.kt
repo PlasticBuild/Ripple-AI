@@ -263,7 +263,7 @@ class ScreenChatFreshSessionTest {
         assertTrue(target.hasScreenFollowup()); assertEquals(4, source.messages.size)
     }
 
-    @Test fun selectedTextContinueKeepsItsModeAndQuietContextAfterATypedFollowup() {
+    @Test fun selectedTextContinueKeepsItsModeAndExcludesQuietContextOnline() {
         val context = "SECONDARY CONTEXT: synthetic weather definition"
         val before = onMain { LumoSupport.prepareLocalText(app, "Synthetic selected words", context) }
         val source = chat(before)
@@ -277,7 +277,7 @@ class ScreenChatFreshSessionTest {
         assertEquals(ChatProvider.LUMO, target.provider)
         assertTrue(target.hasSelectedTextRequest())
         assertTrue(target.systemPrompt().contains(SelectedTextSearch.FOCUS))
-        assertTrue(target.systemPrompt().contains(context))
+        assertFalse(target.systemPrompt().contains(context))
         assertEquals(followup.id, target.messages.last().id)
         assertEquals("Unsent next question", target.draft)
         assertEquals(0, target.submitted); assertFalse(target.busy)
@@ -295,7 +295,7 @@ class ScreenChatFreshSessionTest {
             assertEquals(ChatProvider.BRAVE, target.provider)
             assertEquals(textSearch, target.hasSelectedTextRequest())
             assertEquals(textSearch, target.systemPrompt().contains(SelectedTextSearch.FOCUS))
-            assertEquals(textSearch, target.systemPrompt().contains(context))
+            assertFalse(target.systemPrompt().contains(context))
             assertEquals(followup.id, target.messages.last().id)
             assertEquals("Unsent Google draft", target.draft)
             assertEquals(0, target.submitted); assertFalse(target.busy)

@@ -12,6 +12,10 @@ import java.util.concurrent.atomic.AtomicInteger
 /** Synthetic backend isolates persistence/retry; this is not model or network acceptance. */
 @RunWith(AndroidJUnit4::class)
 class ChatRequestRecoveryInstrumentedTest {
+    // A retry is a fresh foreground action. Exercise the same visibility gate as the
+    // real chat instead of asking Android to start a response with no visible host.
+    @get:org.junit.Rule
+    val host = androidx.test.ext.junit.rules.ActivityScenarioRule(androidx.activity.ComponentActivity::class.java)
     @Test fun loadingInterruptedHistoryWaitsForExplicitRetryAndDoesNotDuplicateUserMessage() = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val app = instrumentation.targetContext
@@ -47,7 +51,7 @@ class ChatRequestRecoveryInstrumentedTest {
                 if (busy) android.os.SystemClock.sleep(20)
             }
             assertFalse("The explicit Retry completed", busy)
-            assertEquals(1, calls.get())
+            assertEquals("Explicit Retry should dispatch once. " + conversation!!.retryNotice, 1, calls.get())
             instrumentation.runOnMainSync {
                 assertNull(conversation!!.retryNotice)
                 assertEquals(1, conversation!!.messages.count { it.role == "user" })

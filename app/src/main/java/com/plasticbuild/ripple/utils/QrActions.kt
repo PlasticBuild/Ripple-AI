@@ -5,11 +5,13 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
+import android.provider.ContactsContract
+import com.plasticbuild.ripple.SmartHit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.plasticbuild.ripple.ExternalActivityGuard
 
-/** Only the QR sheet's explicit action buttons call this; decoding never opens an app. */
+/** Only explicit QR and SmartScan actions may open another app. Decoding does nothing externally. */
 internal object QrActions {
     internal fun createIntent(value: String): Intent? {
         if (value.isBlank() || value.any { it.isISOControl() }) return null
@@ -30,7 +32,33 @@ internal object QrActions {
     }
 
     fun open(context: Context, value: String): Boolean {
-        val request = createIntent(value) ?: return false
+        return launch(context, createIntent(value) ?: return false)
+    }
+
+    // SMART OCR hits have their own typed actions. Keep QR URL permissions unchanged.
+    fun openSmartHit(context: Context, hit: SmartHit): Boolean {
+        if (hit.uri.any { it.isISOControl() }) return false
+        val uri = Uri.parse(hit.uri).normalizeScheme()
+        val intent = when (uri.scheme) {
+            "mailto" -> if (uri.isOpaque && !uri.schemeSpecificPart.isNullOrBlank())
+                Intent(Intent.ACTION_SENDTO, uri) else return false
+            "upi" -> if (uri.host == "pay" && !uri.getQueryParameter("pa").isNullOrBlank())
+                Intent(Intent.ACTION_VIEW, uri) else return false
+            "tel", "https", "http" -> createIntent(hit.uri) ?: return false
+            else -> return false
+        }
+        return intent.action == hit.action && launch(context, intent)
+    }
+
+    fun openContact(context: Context, result: QrResult.VCard): Boolean =
+        launch(context, Intent(Intent.ACTION_INSERT).apply {
+            type = ContactsContract.RawContacts.CONTENT_TYPE
+            result.name?.let { putExtra(ContactsContract.Intents.Insert.NAME, it) }
+            result.phone?.let { putExtra(ContactsContract.Intents.Insert.PHONE, it) }
+            result.email?.let { putExtra(ContactsContract.Intents.Insert.EMAIL, it) }
+        })
+
+    private fun launch(context: Context, request: Intent): Boolean {
         val host = activity(context)
         if (host != null && (host.isFinishing || host.isDestroyed ||
                 host is LifecycleOwner && !host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))) return false

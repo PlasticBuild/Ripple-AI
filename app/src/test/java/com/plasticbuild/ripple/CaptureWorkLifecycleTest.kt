@@ -34,6 +34,70 @@ class CaptureWorkLifecycleTest {
     private fun settle() = Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
     private fun observe(host:Activity) = CaptureWorkLifecycle.observe(host,Runnable{pauses++},Runnable{resumes++})
 
+    @Test fun closingPausedLeaseCannotRestartTheOldTranslationOnReturn() {
+        val host=Robolectric.buildActivity(Host::class.java).create()
+        val lease=observe(host.get())
+        host.start().resume()
+        host.pause().stop();settle();assertEquals(1,pauses)
+        lease.close();lease.close()
+        host.restart().start().resume();settle()
+        assertEquals("closed translation resumed after returning to Ripple",0,resumes)
+        host.pause().stop().destroy();settle();assertEquals(1,pauses)
+    }
+
+    @Test fun closeDuringDispatchSkipsLaterReleasedCapture() {
+        val host=Robolectric.buildActivity(Host::class.java).create()
+        lateinit var late:java.io.Closeable
+        val first=CaptureWorkLifecycle.observe(host.get(),Runnable { late.close() },Runnable {})
+        late=observe(host.get())
+        host.start().resume()
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF));settle()
+        assertEquals("a closed capture received a stale pause",0,pauses)
+        first.close();host.pause().stop().destroy()
+    }
+
+    @Test fun leasesWithSameCallbacksAreIndependent() {
+        val host=Robolectric.buildActivity(Host::class.java).create()
+        val pause=Runnable { pauses++ }
+        val resume=Runnable { resumes++ }
+        val first=CaptureWorkLifecycle.observe(host.get(),pause,resume)
+        val second=CaptureWorkLifecycle.observe(host.get(),pause,resume)
+        host.start().resume();first.close()
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF));settle();assertEquals(1,pauses)
+        second.close()
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON));settle();assertEquals(0,resumes)
+        host.pause().stop().destroy()
+    }
+
+    @Test fun turningOnLockedDisplayDoesNotRestartPendingCopyOrTranslation() {
+        val lock=Shadows.shadowOf(app.getSystemService(android.app.KeyguardManager::class.java))
+        val host=Robolectric.buildActivity(Host::class.java).create()
+        val lease=observe(host.get())
+        host.start().resume()
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF));settle();assertEquals(1,pauses)
+        lock.setKeyguardLocked(true)
+        app.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON));settle()
+        assertEquals(0,resumes)
+        lock.setKeyguardLocked(false);lock.setIsDeviceLocked(true)
+        app.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT));settle()
+        assertEquals(0,resumes)
+        lock.setIsDeviceLocked(false)
+        repeat(2) { app.sendBroadcast(Intent(Intent.ACTION_USER_PRESENT));settle() }
+        assertEquals(1,resumes)
+        lease.close();host.pause().stop().destroy()
+    }
+
+    @Test fun firstObservationWhileLockedPausesBeforeWorkCanBegin() {
+        val lock=Shadows.shadowOf(app.getSystemService(android.app.KeyguardManager::class.java))
+        val host=Robolectric.buildActivity(Host::class.java).create()
+        lock.setIsDeviceLocked(true)
+        val lease=observe(host.get())
+        assertEquals(1,pauses)
+        lease.close();lock.setIsDeviceLocked(false)
+        host.start().resume();settle();assertEquals(0,resumes)
+        host.pause().stop().destroy()
+    }
+
     @Test fun homePausesAndReturnResumesExactlyOnce() {
         val host=Robolectric.buildActivity(Host::class.java).create()
         val lease=observe(host.get());host.start().resume();settle()

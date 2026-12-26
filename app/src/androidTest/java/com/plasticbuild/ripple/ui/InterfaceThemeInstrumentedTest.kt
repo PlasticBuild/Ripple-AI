@@ -245,11 +245,21 @@ class InterfaceThemeInstrumentedTest {
                 Column(Modifier.width(300.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(12.dp)) { InterfaceThemePicker() }
             } }
         } }
-        for (theme in ThemeStyle.entries) {
+        val targetPx = with(compose.density) { 48.dp.roundToPx().toFloat() }
+        // Cover Graphite to Paper and the reverse, with no scroll correction after selection.
+        for (theme in ThemeStyle.entries + listOf(ThemeStyle.PAPER, ThemeStyle.GRAPHITE)) {
             val node = compose.onNodeWithTag("interface-theme-${theme.name.lowercase()}")
-            node.performScrollTo().assertIsDisplayed().performClick().assertIsSelected()
-            val bounds = node.fetchSemanticsNode().boundsInRoot
-            assertTrue("Theme rows retain a full touch target", bounds.height >= 48f)
+            node.performScrollTo().assertIsDisplayed().assert(hasClickAction())
+            val before = node.fetchSemanticsNode().boundsInRoot
+            node.performClick().assertIsSelected().assertIsDisplayed()
+            val after = node.fetchSemanticsNode().boundsInRoot
+            // boundsInRoot is clipped by the viewport and measured in pixels.
+            for (bounds in listOf(before, after)) {
+                assertTrue("${theme.title} needs a visible 48dp target ($targetPx px), got $bounds",
+                    bounds.width >= targetPx && bounds.height >= targetPx)
+            }
+            assertEquals("${theme.title} moved on selection", before.top, after.top, 1f)
+            assertEquals("${theme.title} resized on selection", before.bottom, after.bottom, 1f)
         }
     }
 

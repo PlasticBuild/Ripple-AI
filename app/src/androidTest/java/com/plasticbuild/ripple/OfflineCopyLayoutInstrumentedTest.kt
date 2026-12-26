@@ -20,7 +20,7 @@ class OfflineCopyLayoutInstrumentedTest {
             val read = TesseractEngine.extractRead(runner.targetContext, bitmap)
             fun select(top: Int, bottom: Int) =
                 AutomaticCaptureCopy.prepareArea(read, Rect(38, top, 700, bottom))
-            assertEquals("9405 5301 0935 5616 9698 28", select(679, 759).text)
+            assertEquals("9405 1234 5678 9012 3456 79", select(679, 759).text)
             assertEquals("Touch and hold the navigation handle to search using the content on your screen.",
                 CopyClipboardProse.reflow(select(409, 559).text))
             val table = select(790, 1020)

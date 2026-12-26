@@ -23,8 +23,8 @@ class UserMemoryStoreTest {
     private fun chat(vararg messages: LumoMessage) = StoredLumoChat(UUID.randomUUID().toString(), "Test", 1, 2, messages.toList())
 
     @Test fun onlyExactQuotesFromKnownUserMessagesAreAccepted() {
-        val source = mapOf("u1" to "I prefer short answers. My name is Atilla.")
-        val response = """{"memories":[{"id":"u1","quote":"I prefer short answers."},{"id":"u1","quote":"I prefer long answers."},{"id":"assistant","quote":"My name is Atilla."}]}"""
+        val source = mapOf("u1" to "I prefer short answers. My name is Morgan.")
+        val response = """{"memories":[{"id":"u1","quote":"I prefer short answers."},{"id":"u1","quote":"I prefer long answers."},{"id":"assistant","quote":"My name is Morgan."}]}"""
         assertEquals(listOf("I prefer short answers."), UserMemoryStore.verifiedQuotes(response, source))
     }
     @Test fun hiddenScreenPromptsAndAssistantClaimsAreNotLearningCandidates() = runBlocking {
@@ -63,7 +63,7 @@ class UserMemoryStoreTest {
         assertEquals("", UserMemoryStore.document.value)
     }
     @Test fun disablingMemoryStopsPersonalizationAndAutomaticLearning() = runBlocking {
-        UserMemoryStore.save(app, "My preferred name is Atilla.")
+        UserMemoryStore.save(app, "My preferred name is Morgan.")
         UserMemoryStore.setEnabled(app, false)
         assertEquals("", UserMemoryStore.prompt(app, "Hello", 2200))
         assertEquals(0, UserMemoryStore.learn(app, chat(LumoMessage("user", "I enjoy hiking on weekends."))) { _, _ -> error("Disabled") })

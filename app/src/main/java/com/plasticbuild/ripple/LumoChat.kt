@@ -967,7 +967,7 @@ internal fun LumoChatContent(
                             message.displayText?.takeIf { it.isNotBlank() }?.let { value ->
                                 Spacer(Modifier.height(4.dp))
                                 SelectionContainer { LinkedLumoText(value, text, ::openLink) }
-                                if (message.role == "assistant") ReplyActions(value, text)
+                                if (message.role == "assistant") ReplyActions(value, text, conversation.ghost)
                             }
                             if (message.role == "assistant" && AssistantPdfVisualTools.CATALOG_MARKER in message.tools) {
                                 InlineDocumentToolPicker(text) { command -> draft = command }
@@ -1439,13 +1439,11 @@ internal fun LumoMessageBubble(outgoing: Boolean, outline: Color,
 }
 
 @Composable
-private fun ReplyActions(reply: String, text: Color) {
+private fun ReplyActions(reply: String, text: Color, ghost: Boolean) {
     val context = LocalContext.current
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         IconButton(onClick = {
-            context.getSystemService(android.content.ClipboardManager::class.java)
-                ?.setPrimaryClip(android.content.ClipData.newPlainText("Ripple reply", reply))
-            android.widget.Toast.makeText(context, "Reply copied", android.widget.Toast.LENGTH_SHORT).show()
+            CaptureClipboard.copyReply(context, reply, ghost)
         }) { Icon(Icons.Default.ContentCopy, "Copy reply", Modifier.size(18.dp), tint = text) }
         IconButton(onClick = {
             val send = android.content.Intent(android.content.Intent.ACTION_SEND)

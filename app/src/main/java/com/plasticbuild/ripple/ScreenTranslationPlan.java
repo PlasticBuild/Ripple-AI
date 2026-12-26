@@ -5,6 +5,8 @@ import java.util.*;
 
 /** Local text context and safe paragraph boxes; never votes across the whole screen. */
 final class ScreenTranslationPlan {
+    // BCP 47 "no linguistic content". Retain these boxes for Find and collision checks.
+    static final String VERBATIM = "zxx";
     static List<List<ScreenTranslator.Region>> paragraphs(List<ScreenTranslator.Region> source) {
         List<ScreenTranslator.Region> ordered=new ArrayList<>(source);
         Collections.sort(ordered,(a,b)->a.box.top==b.box.top?Integer.compare(a.box.left,b.box.left):Integer.compare(a.box.top,b.box.top));
@@ -27,6 +29,7 @@ final class ScreenTranslationPlan {
     }
 
     static boolean adjacent(ScreenTranslator.Region first,ScreenTranslator.Region next) {
+        if(VERBATIM.equals(first.language)||VERBATIM.equals(next.language))return false;
         if(known(first.language)&&known(next.language)&&!first.language.equals(next.language))return false;
         int firstWriting=writingSystem(first.original),nextWriting=writingSystem(next.original);
         if(firstWriting>=0&&nextWriting>=0&&firstWriting!=nextWriting)return false;
@@ -51,15 +54,21 @@ final class ScreenTranslationPlan {
     interface LanguageDetector { String detect(String text,boolean independent) throws Exception; }
     private static boolean known(String language){return language!=null&&!"und".equals(language);}
     private static String detected(LanguageDetector detector,String text,boolean independent)throws Exception {
-        String language=detector.detect(translationText(text),independent);
+        String normalized=translationText(text);
+        String sample=new LocalTranslationText(normalized).detectionText();
+        String language=detector.detect(sample.isEmpty()?normalized:sample,independent);
         return known(language)?language:"und";
     }
 
     static void assignLanguages(List<ScreenTranslator.Region> source,String input,LanguageDetector detector)throws Exception {
-        if(!"auto".equals(input)){for(ScreenTranslator.Region region:source)region.language=input;return;}
-        for(ScreenTranslator.Region region:source)region.language="und";
+        boolean automatic="auto".equals(input);
+        for(ScreenTranslator.Region region:source) {
+            region.language=new LocalTranslationText(region.original).literalRow()?VERBATIM:(automatic?"und":input);
+        }
+        if(!automatic)return;
         // Form only local geometric context before installing independent language boundaries.
         for(List<ScreenTranslator.Region> paragraph:paragraphs(source)){
+            if(VERBATIM.equals(paragraph.get(0).language))continue;
             Set<String> anchors=new HashSet<>();boolean unresolved=false;
             for(ScreenTranslator.Region region:paragraph){
                 if(TranslationLanguages.independentLine(region.original))

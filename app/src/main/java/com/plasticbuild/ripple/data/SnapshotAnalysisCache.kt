@@ -13,11 +13,17 @@ internal object SnapshotAnalysisCache {
     fun name(id: String, bytes: ByteArray): String = "$id.analysis.${hash(bytes)}.json"
     private fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     fun read(input: InputStream): ByteArray {
-        val result = ByteArray(MAX_BYTES + 1)
+        // Most sidecars are small. Grow only as data arrives, never beyond the cap.
+        var result = ByteArray(4096)
         var offset = 0
-        while (offset < result.size) { val n = input.read(result, offset, result.size - offset); if (n < 0) break; offset += n }
-        if (offset > MAX_BYTES) throw IOException("Snapshot analysis exceeds 512 KB.")
-        return result.copyOf(offset)
+        while (offset < MAX_BYTES) {
+            if (offset == result.size) result = result.copyOf(minOf(result.size * 2, MAX_BYTES))
+            val n = input.readSnapshotChunk(result, offset)
+            if (n < 0) return result.copyOf(offset)
+            offset += n
+        }
+        if (input.read() != -1) throw IOException("Snapshot analysis exceeds 512 KB.")
+        return result
     }
     fun validate(snapshot: Snapshot, bytes: ByteArray): Long {
         if (bytes.isEmpty() || bytes.size > MAX_BYTES) throw IOException("Snapshot analysis exceeds 512 KB.")

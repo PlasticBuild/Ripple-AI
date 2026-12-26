@@ -16,7 +16,9 @@ import java.io.Closeable
 
 /** Pauses capture-owned workers, not their cached bitmap/results, when their UI leaves. */
 internal object CaptureWorkLifecycle {
-    private data class Listener(val pause: Runnable, val resume: Runnable, var paused: Boolean = false)
+    // A lease has its own identity, even for the same callbacks. In particular,
+    // changing paused must never change its hash while it belongs to the set.
+    private class Listener(val pause: Runnable, val resume: Runnable, var paused: Boolean = false)
     internal const val TRANSITION_MILLIS = 300L
     private val main = Handler(Looper.getMainLooper())
     private val listeners = linkedSetOf<Listener>()
@@ -24,7 +26,8 @@ internal object CaptureWorkLifecycle {
     private var application: Application? = null
     private var guardWatch: Closeable? = null
     private var screenOn = true
-    private val settle = Runnable { publish(screenOn && (started.isNotEmpty() || ExternalActivityGuard.blocksActivation)) }
+    private fun canRun() = screenOn && application?.let { ScreenSessionDismissal.captureAllowed(it) } == true
+    private val settle = Runnable { publish(canRun() && (started.isNotEmpty() || ExternalActivityGuard.blocksActivation)) }
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             screenOn = intent.action != Intent.ACTION_SCREEN_OFF
@@ -56,6 +59,7 @@ internal object CaptureWorkLifecycle {
             app.registerActivityLifecycleCallbacks(callbacks)
             ContextCompat.registerReceiver(app, screen, IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
             }, ContextCompat.RECEIVER_NOT_EXPORTED)
             guardWatch = ExternalActivityGuard.observeVisibility(Runnable { reconsider() })
         }
@@ -65,22 +69,23 @@ internal object CaptureWorkLifecycle {
         listeners.add(listener)
         reconsider()
         return Closeable {
-            listeners.remove(listener)
-            if (listeners.isEmpty()) resetForTest()
+            if (listeners.remove(listener) && listeners.isEmpty()) resetForTest()
         }
     }
 
     private fun reconsider() {
         main.removeCallbacks(settle)
         when {
-            !screenOn -> publish(false)
+            // Screen-on can precede unlock. Do not restart OCR or a provider request on the lock screen.
+            !canRun() -> publish(false)
             started.isNotEmpty() || ExternalActivityGuard.blocksActivation -> publish(true)
             else -> main.postDelayed(settle, TRANSITION_MILLIS)
         }
     }
     private fun publish(visible: Boolean) {
         listeners.toList().forEach { listener ->
-            if (listener.paused == visible) {
+            // Pausing one panel may also dismiss a sibling in this dispatch.
+            if (listener in listeners && listener.paused == visible) {
                 listener.paused = !visible
                 if (visible) listener.resume.run() else listener.pause.run()
             }

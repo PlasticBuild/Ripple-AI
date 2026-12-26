@@ -1,6 +1,7 @@
 package com.plasticbuild.ripple
 
 import android.app.ActivityManager
+import android.app.AppOpsManager
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -35,17 +36,12 @@ class WakeWordService : Service() {
     private var detector: WakeWordDetector? = null
     private var started = false
     private var receiverRegistered = false
-    private var lastStatus = "Starting Hey Ripple"
     @Volatile private var allowedNow = false
     private val lockedWake = LockedWakeRequest()
     private var cpuLock: PowerManager.WakeLock? = null
     private var cpuLockRenewAt = 0L
-    private val refresh = object : Runnable {
-        override fun run() {
-            refreshEligibility()
-            if (started) main.postDelayed(this, if (allowedNow) 1_000L else 2_000L)
-        }
-    }
+    private val refresh = Runnable { refreshEligibility() }
+    private var removeMicListener: (() -> Unit)? = null
     private val screenEvents = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) { refreshEligibility() }
     }
@@ -57,32 +53,15 @@ class WakeWordService : Service() {
         WakeWordRuntime.attached(this)
         detector = WakeWordDetector({ WakeWordAudioRecord(applicationContext) }, { WakeWordNativeDecoder(applicationContext) },
             allowed = { allowedNow && !WakeWordRuntime.assistantNeedsMicrophone() },
-            onStatus = { message -> main.post { if (started && allowedNow) status(message, message.startsWith("Listening")) } },
-            onWake = { main.post {
-                detector?.stop()
+            onStatus = { message -> if (started && allowedNow) status(message, message.startsWith("Listening")) },
+            onWake = ::handleWake,
+            onFailure = {
                 if (started && allowedNow) {
-                    val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
-                    val interactive = getSystemService(PowerManager::class.java)?.isInteractive == true
-                    if (locked || !interactive) {
-                        lockedWake.arm(SystemClock.elapsedRealtime())
-                        status("Hey Ripple heard · unlock to talk", false)
-                        // This activity contains only an unlock cue, never a chat,
-                        // screenshot, captured speech, or location. If Android
-                        // prevents a background launch, the notification is the fallback.
-                        runCatching { startActivity(WakeWordUnlockActivity.intent(this)) }
-                    } else {
-                        status(if (WakeWordRuntime.assistantVisibleOrStarting()) "Resuming microphone" else "Opening assistant", false)
-                        WakeWordRuntime.activate(this)
-                    }
-                    refreshEligibility()
-                }
-            } },
-            onFailure = { main.post {
-                if (started) {
                     status("Wake listening stopped. Open its settings to try again.", false)
                     stopListening()
                 }
-            } })
+            },
+            delivery = java.util.concurrent.Executor { task -> main.post(task) })
         ContextCompat.registerReceiver(this, screenEvents, IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
@@ -93,8 +72,16 @@ class WakeWordService : Service() {
         if (Build.VERSION.SDK_INT >= 31) {
             val audio = getSystemService(AudioManager::class.java)
             val listener = AudioManager.OnModeChangedListener { refreshEligibility() }
-            audio?.addOnModeChangedListener(mainExecutor, listener)
-            removeModeListener = { audio?.removeOnModeChangedListener(listener) }
+            if (audio != null) runCatching {
+                audio.addOnModeChangedListener(mainExecutor, listener)
+                removeModeListener = { audio.removeOnModeChangedListener(listener) }
+            }
+            val ops = getSystemService(AppOpsManager::class.java)
+            val mic = AppOpsManager.OnOpChangedListener { _, _ -> main.post(refresh) }
+            if (ops != null) runCatching {
+                ops.startWatchingMode(AppOpsManager.OPSTR_RECORD_AUDIO, packageName, mic)
+                removeMicListener = { ops.stopWatchingMode(mic) }
+            }
         }
     }
 
@@ -116,8 +103,7 @@ class WakeWordService : Service() {
                 .apply { description = "Optional on-device microphone service"; setShowBadge(false); setSound(null, null); enableVibration(false) })
             ServiceCompat.startForeground(this, NOTIFICATION, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
             started = true
-            main.removeCallbacks(refresh)
-            refresh.run()
+            refreshEligibility()
         } catch (_: Exception) {
             WakeWordRuntime.publish("Android did not allow wake listening. Open Ripple and check microphone access.", false)
             stopListening()
@@ -125,29 +111,57 @@ class WakeWordService : Service() {
         return START_NOT_STICKY
     }
 
-    internal fun refreshEligibility() {
+    private fun handleWake() {
         if (!started) return
+        // Recheck live state on the main thread, including calls and a screen-off event
+        // that may have overtaken recognition while its callback was queued.
+        val state = environment()
+        if (WakeWordPolicy.suspension(state) == null) {
+            if (state.locked || !state.interactive) {
+                lockedWake.arm(SystemClock.elapsedRealtime())
+                status("Hey Ripple heard · unlock to talk", false)
+                // A background launch can be blocked. The notification keeps the unlock action.
+                runCatching { startActivity(WakeWordUnlockActivity.intent(this)) }
+            } else {
+                status(if (WakeWordRuntime.assistantVisibleOrStarting()) "Resuming microphone" else "Opening assistant", false)
+                WakeWordRuntime.activate(this)
+            }
+        }
+        refreshEligibility()
+    }
+
+    private fun environment(): WakeWordEnvironment {
         val foreground = WakeWordPreferences.foreground(this)
         val background = WakeWordPreferences.background(this)
-        if (!foreground && !background) { stopListening(); return }
         val memory = ActivityManager.MemoryInfo()
         getSystemService(ActivityManager::class.java)?.getMemoryInfo(memory)
         val power = getSystemService(PowerManager::class.java)
         val keyguard = getSystemService(KeyguardManager::class.java)
         val mode = getSystemService(AudioManager::class.java)?.mode ?: AudioManager.MODE_NORMAL
-        val environment = WakeWordEnvironment(
+        return WakeWordEnvironment(
             enabled = foreground || background,
             microphoneAllowed = WakeWordRuntime.microphoneAllowed(this),
             interactive = power?.isInteractive == true, locked = keyguard?.isKeyguardLocked != false,
             inCall = mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE,
             assistantVisible = WakeWordRuntime.assistantNeedsMicrophone(), appVisible = WakeWordRuntime.appVisible(),
-            backgroundEnabled = background, defaultAssistant = WakeWordRuntime.backgroundAssistantReady(this),
+            backgroundEnabled = background, defaultAssistant = background && WakeWordRuntime.backgroundAssistantReady(this),
             powerSave = power?.isPowerSaveMode == true, lowMemory = memory.lowMemory,
             foregroundEnabled = foreground,
         )
+    }
+
+    internal fun refreshEligibility() {
+        if (!started) return
+        val environment = environment()
+        if (!environment.enabled) { stopListening(); return }
         val pause = WakeWordPolicy.suspension(environment)
         allowedNow = pause == null
-        if (resumeLockedWake()) return
+        // Schedule before a locked wake can activate the assistant and re-enter this method.
+        main.removeCallbacks(refresh)
+        main.postDelayed(refresh, WakeWordPolicy.recheckMillis(pause,
+            observersReady = removeModeListener != null && removeMicListener != null,
+            pendingUnlock = lockedWake.pending(SystemClock.elapsedRealtime())))
+        if (resumeLockedWake(environment)) return
         if (lockedWake.pending(SystemClock.elapsedRealtime()) && pause == null) {
             detector?.stop()
             releaseCpuLock()
@@ -161,12 +175,11 @@ class WakeWordService : Service() {
         } else if (detector?.running != true) detector?.start()
     }
 
-    internal fun resumeLockedWake(): Boolean {
-        val unlocked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false &&
-            getSystemService(PowerManager::class.java)?.isInteractive == true
-        val permitted = started && WakeWordPreferences.background(this) && WakeWordRuntime.backgroundAssistantReady(this) &&
-            WakeWordRuntime.microphoneAllowed(this)
-        if (!lockedWake.claim(SystemClock.elapsedRealtime(), unlocked, permitted)) return false
+    internal fun resumeLockedWake(): Boolean =
+        started && lockedWake.pending(SystemClock.elapsedRealtime()) && resumeLockedWake(environment())
+
+    private fun resumeLockedWake(state: WakeWordEnvironment): Boolean {
+        if (!lockedWake.claim(SystemClock.elapsedRealtime(), state, started)) return false
         detector?.stop()
         releaseCpuLock()
         status("Opening assistant", false)
@@ -202,8 +215,7 @@ class WakeWordService : Service() {
 
     private fun status(message: String, listening: Boolean) {
         WakeWordRuntime.publish(message, listening)
-        if (lastStatus == message) return
-        lastStatus = message
+        // A pending cue can expire while the same pause message is still showing.
         // Detailed listening/noise status belongs in Settings. Do not keep
         // replacing a dismissed notification on every audio-state transition.
         val pending = lockedWake.pending(SystemClock.elapsedRealtime())
@@ -248,7 +260,9 @@ class WakeWordService : Service() {
         detector?.close()
         detector = null
         if (receiverRegistered) { unregisterReceiver(screenEvents); receiverRegistered = false }
-        removeModeListener?.invoke()
+        runCatching { removeModeListener?.invoke() }
+        runCatching { removeMicListener?.invoke() }
+        removeMicListener = null
         removeModeListener = null
         WakeWordRuntime.detached(this)
         super.onDestroy()

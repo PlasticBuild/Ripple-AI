@@ -11,6 +11,20 @@ import org.junit.Test
 import com.plasticbuild.ripple.ThemeStyle
 
 class InterfaceBackgroundTest {
+    @Test fun decorativeMotionSettlesWithoutAnotherTimer() = runBlocking {
+        var frames = 0
+        var timers = 0
+        val phases = mutableListOf<Float>()
+        runInterfaceMotion(true, 40_000L, frame = {
+            check(frames <= 60) { "Idle background requested another frame" }
+            frames++ * 100_000_000L
+        }, pause = { timers++ }, update = phases::add)
+        assertEquals(60, timers)
+        assertEquals(60, phases.size)
+        assertEquals(.125f, phases.last(), .00001f)
+        assertTrue(phases.last() - phases[58] < phases[40] - phases[39])
+    }
+
     @Test fun disabledAnimationDoesNotReadAFrameScheduleATimerOrWriteState() = runBlocking {
         runInterfaceMotion(false, 65_000,
             frame = { error("Disabled animation must not subscribe to the frame clock") },

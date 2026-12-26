@@ -53,9 +53,119 @@ class SnapshotAnalysisEngineTest {
             TextNode("valid", "Original text", Rect(1, 1, 20, 20), emptyList()))
         assertEquals(listOf("Original text"), SnapshotAnalysisEngine.blocks(nodes, snapshot, 2048, 1536).map { it.text })
     }
+    private suspend fun scan(
+        photos: List<Snapshot>, after: String?, save: (String) -> Unit,
+        withVision: suspend (suspend () -> Unit) -> Unit = { it() },
+        analyze: suspend (Snapshot) -> Boolean = { true },
+        needsWork: suspend (Snapshot) -> Boolean,
+    ) = SnapshotAnalysisEngine.scanBatch(photos, after, save, withVision, analyze, needsWork)
+
+    @Test fun completeAndModelBlockedPhotosSkipVisionAndPackQueries() = runBlocking {
+        val entries = ('a'..'l').map { snapshot.copy(id = it.toString()) }
+        val checked = mutableListOf<String?>()
+        var modelChecks = 0
+        val models = SnapshotAnalysisEngine.BatchModels(
+            isCurrent = { checked.add(it); true },
+            hasModel = { modelChecks++; false },
+            available = { error("No need to probe language packs") },
+        )
+        val cursors = mutableListOf<String>()
+        scan(entries, null, { cursors.add(it) },
+            withVision = { error("No work must not acquire or release a model") }) { photo ->
+            val saved = partial().copy(snapshotId = photo.id)
+            val cached = if (photo.id >= "j") saved else saved.copy(descriptionStatus = "complete",
+                modelRevision = if (photo.id < "e") "first" else "second")
+            models.needsWork(photo, cached)
+        }
+        assertEquals(listOf("first", "second"), checked)
+        assertEquals(1, modelChecks)
+        assertEquals(listOf("l"), cursors)
+    }
+
+    @Test fun staleOrMissingAnalysisNeedsWorkEvenIfItsOldModelWasCurrent() = runBlocking {
+        val old = partial().copy(descriptionStatus = "complete", modelRevision = "installed")
+        var checks = 0
+        val models = SnapshotAnalysisEngine.BatchModels(
+            isCurrent = { error("A mismatched result cannot suppress analysis") },
+            hasModel = { error("A different photo still needs OCR") },
+            available = { checks++; null },
+        )
+        assertTrue(models.needsWork(snapshot, null))
+        assertTrue(models.needsWork(snapshot.copy(capturedAt = 9999L), old))
+        assertTrue(models.needsWork(snapshot.copy(width = 321), old))
+        assertTrue(models.needsWork(snapshot.copy(height = 123), partial()))
+        assertEquals(1, checks) // One unavailable fingerprint must not trigger twelve timed probes.
+    }
+
+    @Test fun oneVisionRequestStartsAfterFirstPendingPhotoAndStopsAtTwo() = runBlocking {
+        val entries = ('a'..'f').map { snapshot.copy(id = it.toString()) }
+        val events = mutableListOf<String>()
+        scan(entries, null, { events.add("cursor " + it) },
+            withVision = { run -> events.add("open"); run(); events.add("close") },
+            analyze = { events.add("process " + it.id); true }) {
+            events.add("inspect " + it.id)
+            it.id == "b" || it.id >= "d"
+        }
+        assertEquals(listOf("inspect a", "inspect b", "open", "process b", "inspect c",
+            "inspect d", "process d", "close", "cursor d"), events)
+    }
+
+    @Test fun cancelledAdmissionAndAbortedPhotoLeaveTheCandidateForRetry() = runBlocking {
+        val entries = ('a'..'e').map { snapshot.copy(id = it.toString()) }
+        val cursors = mutableListOf<String>()
+        try {
+            scan(entries, null, { cursors.add(it) },
+                withVision = { throw kotlinx.coroutines.CancellationException("Local AI stopped") }) { it.id == "b" }
+            fail("Admission cancellation was swallowed")
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            assertEquals(listOf("a"), cursors)
+        }
+        val attempts = mutableListOf<String>()
+        scan(entries, cursors.last(), { cursors.add(it) },
+            analyze = { attempts.add(it.id); it.id != "d" }) { it.id != "c" }
+        assertEquals(listOf("b", "d"), attempts)
+        assertEquals(listOf("a", "c"), cursors)
+    }
+
+    @Test fun emptyAndAlreadyScannedLibrariesAvoidCursorWrites() = runBlocking {
+        val writes = mutableListOf<String>()
+        scan(emptyList(), null, { writes.add(it) }) { error("No photo") }
+        scan(listOf(snapshot), snapshot.id, { writes.add(it) }) { false }
+        assertTrue(writes.isEmpty())
+    }
+
+    @Test fun scanWrapsAndCheckpointsOnlyOnceAtTheWorkLimit() = runBlocking {
+        val entries = listOf("b", "c", "a", "d").map { snapshot.copy(id = it) }
+        val visited = mutableListOf<String>()
+        val writes = mutableListOf<String>()
+        scan(entries, "c", { writes.add(it) }) {
+            visited.add(it.id)
+            it.id != "a"
+        }
+        assertEquals(listOf("d", "a", "b"), visited)
+        assertEquals(listOf("b"), writes)
+    }
+
+    @Test fun scanStopsAtTwelveAndDoesNotSkipAnInterruptedPhoto() = runBlocking {
+        val entries = ('a'..'z').map { snapshot.copy(id = it.toString()) }
+        val writes = mutableListOf<String>()
+        scan(entries, "missing", { writes.add(it) }) { false }
+        assertEquals(listOf("l"), writes)
+        try {
+            scan(entries, writes.last(), { writes.add(it) }) {
+                if (it.id == "n") throw kotlinx.coroutines.CancellationException("Foreground request")
+                false
+            }
+            fail("Cancellation was swallowed")
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            assertEquals(listOf("l", "m"), writes)
+        }
+    }
+
     @Test fun automaticPhotoAnalysisNeedsChargingAndIdleButNoNetwork() {
         val scheduler = app.getSystemService(JobScheduler::class.java)
         scheduler.cancelAll()
+        SnapshotAnalysisEngine.libraryChanged(app, true)
         SnapshotAnalysisEngine.setEnabled(app, true)
         val job = requireNotNull(scheduler.getPendingJob(SnapshotAnalysisEngine.JOB_ID))
         assertTrue(job.isRequireCharging)
@@ -64,6 +174,12 @@ class SnapshotAnalysisEngineTest {
         assertTrue(job.isPersisted)
         assertNull(job.requiredNetwork)
         assertEquals(15 * 60_000L, job.intervalMillis)
+        SnapshotAnalysisEngine.libraryChanged(app, false)
+        assertNull(scheduler.getPendingJob(SnapshotAnalysisEngine.JOB_ID))
+        SnapshotAnalysisEngine.ensure(app)
+        assertNull(scheduler.getPendingJob(SnapshotAnalysisEngine.JOB_ID))
+        SnapshotAnalysisEngine.libraryChanged(app, true)
+        assertNotNull(scheduler.getPendingJob(SnapshotAnalysisEngine.JOB_ID))
         SnapshotAnalysisEngine.setEnabled(app, false)
         assertNull(scheduler.getPendingJob(SnapshotAnalysisEngine.JOB_ID))
     }
@@ -100,6 +216,20 @@ class SnapshotAnalysisEngineTest {
         assertFalse(SnapshotAnalysisEngine.shouldRetry(failed, "same", 20000))
         assertTrue(SnapshotAnalysisEngine.shouldRetry(failed, "same", 6 * 60 * 60_000L + 10000))
     }
+    @Test fun translationWaitingForFailedOcrCannotBypassTheAutomaticRetryDelay() {
+        val cached = partial().copy(availableModelsKey = "same", completedAt = 10000,
+            ocrStatus = "failed", translationStatus = "pending", descriptionStatus = "complete")
+        val soon = cached.completedAt + 15 * 60_000L
+        val cooldown = cached.completedAt + 6 * 60 * 60_000L
+        assertFalse(SnapshotAnalysisEngine.shouldRetry(cached, "same", soon))
+        assertFalse(SnapshotAnalysisEngine.shouldRetry(cached, null, cooldown - 1))
+        assertTrue(SnapshotAnalysisEngine.shouldRetry(cached, "same", cooldown))
+        assertTrue(SnapshotAnalysisEngine.shouldRetry(cached, "new-pack", soon))
+        assertTrue(SnapshotAnalysisEngine.shouldRetry(cached.copy(ocrStatus = "pending"), "same", soon))
+        assertTrue(SnapshotAnalysisEngine.shouldRetry(cached.copy(ocrStatus = "complete"), "same", soon))
+        assertTrue(SnapshotAnalysisEngine.shouldRetry(cached.copy(descriptionStatus = "pending"), "same", soon))
+    }
+
     @Test fun visiblyTruncatedDescriptionsAreNotMarkedFinished() {
         assertTrue(SnapshotAnalysisEngine.descriptionFinished("An Android settings page is visible."))
         assertFalse(SnapshotAnalysisEngine.descriptionFinished("An Android settings page with a"))

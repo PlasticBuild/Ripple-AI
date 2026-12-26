@@ -84,28 +84,47 @@ class RustCoreNativeInstrumentedTest {
     }
     @Test fun policyPlanRejectsEveryExcludedScopeAndUnadmittedFastPack() {
         requireBridge()
-        (2..5).forEach { assertEquals(0, RustCoreNative.planV1(it, 1, 7, 5, 3)) }
-        (2..5).forEach { assertEquals(0, RustCoreNative.planV1(1, it, 7, 5, 3)) }
-        listOf(6, 5, 3, 15, 23, 39).forEach { assertEquals(0, RustCoreNative.planV1(1, 1, it, 5, 3)) }
-        (0..2).forEach { assertEquals(1, RustCoreNative.planV1(1, 1, 7, 1, it)) }
-        listOf(-1, 11, Int.MAX_VALUE).forEach { assertEquals(0, RustCoreNative.planV1(1, 1, 7, it, 3)) }
-        assertEquals(0, RustCoreNative.planV1(1, 1, 71, 1, 3))
-        assertEquals(0, RustCoreNative.planV1(1, 1, 7, 1, 7))
+        // Fusion shares the policy only with its coordinator enabled (scope bit 0).
+        // Availability 3 is synthetic. The shipping Fusion caller supplies 0, never Fast.
+        listOf(-1, 0, 3, 4, 5, 6, Int.MAX_VALUE).forEach {
+            assertEquals("excluded mode $it", 0, RustCoreNative.planV1(it, 1, 7, 5, 3))
+        }
+        for (mode in 1..2) {
+            for (role in 1..5) for (flags in 0..63) {
+                // Only enabled, deferred main chat, latest user; no visual or history exclusions.
+                val expected = if (role == 1 && flags == 7) 31 else 0
+                assertEquals("mode $mode role $role flags $flags", expected,
+                    RustCoreNative.planV1(mode, role, flags, 5, 3))
+            }
+            (0..2).forEach { availability ->
+                assertEquals(1, RustCoreNative.planV1(mode, 1, 7, 1, availability))
+                assertEquals(29, RustCoreNative.planV1(mode, 1, 7, 5, availability))
+            }
+            listOf(-1, 11, Int.MAX_VALUE).forEach { assertEquals(0, RustCoreNative.planV1(mode, 1, 7, it, 3)) }
+            assertEquals(0, RustCoreNative.planV1(mode, 1, 71, 1, 3))
+            assertEquals(0, RustCoreNative.planV1(mode, 1, 7, 1, 7))
+        }
     }
     @Test fun shippingAdapterPreservesFullHistoryExclusionsAndOrdinaryFallback() = runBlocking<Unit> {
         requireBridge()
         val history = listOf(LumoMessage("user", "selected", selectedTextReference = true),
             LumoMessage("assistant", "reply"), LumoMessage("user", "unchanged follow-up"))
         val original = history.toList()
-        val scope = AutomaticTaskScope.fromHistory(AutomaticModelMode.AUTOMATIC,
-            AutomaticRequestRole.PRIMARY_ANSWER, true, true, false, history)
         val hint = AutomaticTaskDecision(AutomaticTaskTier.SIMPLE, AutomaticAppContext.ALL)
-        assertEquals(AutomaticTaskPlan.ORDINARY, AutomaticTaskPlans.evaluate(scope, hint, true, true))
-        val eligible = scope.copy(historyHasSelectedReference = false)
-        assertEquals(AutomaticTaskPlan(true, true, AutomaticCapabilitySelection(true, true, true)),
-            AutomaticTaskPlans.evaluate(eligible, hint, true, true))
-        assertFalse(AutomaticTaskPlans.evaluate(eligible, hint, true, false).useInstalledFast)
-        assertEquals(AutomaticCapabilitySelection.NONE, AutomaticTaskPlans.evaluate(eligible).capabilities)
+        for (mode in listOf(AutomaticModelMode.AUTOMATIC, AutomaticModelMode.FUSION)) {
+            val scope = AutomaticTaskScope.fromHistory(mode, AutomaticRequestRole.PRIMARY_ANSWER,
+                true, true, false, history)
+            val eligible = scope.copy(historyHasSelectedReference = false)
+            for (excluded in listOf(scope, eligible.copy(enabled = false), eligible.copy(visual = true),
+                eligible.copy(role = AutomaticRequestRole.HELPER), eligible.copy(historyHasAttachments = true))) {
+                assertEquals("$excluded", AutomaticTaskPlan.ORDINARY, AutomaticTaskPlans.evaluate(excluded, hint, true, true))
+            }
+            val fast = mode == AutomaticModelMode.AUTOMATIC
+            assertEquals(AutomaticTaskPlan(true, fast, AutomaticCapabilitySelection(true, true, true)),
+                AutomaticTaskPlans.evaluate(eligible, hint, fastInstalled = fast, fastAdmitted = fast))
+            assertFalse(AutomaticTaskPlans.evaluate(eligible, hint, true, false).useInstalledFast)
+            assertEquals(AutomaticCapabilitySelection.NONE, AutomaticTaskPlans.evaluate(eligible).capabilities)
+        }
         assertEquals(original, history)
     }
 }

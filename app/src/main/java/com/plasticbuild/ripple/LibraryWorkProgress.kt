@@ -2,6 +2,8 @@ package com.plasticbuild.ripple
 
 import android.content.Context
 import com.plasticbuild.ripple.data.Snapshot
+import com.plasticbuild.ripple.data.SnapshotStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -21,15 +23,16 @@ internal data class SnapshotQueueProgress(val processed: Int = 0, val total: Int
 }
 
 internal object SnapshotQueuePolicy {
-    fun pending(cache: SnapshotAnalysis?, currentModel: Boolean, hasModel: Boolean, modelsKey: String?): Boolean {
-        if (cache == null) return true
-        if (cache.complete && currentModel) return false
-        if (cache.ocrStatus == "complete" && cache.translationStatus == "complete" &&
-            cache.descriptionStatus == "unavailable" && !hasModel) return false
-        val stages = listOf(cache.ocrStatus, cache.translationStatus, cache.descriptionStatus)
-        // Failed stages are unfinished even during the automatic six-hour retry delay.
-        return "pending" in stages || "failed" in stages ||
-            (modelsKey != null && modelsKey != cache.availableModelsKey)
+    fun failed(cache: SnapshotAnalysis?): Boolean = cache != null &&
+        (cache.ocrStatus == "failed" || cache.translationStatus == "failed" || cache.descriptionStatus == "failed")
+
+    suspend fun pending(snapshot: Snapshot, cache: SnapshotAnalysis?, models: SnapshotAnalysisEngine.BatchModels): Boolean {
+        // Failures stay visible during the automatic retry delay. Interrupted and
+        // new entries are already pending, so none of these require a model scan.
+        if (cache == null || failed(cache) || cache.ocrStatus == "pending" ||
+            cache.translationStatus == "pending" || cache.descriptionStatus == "pending") return true
+        // Check finished and unavailable stages exactly as the background job does.
+        return models.needsWork(snapshot, cache)
     }
 }
 
@@ -41,38 +44,57 @@ internal class SnapshotProgressReader {
 
     suspend fun refresh(context: Context, snapshots: List<Snapshot>, changedId: String?,
         recheck: Boolean = false): SnapshotQueueProgress = withContext(Dispatchers.IO) {
-        if (recheck) entries.clear()
-        entries.keys.retainAll(snapshots.mapTo(HashSet()) { it.id })
-        for ((index, snapshot) in snapshots.withIndex()) {
-            currentCoroutineContext().ensureActive()
-            val old = entries[snapshot.id]
-            if (old?.snapshot != snapshot || snapshot.id == changedId) {
-                val cache = SnapshotAnalysisEngine.load(context, snapshot.id)?.takeIf { it.matches(snapshot) }
-                    ?.copy(blocks = emptyList(), description = null, notes = emptyList())
-                entries[snapshot.id] = Entry(snapshot, cache)
-            }
-            if (index % 8 == 0) yield()
+        count(snapshots, changedId, recheck,
+            load = { batch -> SnapshotStore.loadAnalysisBatch(context, batch).map { bytes ->
+                currentCoroutineContext().ensureActive()
+                bytes?.let(::progressStatus)
+            } },
+            isCurrent = { LocalModelManager.isCurrentResult(context, it) },
+            installed = { LocalModelManager.hasUsableInstalledModel(context) },
+            available = { SnapshotAnalysisEngine.availableModels(context) })
+    }
+
+    internal fun progressStatus(bytes: ByteArray): SnapshotAnalysis? = try {
+        SnapshotAnalysis.parse(bytes.toString(Charsets.UTF_8))
+            .copy(blocks = emptyList(), description = null, notes = emptyList())
+    } catch (cancelled: CancellationException) { throw cancelled }
+    catch (_: Exception) { null } // A corrupt entry is pending; keep its neighbors usable.
+
+    internal suspend fun count(snapshots: List<Snapshot>, changedId: String?, recheck: Boolean,
+        load: suspend (List<Snapshot>) -> List<SnapshotAnalysis?>, isCurrent: (String?) -> Boolean,
+        installed: () -> Boolean, available: suspend () -> String?): SnapshotQueueProgress {
+        if (recheck || snapshots.isEmpty()) {
+            entries.clear()
+            modelsKey = null
         }
-        val hasModel = LocalModelManager.hasUsableInstalledModel(context)
-        val currentRevisions = entries.values.mapNotNull { it.cache?.modelRevision }.distinct()
-            .associateWith { LocalModelManager.isCurrentResult(context, it) }
-        // New/unfinished photos already need work; complete current results do not.
-        // Query installed packs only when an optional unavailable stage might now be eligible.
-        val needsAvailability = entries.values.any { entry -> entry.cache?.let { cache ->
-            !cache.complete && listOf(cache.ocrStatus, cache.translationStatus, cache.descriptionStatus).contains("unavailable") &&
-                !(cache.ocrStatus == "complete" && cache.translationStatus == "complete" && cache.descriptionStatus == "unavailable" && !hasModel)
-        } == true }
-        if (needsAvailability && (recheck || modelsKey == null)) modelsKey = SnapshotAnalysisEngine.availableModels(context)
+        if (snapshots.isEmpty()) return SnapshotQueueProgress()
+        entries.keys.retainAll(snapshots.mapTo(HashSet()) { it.id })
+        val job = currentCoroutineContext()
+        val dirty = snapshots.asSequence().filter {
+            job.ensureActive()
+            it.id == changedId || entries[it.id]?.snapshot != it
+        }
+        for (batch in dirty.chunked(SnapshotStore.ANALYSIS_BATCH)) {
+            val statuses = load(batch)
+            job.ensureActive()
+            check(statuses.size == batch.size)
+            batch.forEachIndexed { i, snapshot ->
+                entries[snapshot.id] = Entry(snapshot, statuses[i]?.takeIf { it.matches(snapshot) })
+            }
+            yield()
+        }
+        val models = SnapshotAnalysisEngine.BatchModels(isCurrent, installed) {
+            modelsKey ?: available()?.also { modelsKey = it }
+        }
         var pending = 0
         var retrying = 0
         for (entry in entries.values) {
-            val cache = entry.cache
-            if (SnapshotQueuePolicy.pending(cache,
-                cache != null && currentRevisions[cache.modelRevision] == true, hasModel, modelsKey)) {
+            currentCoroutineContext().ensureActive()
+            if (SnapshotQueuePolicy.pending(entry.snapshot, entry.cache, models)) {
                 pending++
-                if (cache != null && listOf(cache.ocrStatus, cache.translationStatus, cache.descriptionStatus).contains("failed")) retrying++
+                if (SnapshotQueuePolicy.failed(entry.cache)) retrying++
             }
         }
-        SnapshotQueueProgress(snapshots.size - pending, snapshots.size, pending, retrying)
+        return SnapshotQueueProgress(snapshots.size - pending, snapshots.size, pending, retrying)
     }
 }

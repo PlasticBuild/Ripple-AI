@@ -10,6 +10,24 @@ class WakeWordPolicyTest {
         interactive = true, locked = false, inCall = false, assistantVisible = false,
         appVisible = true, backgroundEnabled = false, defaultAssistant = false)
 
+    @Test fun listenerBackedChecksBackOffOnlyForStableStates() {
+        assertEquals(5_000L, WakeWordPolicy.recheckMillis(null, true, false))
+        for (pause in listOf(WakeWordPause.LOCKED, WakeWordPause.CALL, WakeWordPause.ASSISTANT,
+            WakeWordPause.APP_OPEN, WakeWordPause.APP_CLOSED, WakeWordPause.POWER_SAVE)) {
+            assertEquals(30_000L, WakeWordPolicy.recheckMillis(pause, true, false))
+        }
+        for (pause in listOf(WakeWordPause.PERMISSION, WakeWordPause.NOT_DEFAULT, WakeWordPause.LOW_MEMORY)) {
+            assertEquals(2_000L, WakeWordPolicy.recheckMillis(pause, true, false))
+        }
+    }
+
+    @Test fun legacyDevicesAndUnlockRequestsKeepFastRechecks() {
+        assertEquals(1_000L, WakeWordPolicy.recheckMillis(null, false, false))
+        assertEquals(2_000L, WakeWordPolicy.recheckMillis(WakeWordPause.CALL, false, false))
+        assertEquals(1_000L, WakeWordPolicy.recheckMillis(WakeWordPause.LOCKED, true, true))
+        assertEquals(1_000L, WakeWordPolicy.recheckMillis(null, true, true))
+    }
+
     @Test fun exactWakePhraseAllowsPunctuationButNotSimilarWordsOrQuotedConversation() {
         listOf("Hey Ripple", "HEY, RIPPLE!", "hey ripple what is the time").forEach { assertTrue(it, WakeWordPolicy.matches(it)) }
         listOf("", "hey", "ripple", "hey ripples", "they ripple", "say hey ripple", "hey ri pp le", "heyripple").forEach {
@@ -77,6 +95,33 @@ class WakeWordPolicyTest {
         assertFalse(request.claim(30_700, unlocked = true, permitted = true))
         request.arm(40_000); request.clear(); assertFalse(request.pending(40_001))
     }
+    @Test fun lockedWakeCannotOutliveACallPermissionLossOrStop() {
+        val eligible = environment().copy(backgroundEnabled = true, defaultAssistant = true, foregroundEnabled = false)
+        val request = LockedWakeRequest()
+        for (invalid in listOf(eligible.copy(inCall = true), eligible.copy(assistantVisible = true),
+            eligible.copy(enabled = false), eligible.copy(microphoneAllowed = false), eligible.copy(powerSave = true),
+            eligible.copy(defaultAssistant = false), eligible.copy(backgroundEnabled = false), eligible.copy(lowMemory = true))) {
+            request.arm(0)
+            assertFalse(request.claim(100, invalid, true))
+            assertFalse(request.claim(200, eligible, true))
+        }
+        request.arm(300)
+        assertFalse(request.claim(400, eligible, false))
+        assertFalse(request.pending(500))
+    }
+
+    @Test fun lockedWakeStillHonorsScreenStateAndExplicitUnlockCueDelay() {
+        val eligible = environment().copy(backgroundEnabled = true, defaultAssistant = true, foregroundEnabled = false)
+        val request = LockedWakeRequest()
+        request.arm(100)
+        assertFalse(request.claim(101, eligible.copy(interactive = false), true))
+        assertFalse(request.claim(102, eligible.copy(locked = true), true))
+        request.deferUntil(110)
+        assertFalse(request.claim(289, eligible, true))
+        assertTrue(request.claim(290, eligible, true))
+        assertFalse(request.claim(291, eligible, true))
+    }
+
     @Test fun privateCaptureWaitsForTheUnlockCueToLeave() {
         val request = LockedWakeRequest()
         request.arm(100)

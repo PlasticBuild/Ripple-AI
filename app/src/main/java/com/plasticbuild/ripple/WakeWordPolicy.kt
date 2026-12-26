@@ -17,6 +17,16 @@ internal object WakeWordPolicy {
         return words.size in 2..12 && words[0] == "hey" && words[1] == "ripple"
     }
 
+    // Broadcasts and callbacks drive transitions. The timeout is a non-waking safety check.
+    fun recheckMillis(pause: WakeWordPause?, observersReady: Boolean, pendingUnlock: Boolean): Long = when {
+        pendingUnlock -> 1_000L
+        !observersReady -> if (pause == null) 1_000L else 2_000L
+        pause == null -> 5_000L
+        pause == WakeWordPause.LOW_MEMORY || pause == WakeWordPause.NOT_DEFAULT ||
+            pause == WakeWordPause.PERMISSION -> 2_000L
+        else -> 30_000L
+    }
+
     fun suspension(input: WakeWordEnvironment): WakeWordPause? = when {
         !input.enabled -> WakeWordPause.DISABLED
         !input.microphoneAllowed -> WakeWordPause.PERMISSION
@@ -58,6 +68,15 @@ internal class LockedWakeRequest {
     fun pending(now: Long): Boolean {
         if (expiresAt == 0L || now >= expiresAt) { clear(); return false }
         return true
+    }
+    fun claim(now: Long, state: WakeWordEnvironment, started: Boolean): Boolean {
+        if (!pending(now)) return false
+        // The authentication cue itself may temporarily count as the foreground app.
+        // A new call, Stop, mic loss or another assistant owner cancels the old wake.
+        val pause = WakeWordPolicy.suspension(state)
+        val permitted = started && state.backgroundEnabled && state.defaultAssistant &&
+            (pause == null || pause == WakeWordPause.APP_OPEN)
+        return claim(now, !state.locked && state.interactive, permitted)
     }
     fun claim(now: Long, unlocked: Boolean, permitted: Boolean): Boolean {
         if (!pending(now)) return false

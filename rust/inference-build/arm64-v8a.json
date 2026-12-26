@@ -2659,7 +2659,7 @@
   "coreCodegenUnitsDeclaredAndRequested": 16,
   "coreNumericCompilerFlagsReobserved": true
  },
- "scope": "Physical ARM64 real-model validation on R3GL301JL9J: all 27 current direct-Hexagon profiles passed, MiniCPM3 completed one cold and two warm CPU generations after the attention-width correction, and the five production text scopes completed three valid sessions each. Vulkan and general answer quality remain unqualified.",
+ "scope": "Physical ARM64 real-model validation on Fold-test-device: all 27 current direct-Hexagon profiles passed, MiniCPM3 completed one cold and two warm CPU generations after the attention-width correction, and the five production text scopes completed three valid sessions each. Vulkan and general answer quality remain unqualified.",
  "strip": "llvm-strip --strip-unneeded on a retained copy only; retained original hash verified after stripping",
  "rebuild": {
   "date": "2026-11-14",
@@ -2742,7 +2742,7 @@
        "b73-phone-qualification.log": "62b22c95217eb0058376540e80bc87c1a2e30f6e8651aff7b370074a0dc78d7d"
       },
       "evidenceDirectory": "H:/Ripple-Work/logs",
-      "cleanRebuildRequalification": "2026-11-09: RustInferenceWorkerInstrumentedTest 4/4 on SM-F968U1 (R3GL301JL9J) qa73 after the native-binding whitelist fix; Bonsai2 Q2_0 load additionally proven by qwen_text_probe on-device (load + 3 generations passed)."
+      "cleanRebuildRequalification": "2026-11-09: RustInferenceWorkerInstrumentedTest 4/4 on SM-F968U1 (Fold-test-device) qa73 after the native-binding whitelist fix; Bonsai2 Q2_0 load additionally proven by qwen_text_probe on-device (load + 3 generations passed)."
      },
      "earlierArtifactEvidence": {
       "runtimeQualification": {
@@ -2792,7 +2792,7 @@
   "testedQaSourceTreeSha256": "f9cfbe910ddd8acae1a4f6a15f3428eccb992aa86124dc8799a1a9cca1d40053",
   "testedQaApkSha256": "50a95e84a88b6ec2090fad01495f6a823a5a14f4cf3a94715dcc4fcb1a7a812d",
   "nativeSha256": "75d773feb048f6afe5c5ca42a86e8c62a0b1663b849050320c6d3c20854c838f",
-  "device": "R3GL301JL9J",
+  "device": "Fold-test-device",
   "catalogEvidence": {
    "path": "H:\\Ripple-Work\\b75\\acceptance\\b75a-full2-evidence-index.json",
    "bytes": 64875,

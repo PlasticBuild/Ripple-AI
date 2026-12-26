@@ -82,7 +82,11 @@ class AssistantNavigationInstrumentedTest {
             "chat_history_saving" to false,
             AssistantHelpSettings.ASK_ONLINE_KEY to true,
             AssistantHelpSettings.PROVIDER_KEY to "lumo",
+            // Exercise exactly the synthetic Google fixture, even when optional
+            // sources have been enabled by default in a newer version.
             OnlineSource.BRAVE.key to false,
+            OnlineSource.BRAVE_AI.key to false,
+            OnlineSource.SEARXNG.key to false,
             OnlineSource.DUCKDUCKGO.key to false,
             OnlineSource.GOOGLE.key to true,
         )
@@ -523,7 +527,14 @@ class AssistantNavigationInstrumentedTest {
         assertEquals(mapsApp.packageName,com.plasticbuild.ripple.maps.DefaultMapsApp.selected(context))
         assertEquals(mapsApp.packageName,com.plasticbuild.ripple.maps.DefaultMapsApp.openIntent(context,found.single().geoUri()).`package`)
         onMain { context.getSystemService(android.app.ActivityManager::class.java).appTasks.first { it.taskInfo?.baseActivity?.className==AssistantActivity::class.java.name }.moveToFront() }
-        await(10_000,"Returning from chosen maps restores assistant") { foregroundPackage() == context.packageName }
+        await(10_000,"Returning from chosen maps restores assistant") {
+            foregroundPackage() == context.packageName && scenario?.state == Lifecycle.State.RESUMED
+        }
+        // Android can report the foreground package before the resumed window
+        // has attached its semantics tree. Never assume the Close node exists yet.
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithContentDescription("Close").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+        }
         compose.onNodeWithContentDescription("Close").performClick()
         await(12_000,"Closing after external map handoff finishes the assistant") { scenario?.state == Lifecycle.State.DESTROYED }
         assertEquals("",AssistantLaunchCapture.state.value.requestId)

@@ -1,8 +1,5 @@
 package com.plasticbuild.ripple.ui
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
 import androidx.compose.foundation.Canvas
@@ -26,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.plasticbuild.ripple.*
-import com.plasticbuild.ripple.data.BitmapRepository
 import com.plasticbuild.ripple.ocr.TesseractEngine
 import com.plasticbuild.ripple.ui.components.CopyTextOverlayManager
 import kotlinx.coroutines.CancellationException
@@ -41,7 +37,7 @@ private data class InspectedCapture(val read: CaptureTextRead, val selection: Ca
 /** Capture owns its bitmap and shared OCR job. This dialog owns only a cancellable waiter. */
 @Composable
 internal fun CaptureTextToolDialog(image: Bitmap, request: CaptureToolRequest,
-    manager: CopyTextOverlayManager?, onSelectArea: () -> Unit, onDismiss: () -> Unit) {
+    manager: CopyTextOverlayManager?, privateCapture: Boolean, onSelectArea: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var prepared by remember(image, request) { mutableStateOf<InspectedCapture?>(null) }
     var error by remember(image, request) { mutableStateOf<String?>(null) }
@@ -72,9 +68,7 @@ internal fun CaptureTextToolDialog(image: Bitmap, request: CaptureToolRequest,
         catch (_: OutOfMemoryError) { error = "Not enough memory to read this capture. Close this tool and try again." }
     }
     fun copy(label: String, value: String) {
-        (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-            .setPrimaryClip(ClipData.newPlainText(label, value))
-        BitmapRepository.acceptCopyText(image)
+        CaptureClipboard.copySelection(context, image, label, value, privateCapture)
     }
     val result = prepared?.read
     val selection = prepared?.selection

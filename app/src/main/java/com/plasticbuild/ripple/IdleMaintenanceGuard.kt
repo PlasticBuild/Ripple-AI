@@ -37,6 +37,11 @@ internal class IdleMaintenanceGuard(context: Context, private val owner: Job) : 
 
     companion object {
         private val STOP_ACTIONS = setOf(Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT, Intent.ACTION_POWER_DISCONNECTED)
+        // Check the persisted Stop switch before creating a runtime or scanning disk,
+        // including a cold process started by Android's periodic job scheduler.
+        fun automaticAiAllowed(context: Context): Boolean =
+            !context.applicationContext.getSharedPreferences("circle_custom", 0).getBoolean("local_ai_stopped", false)
+
         fun screenIdle(context: Context): Boolean =
             context.getSystemService(PowerManager::class.java)?.isInteractive == false
     }

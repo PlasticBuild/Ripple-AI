@@ -96,7 +96,7 @@ class ScreenMediaPrivacyInstrumentedTest {
         if (!prepared) return
         try {
             report.put("selector", testName.methodName).put("capturedOnlineRequests", captures.size)
-            instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->
+            if (InstrumentationRegistry.getArguments().getString("captureTestScreen") == "true") instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->
                 try { File(app.getExternalFilesDir(null), "ripple128-screen-media-${testName.methodName}-ui.png")
                     .outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) } }
                 finally { bitmap.recycle() }

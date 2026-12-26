@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "passed": true,
-  "createdUtc": "2026-12-17T08:45:44.9660781Z",
+  "createdUtc": "2026-12-26T12:17:07.8956068Z",
   "rustWireAbi": 1,
   "scope": "Six-library ELF/JNI/hash prebuild gate including Rust routing and bounded image kernels; actual Android execution remains a separate required gate",
   "files": [
@@ -141,7 +141,7 @@
     {
       "path": "app/build.gradle.kts",
       "bytes": 83001,
-      "sha256": "514a77bb0c6e954eb57647ed1c7be64b1d749b5055be72447852ffbbfc913af7"
+      "sha256": "13eee22077f716ffc9f97e9a0688cb8ba2021c5651eedd156de75f0ce31a3492"
     },
     {
       "path": "scripts/build-rust-core.ps1",

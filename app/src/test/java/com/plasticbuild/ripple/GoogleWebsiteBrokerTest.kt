@@ -70,6 +70,38 @@ class GoogleWebsiteBrokerTest {
         } finally { broker.close(); result.cancelAndJoin() }
     }
 
+    @Test fun retainedPageStopsObservationAfterEachReplyAndWakesForTheNextOwnedTurn() = onMain {
+        val broker = GoogleWebsiteBroker(app, false, GoogleRequestPolicy()) { true }; mount(broker)
+        assertFalse(broker.observationAllowed())
+        val question = LumoMessage("user", "First public question")
+        val first = ask(broker, listOf(question))
+        try {
+            val owner = broker.state
+            val token = broker.browserToken()
+            assertTrue(broker.observationAllowed())
+            acknowledge(broker); poll(broker)
+            assertTrue("The answer still needs its second stable read", broker.observationAllowed())
+            poll(broker)
+            val reply = first.await().getOrThrow()
+            assertTrue(broker.started)
+            assertFalse(broker.observationAllowed())
+            val followup = ask(broker, listOf(question, LumoMessage("assistant", reply.text), LumoMessage("user", "Follow up")))
+            try {
+                assertSame(owner, broker.state)
+                assertEquals(token, broker.browserToken())
+                assertTrue(broker.observationAllowed())
+                val accepted = requireNotNull(owner.pending)
+                assertEquals("Follow up", accepted.text)
+                owner.rememberImageBaseline(observed())
+                owner.sent(accepted, owner.revision)
+                val next = observed("Second public answer", response = 3)
+                poll(broker, next); poll(broker, next)
+                assertEquals(next.answer, followup.await().getOrThrow().text)
+                assertFalse(broker.observationAllowed())
+            } finally { followup.cancelAndJoin() }
+        } finally { broker.close(); first.cancelAndJoin() }
+    }
+
     @Test fun importedHistoryWaitsForExactReviewBeforeAnyPageOrComposerIsStarted() = onMain {
         val broker = GoogleWebsiteBroker(app, false, GoogleRequestPolicy()) { true }; mount(broker)
         val history = imported() + LumoMessage("user", "Current public question")
@@ -77,6 +109,7 @@ class GoogleWebsiteBrokerTest {
         try {
             val request = requireNotNull(broker.pending)
             assertTrue(request.reviewHistory); assertFalse(request.submitted)
+            assertFalse(broker.observationAllowed())
             assertFalse(broker.started); assertNull(broker.state.pending)
             assertEquals(history.map { it.displayText }, request.history.map { it.displayText })
             broker.review(request, true)
@@ -207,6 +240,7 @@ class GoogleWebsiteBrokerTest {
         try {
             acknowledge(broker); poll(broker); poll(broker)
             assertFalse(result.isCompleted)
+            assertTrue(broker.observationAllowed())
             val photo = requireNotNull(broker.state.photoWork)
             val attachment = LumoAttachment("Google photo", listOf(LumoImage("synthetic-unused", bitmap)))
             assertTrue(broker.state.publishGooglePhotos(photo, attachment)); broker.state.finishGooglePhotoWork(photo)
@@ -247,8 +281,10 @@ class GoogleWebsiteBrokerTest {
         poll(broker, observed("Partial", complete = false))
         broker.paused(mount)
         assertTrue(broker.backgroundAllowed()); assertSame(owner, broker.state); assertFalse(result.isCompleted)
+        assertTrue(broker.observationAllowed())
         poll(broker); poll(broker)
         assertEquals("Synthetic Google answer", result.await().getOrThrow().text)
+        assertFalse(broker.observationAllowed())
         val next = ask(broker, listOf(LumoMessage("user", "A new hidden question")))
         assertTrue(next.await().isFailure); assertNull(broker.pending)
         broker.close()

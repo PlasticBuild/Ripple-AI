@@ -21,7 +21,7 @@ public final class LanguagePackView extends LinearLayout {
 
  public LanguagePackView(Context context){
   super(context);setOrientation(VERTICAL);setPadding(0,dp(8),0,0);
-  detail=label("Deleted packs stay removed until you redownload them. Redownload needs Wi-Fi. English has no separate pack.",12);
+  detail=label("Downloads need Wi-Fi. English is built in. Deleted packs stay removed until you download them again.",12);
   summary=label("",14);summary.setPadding(0,dp(8),0,dp(8));
   rows=new LinearLayout(context);rows.setOrientation(VERTICAL);
   scroll=new ScrollView(context);scroll.setFillViewport(false);scroll.setNestedScrollingEnabled(true);scroll.addView(rows,new ScrollView.LayoutParams(-1,-2));
@@ -32,10 +32,10 @@ public final class LanguagePackView extends LinearLayout {
  private TextView label(String text,int size){TextView v=new TextView(getContext());v.setText(text);v.setTextSize(size);return v;}
  private Button button(String text,Runnable action){Button b=new Button(getContext());b.setText(text);b.setTextSize(12);b.setAllCaps(false);b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(dp(6),0,dp(6),0);b.setOnClickListener(v->action.run());b.setBackground(ThemeSupport.glassDrawable(getContext()));b.setTextColor(ThemeSupport.text(getContext()));return b;}
 
- public void expand(boolean value){expanded=value;setVisibility(value?VISIBLE:GONE);if(value){render();refresh();}}
+ public void expand(boolean value){expanded=value;setVisibility(value?VISIBLE:GONE);if(value)refresh();}
  public void refresh(){
   if(!expanded || !attached)return;
-  render();
+  if(!packs.isEmpty() && LanguagePacks.busy()){render();return;}
   if(loading){again=true;return;}
   loading=true;if(packs.isEmpty())summary.setText("Loading language packs…");
   final int request=++generation;
@@ -53,8 +53,15 @@ public final class LanguagePackView extends LinearLayout {
   },"circle-pack-inventory");query.setDaemon(true);query.start();
  }
 
+ private void request(LanguagePacks.Pack pack,boolean delete){
+  boolean started=delete?LanguagePacks.delete(getContext(),pack.tag):
+   pack.installed?LanguagePacks.redownload(getContext(),pack.tag):LanguagePacks.install(getContext(),pack.tag);
+  if(!started)summary.setText("Another pack is being prepared. Try again when it finishes.");
+ }
+
  private void render(){
   bindTheme();rows.removeAllViews();int installed=0;boolean busy=LanguagePacks.busy();
+  boolean ready=OfflinePacks.ready(getContext());
   for(LanguagePacks.Pack pack:packs){
    if(pack.installed)installed++;
    LinearLayout row=new LinearLayout(getContext());row.setOrientation(HORIZONTAL);row.setGravity(android.view.Gravity.CENTER_VERTICAL);row.setPadding(0,dp(5),0,dp(5));
@@ -63,10 +70,15 @@ public final class LanguagePackView extends LinearLayout {
    String action=LanguagePacks.action(pack.tag),error=LanguagePacks.error(getContext(),pack.tag);
    status.setText(action!=null?action:!error.isEmpty()?error:pack.installed?"Installed":"Not downloaded");
    labels.addView(name,new LayoutParams(-1,-2));labels.addView(status,new LayoutParams(-1,-2));row.addView(labels,new LayoutParams(0,-2,1));
-   Button delete=button("Delete",()->{if(LanguagePacks.delete(getContext(),pack.tag))refresh();});delete.setContentDescription("Delete "+pack.name+" language pack");delete.setEnabled(pack.installed && !busy);delete.setVisibility(pack.installed?VISIBLE:GONE);
-   LayoutParams deleteSize=new LayoutParams(dp(64),dp(44));deleteSize.leftMargin=dp(4);row.addView(delete,deleteSize);
-   Button download=button("Redownload",()->{if(LanguagePacks.redownload(getContext(),pack.tag))refresh();});download.setContentDescription("Redownload "+pack.name+" language pack");download.setEnabled(!busy);
-   LayoutParams downloadSize=new LayoutParams(dp(100),dp(44));downloadSize.leftMargin=dp(4);row.addView(download,downloadSize);
+   if(pack.installed && ready){
+    Button delete=button("Delete",()->request(pack,true));delete.setContentDescription("Delete "+pack.name+" language pack");delete.setEnabled(!busy);
+    LayoutParams deleteSize=new LayoutParams(dp(64),dp(48));deleteSize.leftMargin=dp(4);row.addView(delete,deleteSize);
+   }
+   if(!pack.installed || ready){
+    String verb=pack.installed?"Redownload":"Download";
+    Button download=button(verb,()->request(pack,false));download.setContentDescription(verb+" "+pack.name+" language pack");download.setEnabled(!busy);
+    LayoutParams downloadSize=new LayoutParams(dp(100),dp(48));downloadSize.leftMargin=dp(4);row.addView(download,downloadSize);
+   }
    rows.addView(row,new LayoutParams(-1,-2));
   }
   if(!packs.isEmpty())summary.setText(installed+"/"+packs.size()+" language packs installed");

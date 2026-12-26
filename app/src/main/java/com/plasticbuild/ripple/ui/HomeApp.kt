@@ -122,6 +122,9 @@ fun HomeApp(initialScreen: String, settingsRequest: Int, requestedScreen: String
     val linkedPage = linkedChatPage?.first
     fun closeLinkedPage() { linkedChatPage = null }
     val homePager = rememberPagerState(initialPage = 1, pageCount = { 3 })
+    val snapshotsVisible by remember(homePager) {
+        derivedStateOf(structuralEqualityPolicy()) { kotlin.math.abs(homePager.currentPage + homePager.currentPageOffsetFraction - 2f) < 1f }
+    }
     val drawerScope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
@@ -165,24 +168,34 @@ fun HomeApp(initialScreen: String, settingsRequest: Int, requestedScreen: String
         if (initialScreen == "snapshots") homePager.scrollToPage(2)
     }
     LaunchedEffect(accessibility) {
-        if (accessibility) { OcrModels.warm(context); OfflinePackJob.ensure(context); SnapshotStore.refresh(context) }
+        if (accessibility) { OcrModels.warm(context); OfflinePackJob.ensure(context) }
     }
-    // Adjustment handles appear only while the overlay editor is visible and resumed.
-    val activationEditorVisible = screen == "activation" || screen == "settings" && inlineActivationEditorVisible
-    DisposableEffect(lifecycle, screen, accessibility, activationEditorVisible) {
-        fun refreshPreview() { RippleAccessibilityService.setSettingsVisible(context,
-            accessibility && activationEditorVisible && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+    // A lifecycle observer receives a catch-up resume as soon as it attaches.
+    // Keep expensive library refreshes independent of navigation and editor state.
+    DisposableEffect(lifecycle, context) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 accessibility = SettingsSession.accessibilityEnabled(context)
                 assistant = SettingsSession.assistantEnabled(context)
                 SnapshotStore.refresh(context)
             }
-            refreshPreview()
         }
         lifecycle.addObserver(observer)
-        refreshPreview()
-        onDispose { lifecycle.removeObserver(observer); RippleAccessibilityService.setSettingsVisible(context, false) }
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    val preview = accessibility && (screen == "activation" || screen == "settings" && inlineActivationEditorVisible)
+    DisposableEffect(lifecycle, context, preview) {
+        fun updatePreview() = RippleAccessibilityService.setSettingsVisible(context,
+            preview && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME || event == Lifecycle.Event.ON_PAUSE) updatePreview()
+        }
+        lifecycle.addObserver(observer)
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) updatePreview()
+        onDispose {
+            lifecycle.removeObserver(observer)
+            RippleAccessibilityService.setSettingsVisible(context, false)
+        }
     }
     BackHandler(accessibility && screen != "chat") {
         navigateBack()
@@ -272,9 +285,11 @@ fun HomeApp(initialScreen: String, settingsRequest: Int, requestedScreen: String
                         !accessibility -> WelcomeSetup()
                         screen == "chat" -> key(workspaceState.active) { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             HorizontalPager(homePager, Modifier.fillMaxSize(), userScrollEnabled = !keyboardVisible && !googleManualReview, key = { it }) { page ->
-                            val pageOffset = ((homePager.currentPage - page) + homePager.currentPageOffsetFraction).coerceIn(-1f, 1f)
                             Box(Modifier.fillMaxSize().graphicsLayer {
-                                    val offset = if (homeMotion.curvedPager && animations) pageOffset else 0f
+                                    // Update only the transform on each drag frame.
+                                    val offset = if (homeMotion.curvedPager && animations)
+                                        ((homePager.currentPage - page) + homePager.currentPageOffsetFraction).coerceIn(-1f, 1f)
+                                    else 0f
                                     val bend = kotlin.math.abs(offset)
                                     rotationY = offset * 26f
                                     scaleX = 1f - .08f * bend
@@ -317,7 +332,7 @@ fun HomeApp(initialScreen: String, settingsRequest: Int, requestedScreen: String
                             2 -> Column(Modifier.fillMaxSize().padding(top = headerHeight)) {
                                 if (workspaceState.enabled) Text("Shared snapshot library", Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.labelMedium)
                                 SnapshotGallery(Modifier.weight(1f).fillMaxWidth(), active = homePager.settledPage == 2 && !homePager.isScrollInProgress,
-                                visible = kotlin.math.abs(homePager.currentPage + homePager.currentPageOffsetFraction - 2f) < 1f,
+                                visible = snapshotsVisible,
                                 onAskSnapshots = { owner, ids, question -> LumoSupport.stageHomeSnapshots(owner, ids, question) },
                                 onChat = { openPage(1) })
                             }

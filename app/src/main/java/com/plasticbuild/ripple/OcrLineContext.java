@@ -24,6 +24,50 @@ final class OcrLineContext {
   return rescue(words,line.getConfidence(),0);
  }
 
+ // Some Latin headings have their first glyph reported in the empty gap
+ // immediately to its right. Verify the ink before accepting the original
+ // reader's letter. This never derives a new letter or retries recognition.
+ static Rect clippedInitial(android.graphics.Bitmap source,Text.Line line,Rect box) {
+  List<Text.Element> row=line.getElements();
+  if(row.size()<3 || box==null || box.width()>.4f*box.height())return null;
+  Text.Element initial=row.get(0),one=row.get(1),two=row.get(2);
+  return clippedInitial(source,line.getConfidence(),new Observation(initial.getText(),box,initial.getConfidence()),
+      new Observation(one.getText(),one.getBoundingBox(),one.getConfidence()),
+      new Observation(two.getText(),two.getBoundingBox(),two.getConfidence()));
+ }
+
+ static Rect clippedInitial(android.graphics.Bitmap source,float quality,Observation letter,Observation one,Observation two){
+  if(source==null || source.getConfig()==android.graphics.Bitmap.Config.HARDWARE ||
+      !OcrAcceptance.available(quality) || quality<.75f || !OcrAcceptance.available(letter.confidence) ||
+      letter.confidence<.55f || !("A".equals(letter.text) || "I".equals(letter.text) || "a".equals(letter.text)) ||
+      !OcrAcceptance.available(one.confidence) || !OcrAcceptance.available(two.confidence) ||
+      one.confidence<.75f || two.confidence<.75f || latinLetters(one.text)<3 || latinLetters(two.text)<3 ||
+      !adjacent(letter.box,one.box) || !adjacent(one.box,two.box))return null;
+  Rect box=letter.box;
+  int h=box.height();
+  if(h<12 || h>192 || box.width()>.4f*h || box.left<1 || box.top<0 || box.bottom>source.getHeight() ||
+     box.right>source.getWidth() || box.right>one.box.left || one.box.left-box.right>.2f*h)return null;
+  int x0=Math.max(0,box.left-3*h/2),w=box.right-x0;
+  int[] pixels=new int[w*h];
+  source.getPixels(pixels,0,w,x0,box.top,w,h);
+  int background=gray(pixels[w-1]);
+  int left=w,top=h,right=-1,bottom=-1,count=0;
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+   int difference=Math.abs(gray(pixels[y*w+x])-background);
+   // The old bounds must actually be blank, not a weak but well-placed glyph.
+   if(x+x0>=box.left && difference>40)return null;
+   if(difference<80)continue;
+   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);count++;
+  }
+  if(right<0 || left==0 || box.left-(x0+right+1)>h*.25f)return null;
+  Rect ink=new Rect(x0+left,box.top+top,x0+right+1,box.top+bottom+1);
+  int area=ink.width()*ink.height();
+  if(ink.width()>h*1.1f || ink.width()<h*.06f || count<area*.10f ||
+      (!"I".equals(letter.text) && count>area*.75f) || !adjacent(ink,one.box))return null;
+  return ink;
+ }
+ private static int gray(int pixel){return (77*((pixel>>16)&255)+150*((pixel>>8)&255)+29*(pixel&255))>>8;}
+
  /** Flags index the original observations. Rescued tokens never become anchors. */
  static boolean[] rescue(List<Observation> words,float lineConfidence,int script){
   boolean[] result=new boolean[words.size()];

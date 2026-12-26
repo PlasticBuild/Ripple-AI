@@ -42,10 +42,14 @@ internal object OnlineLookupIntent {
                 it.isNotBlank() && it != query && !referenceOnly.matches(it) && !followUp.containsMatchIn(it)
             }
         } ?: return emptyList()
+        val userTopic = LumoMessage("user", topic)
+        // Even a later local reply can quote surrounding OCR from a selected-text search.
+        // Check the whole history because the reference may precede the six recent messages.
+        if (history.any(SelectedTextSearch::isReference)) return listOf(userTopic)
         val reply = previous.dropWhile { it !== latest }.lastOrNull {
             it.role == "assistant" && it.taskPlanTaskId == null
         }
-        return listOfNotNull(LumoMessage("user", topic),
+        return listOfNotNull(userTopic,
             reply?.let(::visibleContext)?.let { LumoMessage("assistant", it) })
     }
 

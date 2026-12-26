@@ -20,7 +20,9 @@ import java.util.concurrent.TimeoutException;
 
 /** One-time Wi-Fi preparation of every supported translation pack. */
 public final class OfflinePacks {
-    private static final Object LOCK=new Object();
+    // Shared with LanguagePacks so the SDK bulk and explicit actions cannot both claim a download.
+    static final Object LOCK=new Object();
+    private static boolean deferredBulkStart;
     private static final String PREFS="circle_offline_packs";
     private static final String COMPLETE="complete", STATE="state", DONE="done", TOTAL="total", ERROR="error";
     private static final String PREPARING="preparing", WIFI="wifi", READY="ready", FAILED="failed";
@@ -65,6 +67,24 @@ public final class OfflinePacks {
         return FAILED.equals(preferences(context).getString(STATE,PREPARING));
     }
 
+    static boolean preparing() {
+        synchronized (LOCK) { return (running || deferredBulkStart) && !paused; }
+    }
+
+    static boolean individualActionAllowed() {
+        synchronized(LOCK) {
+            return !running && (pendingDownload==null || pendingDownload.isComplete());
+        }
+    }
+
+    static void individualActionFinished(Context app) {
+        synchronized(LOCK) {
+            if(!deferredBulkStart)return;
+            deferredBulkStart=false;
+            if(!paused)start(app);
+        }
+    }
+
     public static String status(Context context) {
         SharedPreferences prefs=preferences(context);
         int done=prefs.getInt(DONE,0),total=prefs.getInt(TOTAL,DEFAULT_TOTAL);
@@ -77,6 +97,7 @@ public final class OfflinePacks {
             return "Offline setup paused · "+done+"/"+total+" packs ready. Tap Retry."
                     +(error.isEmpty()?"":"\n"+error);
         }
+        if(!preparing()) return "Choose languages for offline translation";
         return "Preparing "+done+"/"+total+" offline language packs";
     }
 
@@ -85,6 +106,12 @@ public final class OfflinePacks {
         synchronized(LOCK) {
             if(ready(app)) { stopNetworkListenerLocked();return; }
             paused=false;
+            if(LanguagePacks.busy()) {
+                deferredBulkStart=true;
+                // A pending job must not mistake an earlier failed state for its own failure.
+                preferences(app).edit().putString(STATE,PREPARING).putString(ERROR,"").apply();
+                return;
+            }
             if(running) { if(stopping)restartAfterStop=true;return; }
             running=true;
             stopping=false;
@@ -109,6 +136,7 @@ public final class OfflinePacks {
         synchronized(LOCK) {
             restartAfterStop=false;
             paused=true;
+            deferredBulkStart=false;
             stopNetworkListenerLocked();
             if(running) {
                 stopping=true;
@@ -131,7 +159,9 @@ public final class OfflinePacks {
     public static void invalidate(Context context) {
         preferences(context).edit().putBoolean(COMPLETE,false).putString(STATE,PREPARING)
                 .putInt(DONE,0).putString(ERROR,"").apply();
-        start(context);
+        // TranslationEngine requests its missing pair now. Let JobScheduler decide
+        // when the rest of the library can be replenished.
+        OfflinePackJob.ensure(context);
     }
 
     private static void prepare(Context app) {
@@ -255,11 +285,7 @@ public final class OfflinePacks {
     }
 
     private static void fail(Context app,Exception error) {
-        Throwable cause=error;
-        for(int i=0;i<8 && cause.getCause()!=null;i++)cause=cause.getCause();
-        String message=cause.getMessage();
-        if(message==null || message.trim().isEmpty())message=cause.getClass().getSimpleName();
-        if(message.length()>160)message=message.substring(0,160);
+        String message=LanguagePacks.message(error);
         SharedPreferences prefs=preferences(app);
         update(prefs,FAILED,prefs.getInt(DONE,0),prefs.getInt(TOTAL,DEFAULT_TOTAL),message);
     }

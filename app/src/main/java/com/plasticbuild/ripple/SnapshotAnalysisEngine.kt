@@ -55,12 +55,22 @@ object SnapshotAnalysisEngine {
         if (!value) background?.cancel()
         ensure(context)
     }
-    fun ensure(context: Context) {
+    // null means the disk library has not been opened in this process yet.
+    // A persisted job must survive a cold start until we know the library is empty.
+    @Volatile private var libraryPopulated: Boolean? = null
+
+    @Synchronized internal fun libraryChanged(context: Context, populated: Boolean) {
+        if (libraryPopulated == populated) return
+        libraryPopulated = populated
+        ensure(context)
+    }
+
+    @Synchronized fun ensure(context: Context) {
         val app = context.applicationContext
         ChatHistoryOptimizer.ensure(app) // Registers the shared foreground-yield callback.
         try {
             val scheduler = app.getSystemService(JobScheduler::class.java) ?: return
-            if (!enabled(app)) { scheduler.cancel(JOB_ID); return }
+            if (libraryPopulated == false || !enabled(app)) { scheduler.cancel(JOB_ID); return }
             if (scheduler.getPendingJob(JOB_ID)?.intervalMillis == PERIOD) return
             scheduler.schedule(JobInfo.Builder(JOB_ID, ComponentName(app, SnapshotAnalysisJob::class.java))
                 .setRequiresCharging(true).setRequiresDeviceIdle(true).setRequiresBatteryNotLow(true)
@@ -85,7 +95,7 @@ object SnapshotAnalysisEngine {
                 LocalVisionRuntime.userRequest(app) {
                     yield() // Register the owner immediately, then dispatch heavy work off the UI thread.
                     ChatHistoryOptimizer.foregroundRequest {
-                        lock.withLock { withTimeout(150_000) { process(app, id, ticket, force = true, automatic = false) } }
+                        lock.withLock { withTimeout(150_000) { process(app, id, ticket, force = true) } }
                     }
                 }
             } catch (timeout: TimeoutCancellationException) { report(ticket, id, "Analysis paused", "Taking too long. Completed results were kept; tap Analyze to retry.", false) }
@@ -108,15 +118,83 @@ object SnapshotAnalysisEngine {
         return !memory.lowMemory && thermal < PowerManager.THERMAL_STATUS_MODERATE
     }
     internal fun eligible(context: Context): Boolean {
+        if (!IdleMaintenanceGuard.automaticAiAllowed(context)) return false
         val power = context.getSystemService(PowerManager::class.java) ?: return false
         return enabled(context) && context.getSystemService(BatteryManager::class.java)?.isCharging == true &&
             !power.isInteractive && !ChatHistoryOptimizer.foreground() && safeResources(context)
     }
     private suspend fun check(context: Context, automatic: Boolean) {
         currentCoroutineContext().ensureActive()
-        if (automatic && !eligible(context)) throw CancellationException("Photo analysis yielded")
-        if (!safeResources(context)) throw IOException("The phone is warm or low on memory. Saved results were kept; retry later.")
+        if (automatic) {
+            if (!eligible(context)) throw CancellationException("Photo analysis yielded")
+        } else if (!safeResources(context)) {
+            throw IOException("The phone is warm or low on memory. Saved results were kept; retry later.")
+        }
     }
+
+    /** Scope expensive model and pack lookups to one bounded pass, including an unavailable fingerprint. */
+    internal class BatchModels(
+        private val isCurrent: (String?) -> Boolean,
+        hasModel: () -> Boolean,
+        private val available: suspend () -> String?,
+    ) {
+        private val revisions = mutableMapOf<String?, Boolean>()
+        private val installed by lazy(LazyThreadSafetyMode.NONE, hasModel)
+        private var queried = false
+        var key: String? = null
+            private set
+
+        suspend fun needsWork(snapshot: Snapshot, cached: SnapshotAnalysis?): Boolean {
+            val old = cached?.takeIf { it.matches(snapshot) }
+            if (old?.complete == true && revisions.getOrPut(old.modelRevision) { isCurrent(old.modelRevision) }) return false
+            if (old?.ocrStatus == "complete" && old.translationStatus == "complete" &&
+                old.descriptionStatus == "unavailable" && !installed) return false
+            if (!queried) {
+                key = available()
+                queried = true
+            }
+            return shouldRetry(old, key, System.currentTimeMillis())
+        }
+    }
+
+    /** Visit up to twelve entries. Open one automatic request only if a photo actually needs work.
+     * A cancelled or aborted analysis must leave its own photo available for the next pass. */
+    internal suspend fun scanBatch(
+        snapshots: List<Snapshot>, cursor: String?, saveCursor: (String) -> Unit,
+        withVision: suspend (suspend () -> Unit) -> Unit,
+        analyze: suspend (Snapshot) -> Boolean,
+        needsWork: suspend (Snapshot) -> Boolean,
+    ) {
+        if (snapshots.isEmpty()) return
+        val sorted = snapshots.sortedBy { it.id }
+        val start = sorted.indexOfFirst { it.id == cursor } + 1
+        val limit = minOf(12, sorted.size)
+        var visited = 0
+        var last = cursor
+        suspend fun nextPending(): Snapshot? {
+            while (visited < limit) {
+                val snapshot = sorted[(start + visited++) % sorted.size]
+                if (needsWork(snapshot)) return snapshot
+                last = snapshot.id
+            }
+            return null
+        }
+        try {
+            val first = nextPending() ?: return
+            withVision {
+                if (analyze(first)) {
+                    last = first.id
+                    val second = nextPending()
+                    if (second != null && analyze(second)) last = second.id
+                }
+            }
+        } finally {
+            last?.takeIf { it != cursor }?.let(saveCursor)
+        }
+    }
+
+    internal fun remainingSettleMs(started: Long, now: Long) = (2_000L - (now - started)).coerceIn(0L, 2_000L)
+
     internal suspend fun runBackground(context: Context) {
         val app = context.applicationContext
         if (!eligible(app)) return
@@ -124,64 +202,125 @@ object SnapshotAnalysisEngine {
         if (!ChatHistoryOptimizer.claimBackground(owner)) return
         background = owner
         var idleGuard: IdleMaintenanceGuard? = null
+        // Let OCR and translation overlap the foreground runtime's release timer.
+        // Text-only work must not add a wait or retire a warm chat model.
+        val started = android.os.SystemClock.elapsedRealtime()
+        val modelUse = ChatHistoryOptimizer.ModelUse(settle = {
+            delay(remainingSettleMs(started, android.os.SystemClock.elapsedRealtime()))
+        })
         try {
             idleGuard = IdleMaintenanceGuard(app, owner)
-            currentCoroutineContext().ensureActive()
-            LocalVisionRuntime.automaticRequest(app) { withTimeout(120_000) {
-                delay(2_000) // Allow the visible runtime's background release to settle.
+            withTimeout(120_000) {
                 check(app, true)
+                // An empty in-memory list on process start does not imply an empty disk library.
                 SnapshotStore.cleanup(app)
+                val snapshots = SnapshotStore.entries.value
+                if (snapshots.isEmpty()) return@withTimeout
+                check(app, true)
                 val prefs = app.getSharedPreferences("circle_custom", 0)
-                val snapshots = SnapshotStore.entries.value.sortedBy { it.id }
-                val split = snapshots.indexOfFirst { it.id == prefs.getString("snapshot_analysis_cursor", null) } + 1
-                var processed = 0
-                var modelsKey: String? = null
-                for (snapshot in (snapshots.drop(split) + snapshots.take(split)).take(12)) {
-                    check(app, true)
-                    val old = load(app, snapshot.id)
-                    val complete = old?.complete == true && LocalModelManager.isCurrentResult(app, old.modelRevision)
-                    val waitingOnlyForModel = old?.ocrStatus == "complete" && old.translationStatus == "complete" &&
-                        old.descriptionStatus == "unavailable" && !LocalModelManager.hasUsableInstalledModel(app)
-                    if (!complete && !waitingOnlyForModel && modelsKey == null) modelsKey = availableModels(context)
-                    if (!complete && !waitingOnlyForModel && shouldRetry(old, modelsKey, System.currentTimeMillis())) {
+                // Respect Stop even during metadata preflight. Automatic admission rechecks it before work.
+                if (!IdleMaintenanceGuard.automaticAiAllowed(app)) return@withTimeout
+                val key = "snapshot_analysis_cursor"
+                val models = BatchModels(
+                    isCurrent = { LocalModelManager.isCurrentResult(app, it) },
+                    hasModel = { LocalModelManager.hasUsableInstalledModel(app) },
+                    available = { availableModels(app) },
+                )
+                scanBatch(snapshots, prefs.getString(key, null),
+                    saveCursor = { prefs.edit().putString(key, it).apply() },
+                    withVision = { work ->
+                        check(app, true)
+                        // Keep Stop and memory-pressure cancellation active even during text-only work.
+                        LocalVisionRuntime.automaticRequest(app) {
+                            check(app, true)
+                            work()
+                        }
+                    },
+                    analyze = { snapshot ->
                         val ticket = sequence.incrementAndGet()
-                        try { lock.withLock { process(app, snapshot.id, ticket, force = false, automatic = true, modelsKey = modelsKey) } }
-                        catch (cancelled: CancellationException) { report(ticket, snapshot.id, "Analysis paused", null, false); throw cancelled }
-                        catch (_: OutOfMemoryError) { report(ticket, snapshot.id, "Analysis paused", "Memory is low; saved results were kept.", false); return@withTimeout }
-                        catch (_: Exception) { report(ticket, snapshot.id, "Waiting to retry analysis", null, false) }
-                        processed++
-                    }
-                    prefs.edit().putString("snapshot_analysis_cursor", snapshot.id).apply()
-                    if (processed >= 2) break
+                        try {
+                            lock.withLock { process(app, snapshot.id, ticket, force = false, modelUse = modelUse, modelsKey = models.key) }
+                            true
+                        } catch (cancelled: CancellationException) {
+                            report(ticket, snapshot.id, "Analysis paused", null, false)
+                            throw cancelled
+                        } catch (_: OutOfMemoryError) {
+                            report(ticket, snapshot.id, "Analysis paused", "Memory is low; saved results were kept.", false)
+                            false
+                        } catch (_: Exception) {
+                            report(ticket, snapshot.id, "Waiting to retry analysis", null, false)
+                            true
+                        }
+                    }) { snapshot ->
+                    check(app, true)
+                    models.needsWork(snapshot, load(app, snapshot.id))
                 }
-            } }
+            }
         } finally {
             idleGuard?.close()
             background = null
             ChatHistoryOptimizer.releaseBackground(owner)
-            LocalVisionRuntime.releaseIfIdle()
+            modelUse.finish()
         }
     }
 
-    private suspend fun process(context: Context, id: String, ticket: Long, force: Boolean, automatic: Boolean, modelsKey: String? = null) {
+    /** One analysis owns at most one decoded photo. A translation retry can use cached text alone. */
+    internal class AnalysisPhoto(private val decode: suspend () -> Bitmap?) : java.io.Closeable {
+        private var owned: Bitmap? = null
+        private var closed = false
+
+        suspend fun forOcr(previous: SnapshotAnalysis, force: Boolean): Bitmap? =
+            if (force || previous.ocrStatus != "complete") image() else null
+
+        suspend fun image(): Bitmap {
+            currentCoroutineContext().ensureActive()
+            check(!closed)
+            owned?.let { return it }
+            owned = decode()
+            currentCoroutineContext().ensureActive()
+            return owned ?: throw IOException("This saved photo couldn't be opened.")
+        }
+
+        /** Only the bounded JPEG is needed while the local model generates its answer. */
+        suspend fun encodeAndRelease(modelUse: ChatHistoryOptimizer.ModelUse?, checkIdle: () -> Unit): ByteArray {
+            val bytes = try { visionJpeg(checkNotNull(owned)) } finally { close() }
+            modelUse?.beforeGeneration(checkIdle)
+            return bytes
+        }
+
+        override fun close() {
+            closed = true
+            owned?.recycle()
+            owned = null
+        }
+    }
+
+    internal fun needsDescription(previous: SnapshotAnalysis, force: Boolean, isCurrent: (String?) -> Boolean) =
+        force || previous.descriptionStatus != "complete" || !isCurrent(previous.modelRevision)
+
+    private suspend fun process(context: Context, id: String, ticket: Long, force: Boolean,
+        modelUse: ChatHistoryOptimizer.ModelUse? = null, modelsKey: String? = null) {
+        val automatic = modelUse != null
         check(context, automatic)
-        val modelRoute = LocalModelManager.resolveForTask(context, LocalModelTask.ANALYSIS)
         val snapshot = SnapshotStore.entries.value.firstOrNull { it.id == id }
             ?: run { SnapshotStore.cleanup(context); SnapshotStore.entries.value.firstOrNull { it.id == id } }
             ?: throw IOException("This saved photo is no longer available.")
         var result = load(context, id)?.takeIf { it.matches(snapshot) }
             ?: SnapshotAnalysis(id, snapshot.capturedAt, snapshot.width, snapshot.height, System.currentTimeMillis())
         val notes = ArrayList<String>()
-        report(ticket, id, "Loading saved photo")
-        val image = SnapshotStore.loadImage(context, id, 4096) ?: throw IOException("This saved photo couldn't be opened.")
+        val photo = AnalysisPhoto {
+            check(context, automatic)
+            report(ticket, id, "Loading saved photo")
+            SnapshotStore.loadImage(context, id, 4096)
+        }
         suspend fun save() {
             check(context, automatic)
             result = result.copy(completedAt = maxOf(System.currentTimeMillis(), result.completedAt + 1), notes = notes.distinct().take(12).map { it.take(300) })
             SnapshotStore.saveAnalysis(context, id, result.json())
         }
         try {
-            result = result.copy(availableModelsKey = modelsKey ?: availableModels(context))
-            if (force || result.ocrStatus != "complete") {
+            result = result.copy(availableModelsKey = if (automatic) modelsKey else availableModels(context))
+            photo.forOcr(result, force)?.let { image ->
                 report(ticket, id, "Reading text on this device")
                 try {
                     val nodes = withTimeout(60_000) { TesseractEngine.extractText(context, image) }
@@ -206,19 +345,25 @@ object SnapshotAnalysisEngine {
                 save()
             }
             check(context, automatic)
-            if (force || result.descriptionStatus != "complete" || !LocalModelManager.isCurrentResult(context, result.modelRevision)) {
-                val model = modelRoute?.files
-                if (model == null) {
+            if (needsDescription(result, force) { LocalModelManager.isCurrentResult(context, it) }) {
+                val chosen = LocalModelManager.resolveForTask(context, LocalModelTask.ANALYSIS)
+                if (chosen == null) {
+                    photo.close()
                     val installed = LocalModelManager.hasUsableInstalledModel(context)
                     notes += if (installed) "No installed model fits the current phone conditions. Text and translations are kept; retry when resources are available."
                         else "Install on-device AI in Settings to add a visual description. No model was downloaded."
                     result = result.copy(descriptionStatus = if (installed) "pending" else "unavailable")
                 } else {
-                    val chosen = requireNotNull(modelRoute)
+                    val model = chosen.files
+                    // Keep a missing/deleted image distinct from an inference failure.
+                    photo.image()
                     report(ticket, id, "Describing the photo with ${chosen.profile.title}")
                     val draft = StringBuilder()
                     try {
-                        val bytes = visionJpeg(image)
+                        val bytes = photo.encodeAndRelease(modelUse) {
+                            if (!eligible(context)) throw CancellationException("Photo analysis yielded")
+                        }
+                        if (!automatic) check(context, false)
                         LocalVisionRuntime.initialize(context)
                         LocalModelManager.recordUse(chosen)
                         val answer = withTimeout(90_000) { LocalVisionRuntime.generate(model.modelPath, model.projectorPath,
@@ -241,7 +386,7 @@ object SnapshotAnalysisEngine {
                 save()
             }
             report(ticket, id, if (result.complete) "Analysis saved" else "Available results saved", running = false)
-        } finally { image.recycle() }
+        } finally { photo.close() }
     }
 
     internal fun blocks(nodes: List<TextNode>, snapshot: Snapshot, decodedWidth: Int, decodedHeight: Int): List<SnapshotAnalysisBlock> {
@@ -264,10 +409,13 @@ object SnapshotAnalysisEngine {
     }
     internal fun descriptionFinished(value: String): Boolean = value.trim().trimEnd('"', '\'', '”', '’', ')', ']').lastOrNull() in setOf('.', '!', '?', '。', '！', '？')
     internal fun shouldRetry(old: SnapshotAnalysis?, modelsKey: String?, now: Long): Boolean {
-        if (old == null || listOf(old.ocrStatus, old.translationStatus, old.descriptionStatus).contains("pending")) return true
+        // Translation can't start until OCR succeeds. Its initial pending flag must
+        // not force a failed scan to run again at every maintenance interval.
+        if (old == null || old.ocrStatus == "pending" || old.descriptionStatus == "pending" ||
+            (old.ocrStatus == "complete" && old.translationStatus == "pending")) return true
         if (modelsKey != null && modelsKey != old.availableModelsKey) return true
         // Missing packs / ambiguous language cannot improve by rerunning every fifteen minutes.
-        return listOf(old.ocrStatus, old.translationStatus, old.descriptionStatus).contains("failed") && now - old.completedAt >= 6 * 60 * 60_000L
+        return SnapshotQueuePolicy.failed(old) && now - old.completedAt >= 6 * 60 * 60_000L
     }
     internal suspend fun availableModels(context: Context): String? = try {
         runInterruptible(Dispatchers.IO) {
@@ -279,44 +427,48 @@ object SnapshotAnalysisEngine {
         }
     } catch (cancelled: CancellationException) { throw cancelled }
     catch (_: Exception) { null }
-    private data class TranslationResult(val blocks: List<SnapshotAnalysisBlock>, val status: String, val notes: List<String>)
-    private suspend fun translate(context: Context, blocks: List<SnapshotAnalysisBlock>, check: suspend () -> Unit): TranslationResult {
+    private class TranslationClient<T : AutoCloseable>(val sdk: T) {
+        val lifetime = TranslationEngine.TaskLease(null, sdk::close)
+    }
+
+    private suspend fun translate(context: Context, blocks: List<SnapshotAnalysisBlock>,
+        check: suspend () -> Unit): SnapshotTranslation.Result {
         check()
         return runInterruptible(Dispatchers.IO) {
-            TranslationEngine.initialize(context)
-            val detector = LanguageIdentification.getClient(LanguageIdentificationOptions.Builder().setConfidenceThreshold(.01f).build())
-            val clients = LinkedHashMap<String, Translator>()
-            val missing = sortedSetOf<String>(); var uncertain = false; var failed = false
+            // A numeric label or a page with no text needs no language client or pack query.
+            val detector = lazy(LazyThreadSafetyMode.NONE) {
+                TranslationEngine.initialize(context)
+                TranslationClient(LanguageIdentification.getClient(
+                    LanguageIdentificationOptions.Builder().setConfidenceThreshold(.01f).build()))
+            }
+            val clients = LinkedHashMap<String, TranslationClient<Translator>>(4, .75f, true)
             try {
-                // Query only: never call downloadModelIfNeeded or the download-capable prepare helper.
-                val installed = Tasks.await(RemoteModelManager.getInstance().getDownloadedModels(TranslateRemoteModel::class.java), 20, TimeUnit.SECONDS).map { it.language }.toSet()
-                val translated = blocks.map { block ->
-                    if (Thread.currentThread().isInterrupted) throw InterruptedException()
-                    if (block.text.none(Char::isLetter)) return@map block.copy(translatedText = block.text)
-                    try {
-                        val language = TranslationLanguages.resolve(Tasks.await(detector.identifyPossibleLanguages(block.text), 15, TimeUnit.SECONDS), block.text)
-                        val source = TranslateLanguage.fromLanguageTag(language)
-                        when {
-                            source == "en" -> block.copy(translatedText = block.text, sourceLanguage = "en")
-                            source == null -> { uncertain = true; block.copy(sourceLanguage = "und") }
-                            source !in installed -> { missing += source; block.copy(sourceLanguage = source) }
-                            else -> {
-                                if (clients.size >= 4 && !clients.containsKey(source)) clients.remove(clients.keys.first())?.close()
-                                val client = clients.getOrPut(source) { Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage("en").build()) }
-                                val answer = Tasks.await(client.translate(block.text), 20, TimeUnit.SECONDS)
-                                if (answer.isNullOrBlank()) { failed = true; block.copy(sourceLanguage = source) }
-                                else block.copy(translatedText = answer.take(32000), sourceLanguage = source)
-                            }
+                SnapshotTranslation.run(blocks,
+                    identify = { sample ->
+                        val identifier = detector.value
+                        val task = identifier.lifetime.track(identifier.sdk.identifyPossibleLanguages(sample))
+                        val tag = TranslationLanguages.resolve(Tasks.await(task, 15, TimeUnit.SECONDS), sample)
+                        TranslateLanguage.fromLanguageTag(tag)
+                    },
+                    installedLanguages = {
+                        // Installed packs only. No download-capable translation setup here.
+                        Tasks.await(RemoteModelManager.getInstance().getDownloadedModels(TranslateRemoteModel::class.java),
+                            20, TimeUnit.SECONDS).mapTo(mutableSetOf()) { it.language }
+                    },
+                    translate = { source, selection ->
+                        if (clients.size >= 4 && !clients.containsKey(source))
+                            clients.remove(clients.keys.first())?.lifetime?.close()
+                        val client = clients.getOrPut(source) {
+                            TranslationClient(Translation.getClient(TranslatorOptions.Builder()
+                                .setSourceLanguage(source).setTargetLanguage("en").build()))
                         }
-                    } catch (interrupted: InterruptedException) { throw interrupted }
-                    catch (_: Exception) { failed = true; block }
-                }
-                val notes = mutableListOf<String>()
-                if (missing.isNotEmpty()) notes += "Missing offline translation packs: ${missing.joinToString(", ")}. Install them in Language packs, then Analyze again."
-                if (uncertain) notes += "Some short or ambiguous text could not be assigned a language reliably; its original text was kept."
-                if (failed) notes += "Some text could not be translated offline; its original text was kept."
-                TranslationResult(translated, if (failed) "failed" else if (missing.isNotEmpty() || uncertain) "unavailable" else "complete", notes)
-            } finally { detector.close(); clients.values.forEach { it.close() } }
+                        TranslationEngine.translate(selection, client.sdk, client.lifetime, 20)
+                    })
+            } finally {
+                // A timeout/cancellation stops the wait, but the last SDK task can still be using its client.
+                if (detector.isInitialized()) detector.value.lifetime.close()
+                clients.values.forEach { it.lifetime.close() }
+            }
         }
     }
     private fun visionJpeg(source: Bitmap): ByteArray {
@@ -333,20 +485,18 @@ object SnapshotAnalysisEngine {
 }
 
 class SnapshotAnalysisJob : JobService() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var work: Job? = null
+    private val run = IdleMaintenanceRun()
     override fun onStartJob(params: JobParameters): Boolean {
         if (!SnapshotAnalysisEngine.eligible(applicationContext)) return false
-        work?.cancel()
-        work = scope.launch {
-            var retry = false
-            try { SnapshotAnalysisEngine.runBackground(applicationContext) }
-            catch (_: CancellationException) { retry = true }
-            catch (_: Exception) { retry = true }
-            withContext(NonCancellable + Dispatchers.Main) { jobFinished(params, retry && SnapshotAnalysisEngine.enabled(applicationContext)) }
+        run.start({ SnapshotAnalysisEngine.runBackground(applicationContext) }) { retry ->
+            jobFinished(params, retry && IdleMaintenanceGuard.automaticAiAllowed(applicationContext) &&
+                SnapshotAnalysisEngine.enabled(applicationContext))
         }
         return true
     }
-    override fun onStopJob(params: JobParameters): Boolean { work?.cancel(); work = null; return SnapshotAnalysisEngine.enabled(applicationContext) }
-    override fun onDestroy() { scope.cancel(); super.onDestroy() }
+    override fun onStopJob(params: JobParameters): Boolean {
+        run.stop()
+        return IdleMaintenanceGuard.automaticAiAllowed(applicationContext) && SnapshotAnalysisEngine.enabled(applicationContext)
+    }
+    override fun onDestroy() { run.close(); super.onDestroy() }
 }

@@ -1,10 +1,6 @@
 package com.plasticbuild.ripple.ui
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.provider.ContactsContract
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -97,12 +93,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.withContext
 import com.plasticbuild.ripple.ThemeSupport
+import com.plasticbuild.ripple.CaptureClipboard
+import com.plasticbuild.ripple.utils.QrActions
 import com.plasticbuild.ripple.LocalInterfaceAnimations
 
 private fun copyToClipboard(context: Context, label: String, text: String, toastMessage: String) {
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
+    CaptureClipboard.copyCode(context, label, text, toastMessage)
 }
 
 private fun openUrl(context: Context, url: String, toastMessage: String) {
@@ -368,13 +364,26 @@ private fun UrlResult(context: Context, result: QrResult.Url) {
 
 @Composable
 private fun WifiResult(context: Context, result: QrResult.WiFi) {
+    var revealed by remember(result) { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, result) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_PAUSE) revealed = false }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     val qrActionCopyPass = stringResource(R.string.qr_action_copy_pass)
     val toastCopied = stringResource(R.string.toast_copied)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(Icons.Default.Wifi, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
         Spacer(Modifier.height(6.dp))
         Text(result.ssid, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-        Text("${result.security}${if (result.password != null) " · ${result.password}" else ""}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(result.security, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (result.password != null) {
+            if (revealed) Text(result.password, style = MaterialTheme.typography.bodyMedium)
+            androidx.compose.material3.TextButton(onClick = { revealed = !revealed }) {
+                Text(if (revealed) "Hide password" else "Show password")
+            }
+        }
         Spacer(Modifier.height(20.dp))
         ActionRow { if (result.password != null) PrimaryAction(qrActionCopyPass) { copyToClipboard(context, "WiFi Password", result.password, toastCopied) } }
     }
@@ -433,13 +442,9 @@ private fun VCardResult(context: Context, result: QrResult.VCard) {
         Spacer(Modifier.height(20.dp))
         ActionRow {
             PrimaryAction(saveLabel) {
-                context.startActivity(Intent(Intent.ACTION_INSERT).apply {
-                    type = ContactsContract.RawContacts.CONTENT_TYPE
-                    result.name?.let { putExtra(ContactsContract.Intents.Insert.NAME, it) }
-                    result.phone?.let { putExtra(ContactsContract.Intents.Insert.PHONE, it) }
-                    result.email?.let { putExtra(ContactsContract.Intents.Insert.EMAIL, it) }
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                })
+                if (!QrActions.openContact(context, result)) {
+                    Toast.makeText(context, "No app can open this contact.", Toast.LENGTH_SHORT).show()
+                }
             }
             SecondaryAction(qrActionCopy) { copyToClipboard(context, "Contact", result.raw, toastCopied) }
         }

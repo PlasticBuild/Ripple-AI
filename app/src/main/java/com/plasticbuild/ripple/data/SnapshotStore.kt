@@ -99,7 +99,7 @@ object SnapshotStore {
                 try {
                     mutableStatus.value = SnapshotLocations.move(app, tree)
                     mutableLocation.value = SnapshotLocations.label(app)
-                    publish(storage(app))
+                    publish(app, storage(app))
                 } catch (failure: Exception) {
                     mutableStatus.value = failure.message ?: "Snapshot storage could not be changed. Your originals are kept."
                 } finally { mutableMoving.value = false }
@@ -173,14 +173,13 @@ object SnapshotStore {
         val app = context.applicationContext
         if (bitmap.isRecycled || !stillAccepted()) return@withContext false
         SnapshotCleanupJob.ensure(app)
-        com.plasticbuild.ripple.SnapshotAnalysisEngine.ensure(app)
         try {
             lock.withLock {
                 if (!stillAccepted()) return@withLock false
                 val disk = storage(app)
                 disk.cleanup(System.currentTimeMillis())
                 val saved = disk.save(bitmap, capturedAt, stillAccepted) != null
-                publish(disk)
+                publish(context, disk)
                 saved
             }
         } catch (cancelled: CancellationException) { throw cancelled }
@@ -201,10 +200,10 @@ object SnapshotStore {
     /** Refresh is cheap: only metadata is read. Thumbnails load separately as rows become visible. */
     @JvmStatic fun refresh(context: Context): Job {
         val app = context.applicationContext
-        SnapshotCleanupJob.ensure(app)
-        com.plasticbuild.ripple.SnapshotAnalysisEngine.ensure(app)
         return scope.launch {
             try {
+                // JobScheduler can require a Binder round trip on every resume.
+                SnapshotCleanupJob.ensure(app)
                 cleanup(app)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -227,7 +226,7 @@ object SnapshotStore {
                 pruneShareCache(context, disk, now)
                 mutableStatus.value = warning
             } finally {
-                publish(disk)
+                publish(context, disk)
             }
         }
     }
@@ -242,7 +241,7 @@ object SnapshotStore {
                     disk.find(id, System.currentTimeMillis())?.let { moveToTrash(app, disk, it, System.currentTimeMillis()) }
                     removeShareCopy(app, id)
                     mutableStatus.value = SnapshotLocations.warning(app)
-                    publish(disk)
+                    publish(context, disk)
                 }
             } catch (failure: Exception) {
                 mutableStatus.value = if (failure is SnapshotLocationException) failure.message else "The snapshot could not be deleted. Try again."
@@ -267,7 +266,7 @@ object SnapshotStore {
                     removeShareCopy(app, snapshot.id)
                 }
                 mutableStatus.value = SnapshotLocations.warning(app)
-                publish(disk)
+                publish(context, disk)
             } } catch (failure: Exception) {
                 mutableStatus.value = failure.message ?: "Some selected snapshots could not be deleted. Try again."
                 reloadAfterFailure(app)
@@ -288,7 +287,7 @@ object SnapshotStore {
                         if (file.isFile && !file.delete()) throw IOException("Cannot remove shared snapshot copy")
                     }
                     mutableStatus.value = SnapshotLocations.warning(app)
-                    publish(disk)
+                    publish(context, disk)
                 }
             } catch (failure: Exception) {
                 mutableStatus.value = if (failure is SnapshotLocationException) failure.message else "Some snapshots could not be deleted. Try again."
@@ -308,7 +307,7 @@ object SnapshotStore {
                 disk.cleanup(System.currentTimeMillis())
                 pruneShareCache(app, disk, System.currentTimeMillis())
                 mutableStatus.value = SnapshotLocations.warning(app)
-                publish(disk)
+                publish(context, disk)
             } } catch (failure: Exception) {
                 mutableStatus.value = failure.message ?: "The snapshot pin could not be changed. Try again."
                 reloadAfterFailure(app)
@@ -331,7 +330,7 @@ object SnapshotStore {
                 disk.cleanup(now)
                 pruneShareCache(app, disk, now)
                 mutableStatus.value = SnapshotLocations.warning(app)
-                publish(disk)
+                publish(context, disk)
             } } catch (failure: Exception) {
                 mutableStatus.value = failure.message ?: "The selected snapshot pins could not be changed. Try again."
                 reloadAfterFailure(app)
@@ -354,7 +353,7 @@ object SnapshotStore {
                 }
                 pruneShareCache(app, disk, now)
                 mutableStatus.value = SnapshotLocations.warning(app)
-                publish(disk)
+                publish(context, disk)
             } } catch (failure: Exception) {
                 mutableStatus.value = failure.message ?: "Some unpinned snapshots could not be deleted. Try again."
                 reloadAfterFailure(app)
@@ -397,7 +396,7 @@ object SnapshotStore {
             currentCoroutineContext().ensureActive()
             val disk = storage(context.applicationContext)
             try { action(disk, System.currentTimeMillis()); mutableStatus.value = SnapshotLocations.warning(context) }
-            finally { publish(disk) }
+            finally { publish(context, disk) }
         }
     }
 
@@ -457,6 +456,28 @@ object SnapshotStore {
             val disk = storage(context.applicationContext)
             val snapshot = disk.find(id, System.currentTimeMillis()) ?: return@withLock null
             disk.readAnalysis(snapshot)?.toString(Charsets.UTF_8)
+        }
+    }
+
+    // Bound lock duration and temporary data. Give capture, delete and pin operations
+    // a chance to run between reads on slow document providers.
+    internal const val ANALYSIS_BATCH = 8
+    internal suspend fun loadAnalysisBatch(context: Context, batch: List<Snapshot>): List<ByteArray?> =
+        withContext(Dispatchers.IO) {
+            lock.withLock { readAnalysisBatch(storage(context.applicationContext), batch, System.currentTimeMillis()) }
+        }
+
+    internal suspend fun readAnalysisBatch(disk: SnapshotBackend, batch: List<Snapshot>, now: Long): List<ByteArray?> {
+        require(batch.size <= ANALYSIS_BATCH)
+        if (batch.isEmpty()) return emptyList()
+        val job = currentCoroutineContext()
+        job.ensureActive()
+        val read = disk.analysisReader(now)
+        return batch.map {
+            job.ensureActive()
+            try { read(it) }
+            catch (failure: SnapshotLocationException) { throw failure }
+            catch (_: IOException) { null } // Unreadable metadata must never authorize a sidecar read.
         }
     }
 
@@ -534,7 +555,7 @@ object SnapshotStore {
         lock.withLock { action(storage(context.applicationContext)) }
     }
     internal suspend fun refreshAfterBackup(context: Context) = withContext(Dispatchers.IO) {
-        lock.withLock { publish(storage(context.applicationContext)) }
+        lock.withLock { publish(context, storage(context.applicationContext)) }
     }
     private fun storage(context: Context): SnapshotBackend = SnapshotLocations.current(context)
 
@@ -546,7 +567,7 @@ object SnapshotStore {
         val buffer = ByteArray(16 * 1024)
         while (true) {
             currentCoroutineContext().ensureActive()
-            val read = source.read(buffer)
+            val read = source.readSnapshotChunk(buffer)
             if (read < 0) break
             if (read > MAX_SHARED_PHOTO_BYTES - output.size()) throw IOException("This photo is too large to share.")
             output.write(buffer, 0, read)
@@ -582,15 +603,17 @@ object SnapshotStore {
         }
     }
 
-    private fun publish(disk: SnapshotBackend) {
+    private fun publish(context: Context, disk: SnapshotBackend) {
         val now = System.currentTimeMillis()
         mutableEntries.value = disk.list(now)
+        // Run inside the library lock so a late empty refresh cannot cancel a new save.
+        com.plasticbuild.ripple.SnapshotAnalysisEngine.libraryChanged(context, mutableEntries.value.isNotEmpty())
         mutableDeleted.value = disk.listDeleted(now)
         mutableUndo.value = mutableUndo.value.filter { id -> mutableDeleted.value.any { it.id == id } }
     }
 
     private suspend fun reloadAfterFailure(context: Context) {
-        runCatching { lock.withLock { publish(storage(context)) } }
+        runCatching { lock.withLock { publish(context, storage(context)) } }
     }
 }
 
@@ -730,10 +753,19 @@ internal class SnapshotDiskStore(
     }
 
     override fun readAnalysis(snapshot: Snapshot): ByteArray? = readAnalysis(snapshot, directory.listFiles()?.toList().orEmpty())
-    override fun analysisReader(): (Snapshot) -> ByteArray? {
-        val files = directory.listFiles()?.filter { SnapshotAnalysisCache.snapshotId(it.name) != null }
-            ?.groupBy { SnapshotAnalysisCache.snapshotId(it.name) }.orEmpty()
-        return { snapshot -> readAnalysis(snapshot, files[snapshot.id].orEmpty()) }
+    override fun analysisReader(activeAt: Long?): (Snapshot) -> ByteArray? {
+        val listing = directory.listFiles().orEmpty()
+        val files = listing.filter { SnapshotAnalysisCache.snapshotId(it.name) != null }
+            .groupBy { SnapshotAnalysisCache.snapshotId(it.name) }
+        val states = if (activeAt == null) emptyMap() else listing.filter {
+            !it.name.endsWith(".pending") && SnapshotLibraryState.snapshotId(it.name) != null
+        }.groupBy { SnapshotLibraryState.snapshotId(it.name) }
+        return read@{ snapshot ->
+            val candidates = files[snapshot.id] ?: return@read null
+            if (activeAt != null && (snapshot.deletedAt != null || !isCurrent(snapshot, activeAt) ||
+                    readMetadata(metadataFile(snapshot.id), states[snapshot.id].orEmpty()) != snapshot)) return@read null
+            readAnalysis(snapshot, candidates)
+        }
     }
     private fun readAnalysis(snapshot: Snapshot, files: Collection<File>): ByteArray? = files.asSequence()
         .filter { it.isFile && !it.name.endsWith(".pending") && SnapshotAnalysisCache.snapshotId(it.name) == snapshot.id }
@@ -822,7 +854,7 @@ internal class SnapshotDiskStore(
         FileOutputStream(file).use { properties.store(it, null); it.fd.sync() }
     }
 
-    private fun readMetadata(file: File): Snapshot? = try {
+    private fun readMetadata(file: File, indexedStates: List<File>? = null): Snapshot? = try {
         if (!file.isFile || file.length() > 4096) null else {
             val values = Properties().apply { openMetadata(file).use(::load) }
             val id = values.getProperty("id") ?: ""
@@ -835,7 +867,7 @@ internal class SnapshotDiskStore(
                     || id.substringBefore('_').toLong() != time) null
                 else {
                     val record = Snapshot(id, time, width, height, bytes, pinned = File(directory, "$id.pin").isFile)
-                    val states = directory.listFiles()?.filter { SnapshotLibraryState.snapshotId(it.name) == id && !it.name.endsWith(".pending") }.orEmpty()
+                    val states = indexedStates ?: directory.listFiles()?.filter { SnapshotLibraryState.snapshotId(it.name) == id && !it.name.endsWith(".pending") }.orEmpty()
                     SnapshotLibraryState.current(record, states.map { state ->
                         if (state.length() > SnapshotLibraryState.MAX_BYTES) throw IOException("Snapshot library state is too large.")
                         state.name to state.readBytes()

@@ -34,7 +34,7 @@ class FusionDownloadDialogInstrumentedTest {
         LocalModelManager.standardProfiles.forEach { required ->
             compose.onNodeWithText("${required.title} · ${required.megabytes} MB").performScrollTo().assertIsDisplayed()
         }
-        LocalModelManager.profiles.filter { it.optionalLarge }.forEach { optional ->
+        LocalModelManager.profiles.filterNot { it in LocalModelManager.standardProfiles }.forEach { optional ->
             compose.onNodeWithText("${optional.title} · ${optional.megabytes} MB").assertDoesNotExist()
         }
         compose.onNodeWithText("Keep single model mode").performScrollTo().performClick()
@@ -56,7 +56,11 @@ class FusionDownloadDialogInstrumentedTest {
         compose.setContent { MaterialTheme { FusionDownloadDialog(LocalModelManager.standardProfiles, false,
             { downloads++ }, {}, { dismissed++ }, forFusion = false) } }
         compose.onNodeWithText("Standard model downloads").assertIsDisplayed()
-        LocalModelManager.profiles.filter { it.optionalLarge }.forEach { optional ->
+        assertEquals(listOf("quality", "bonsai2_4b_q2"), LocalModelManager.standardProfiles.map { it.id })
+        LocalModelManager.standardProfiles.forEach { required ->
+            compose.onNodeWithText("${required.title} · ${required.megabytes} MB").performScrollTo().assertIsDisplayed()
+        }
+        LocalModelManager.profiles.filterNot { it in LocalModelManager.standardProfiles }.forEach { optional ->
             compose.onNodeWithText("${optional.title} · ${optional.megabytes} MB").assertDoesNotExist()
         }
         compose.onNodeWithContentDescription("Close model downloads").performClick()

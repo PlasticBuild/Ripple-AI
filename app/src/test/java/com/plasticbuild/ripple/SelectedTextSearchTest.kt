@@ -125,7 +125,7 @@ class SelectedTextSearchTest {
             val chat=requireNotNull(LumoSupport.conversation(url))
             assertEquals(when(engine) { "Local AI" -> ChatProvider.LOCAL; "Brave AI" -> ChatProvider.BRAVE; else -> ChatProvider.LUMO },chat.provider)
             assertTrue(chat.messages.isEmpty());assertTrue(chat.stagedAttachments.isEmpty());assertEquals(0,chat.submitted)
-            assertTrue(chat.systemPrompt().contains("SECONDARY_SCREEN_CONTEXT"))
+            assertEquals(engine == "Local AI", chat.systemPrompt().contains("SECONDARY_SCREEN_CONTEXT"))
             assertFalse(chat.systemPrompt().contains(LumoPromptSettings.PHOTO_FOCUS))
         }
     }
@@ -143,6 +143,19 @@ class SelectedTextSearchTest {
         assertEquals("a different selection",Uri.parse(second.prepare(app,"Google")).getQueryParameter("q"))
         first.close()
         assertNull(LumoSupport.conversation(local));assertNull(first.prepare(app,"Google"))
+    }
+
+    @Test fun unselectedOcrNeverAccompaniesAnOnlinePromptEvenOnFollowup() {
+        val cached = "PRIVATE_UNSELECTED_OTP_4281"
+        for (provider in listOf(ChatProvider.BRAVE, ChatProvider.DUCK, ChatProvider.GOOGLE, ChatProvider.LUMO)) {
+            for (question in listOf("", "What does that mean?")) {
+                val prompt = SelectedTextSearch.prompt(app, provider, cached, latestQuestion = question)
+                assertTrue(prompt.contains(SelectedTextSearch.FOCUS))
+                assertFalse(provider.key, prompt.contains(cached))
+                assertFalse(provider.key, prompt.contains("<screen_text_context>"))
+            }
+        }
+        assertTrue(SelectedTextSearch.prompt(app, ChatProvider.LOCAL, cached).contains(cached))
     }
 
     @Test fun selectedCommandsAreReferenceOnlyAndQuietContextIsSecondaryWithoutImages()=runMainTest {

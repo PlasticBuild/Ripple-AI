@@ -18,7 +18,9 @@ import kotlin.coroutines.resumeWithException
 internal object AssistantTranslationEngine {
     const val TIMEOUT_MS = 15_000L
     sealed interface Result {
-        data class Success(val text: String, val source: String, val target: String) : Result
+        data class Success(val text: String, val source: String, val target: String) : Result {
+            val verbatim: Boolean get() = source == ScreenTranslationPlan.VERBATIM
+        }
         data class Unavailable(val message: String, val missingPacks: Boolean = false) : Result
     }
     interface Backend {
@@ -39,7 +41,11 @@ internal object AssistantTranslationEngine {
             val result = withTimeoutOrNull(timeoutMs) {
                 currentCoroutineContext().ensureActive(); current()
                 progress("Checking on-device translation…")
-                val source = request.source ?: backend.identify(request.text)
+                currentCoroutineContext().ensureActive(); current()
+                val plan = LocalTranslationText(request.text)
+                if (!plan.hasWords()) return@withTimeoutOrNull Result.Success(
+                    request.text, ScreenTranslationPlan.VERBATIM, request.target)
+                val source = request.source ?: backend.identify(plan.detectionText())
                 currentCoroutineContext().ensureActive(); current()
                 if (source == null || source == "und") return@withTimeoutOrNull Result.Unavailable(
                     "The source language is unclear. Specify it, for example ‘translate hello from English to ${AssistantTranslationRequest.languageName(request.target)}’.")
@@ -53,10 +59,20 @@ internal object AssistantTranslationEngine {
                 currentCoroutineContext().ensureActive(); current()
                 val session = backend.open(source, request.target)
                 try {
-                    val output = session.translate(request.text)
-                    currentCoroutineContext().ensureActive(); current()
-                    if (output.isBlank() || output.length > 4096) Result.Unavailable("The on-device translator could not return a short result. Try a shorter phrase.")
-                    else Result.Success(output, source, request.target)
+                    // A single owner, session and deadline cover all fields. Keep literal IDs and
+                    // links out of the model and include them in the final output budget.
+                    val parts = plan.parts()
+                    var remaining = 4096 - (request.text.length - parts.sumOf { it.length })
+                    val answers = HashMap<String, String>()
+                    for (part in parts) {
+                        currentCoroutineContext().ensureActive(); current()
+                        val answer = answers.getOrPut(part) { session.translate(part) }
+                        currentCoroutineContext().ensureActive(); current()
+                        if (answer.isBlank() || answer.length > remaining) return@withTimeoutOrNull Result.Unavailable(
+                            "The on-device translator could not return a short result. Try a shorter phrase.")
+                        remaining -= answer.length
+                    }
+                    Result.Success(plan.translated { answers.getValue(it) }, source, request.target)
                 } finally { session.close() }
             }
             currentCoroutineContext().ensureActive(); current()

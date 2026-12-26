@@ -36,8 +36,9 @@ import com.plasticbuild.ripple.LocalAppearance
 internal fun InterfaceThemePicker() {
     val context = LocalContext.current
     val current = rememberInterfaceTheme()
-    val stack = when (current) { ThemeStyle.GRAPHITE -> 8.dp; ThemeStyle.PAPER -> 12.dp; else -> 10.dp }
-    val padding = if (current == ThemeStyle.PAPER) 20.dp else 12.dp
+    // Keep the picker geometry stable while previewing a theme. Changing the
+    // preceding rows' text width can scroll the tapped choice out of view.
+    val stack = 10.dp
     val rowShape = RoundedCornerShape(when (current) { ThemeStyle.GRAPHITE -> 4.dp; ThemeStyle.PAPER -> 20.dp; else -> 18.dp })
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(stack)) {
         Text("Interface theme", style = MaterialTheme.typography.titleMedium)
@@ -51,12 +52,12 @@ internal fun InterfaceThemePicker() {
                 (if (selected) colors.primary else colors.outline).toArgb(),
                 colors.surface.toArgb(), colors.onSurface.toArgb()))
             else if (selected) colors.primary else colors.outlineVariant.copy(alpha = .55f)
-            Row(Modifier.fillMaxWidth().heightIn(min = if (current == ThemeStyle.PAPER) 56.dp else 48.dp)
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 .testTag("interface-theme-${theme.name.lowercase()}")
                 .border(if (selected) 2.dp else 1.dp,
                     keyline, rowShape)
                 .selectable(selected, role = Role.RadioButton) { InterfaceTheme.set(context, theme) }
-                .padding(padding), verticalAlignment = Alignment.CenterVertically,
+                .padding(12.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ThemeMiniature(theme, Modifier.size(width = 72.dp, height = 76.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

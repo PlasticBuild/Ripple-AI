@@ -164,10 +164,17 @@ internal class SafSnapshotBackend(private val documents: SnapshotDocuments, priv
         return documents.read(indexed()[name] ?: throw IOException("This snapshot is no longer in the selected folder."))
     }
     override fun readAnalysis(snapshot: Snapshot): ByteArray? = readAnalysis(snapshot, indexed().values)
-    override fun analysisReader(): (Snapshot) -> ByteArray? {
-        val byId = indexed().values.filter { SnapshotAnalysisCache.snapshotId(it.name) != null }
+    override fun analysisReader(activeAt: Long?): (Snapshot) -> ByteArray? {
+        val files = indexed()
+        val byId = files.values.filter { SnapshotAnalysisCache.snapshotId(it.name) != null }
             .groupBy { SnapshotAnalysisCache.snapshotId(it.name) }
-        return { snapshot -> readAnalysis(snapshot, byId[snapshot.id].orEmpty()) }
+        return read@{ snapshot ->
+            val id = snapshot.id
+            val candidates = byId[id] ?: return@read null
+            if (activeAt != null && (snapshot.deletedAt != null || !isCurrent(snapshot, activeAt) ||
+                    files["$id.meta"]?.let { metadata(it, files) } != snapshot)) return@read null
+            readAnalysis(snapshot, candidates)
+        }
     }
     private fun readAnalysis(snapshot: Snapshot, files: Collection<SnapshotDocument>): ByteArray? = files.asSequence()
         .filter { !it.directory && it.bytes <= SnapshotAnalysisCache.MAX_BYTES && !it.name.endsWith(".pending") && SnapshotAnalysisCache.snapshotId(it.name) == snapshot.id }
@@ -296,7 +303,11 @@ private fun OutputStream.syncSnapshotOutput() {
 private fun InputStream.readBytesLimited(limit: Int): ByteArray {
     val bytes = ByteArray(limit + 1)
     var count = 0
-    while (count < bytes.size) { val read = read(bytes, count, bytes.size - count); if (read < 0) break; count += read }
+    while (count < bytes.size) {
+        val read = readSnapshotChunk(bytes, count)
+        if (read < 0) break
+        count += read
+    }
     if (count > limit) throw IOException("Snapshot metadata is too large.")
     return bytes.copyOf(count)
 }

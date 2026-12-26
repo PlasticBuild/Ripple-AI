@@ -28,6 +28,19 @@ class IdleMaintenanceGuardTest {
     }
     @Before fun asleep() { screen(false) }
 
+    @Test fun stopPreventsColdStartMaintenanceUntilTheUserResumesLocalAi() {
+        val prefs = app.getSharedPreferences("circle_custom", 0)
+        assertTrue(IdleMaintenanceGuard.automaticAiAllowed(app))
+        prefs.edit().putBoolean("local_ai_stopped", true).commit()
+        try {
+            assertFalse(IdleMaintenanceGuard.automaticAiAllowed(app))
+            assertFalse(SnapshotAnalysisEngine.eligible(app))
+            assertFalse(ChatHistoryOptimizer.eligible(app))
+            assertTrue(prefs.getBoolean("local_ai_stopped", false))
+        } finally { prefs.edit().remove("local_ai_stopped").commit() }
+        assertTrue(IdleMaintenanceGuard.automaticAiAllowed(app))
+    }
+
     @Test fun awakeScreenRejectsMaintenanceEvenWhenCharging() {
         assertTrue(IdleMaintenanceGuard.screenIdle(app))
         screen(true)

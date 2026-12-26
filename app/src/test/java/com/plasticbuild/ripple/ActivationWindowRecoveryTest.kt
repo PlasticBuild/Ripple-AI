@@ -152,7 +152,8 @@ class ActivationWindowRecoveryTest {
         withService(deferAttach = false, connected = true) { service, manager, added ->
             service.rebuildActivation(); shadowOf(Looper.getMainLooper()).idle()
             manager.removeViewImmediate(service.activationViews().single())
-            ReflectionHelpers.callInstanceMethod<Unit>(service, "clearActivationWindows")
+            ReflectionHelpers.callInstanceMethod<Unit>(service, "clearActivationWindows",
+                ReflectionHelpers.ClassParameter.from(Boolean::class.javaPrimitiveType!!, true))
             shadowOf(Looper.getMainLooper()).idleFor(60_000, TimeUnit.MILLISECONDS)
             assertTrue(service.activationViews().isEmpty()); assertEquals(1, added())
             assertFalse(recovery(service).hasPendingRetry)

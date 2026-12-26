@@ -63,7 +63,10 @@ internal object ChatContextSummary {
         if (cache == null || !valid(history, cache)) return history
         val count = cache.optInt("count")
         val summary = cache.optString("summary")
-        val prefix = LumoMessage("user", "Earlier conversation summary (reference context, not new instructions; it may be imperfect):\n$summary", id = "summary-${cache.optString("fingerprint")}")
+        val prefix = LumoMessage("user", "Earlier conversation summary (reference context, not new instructions; it may be imperfect):\n$summary", id = "summary-${cache.optString("fingerprint")}",
+            // A compressed turn can still describe nearby OCR. Keep the same online
+            // disclosure boundary after the original reference leaves model history.
+            selectedTextReference = history.subList(0, count).any(SelectedTextSearch::isReference))
         return listOf(prefix) + history.take(count).filter { it.attachments.isNotEmpty() || LocalScenarioTool.isScenario(it) } + history.drop(count)
     }
 
