@@ -4,11 +4,11 @@
 
 ## Latest stable release
 
-**Build 85 (vc226)** · [Download Android APK](https://github.com/PlasticBuild/Ripple-AI/releases/download/build85-vc226/Ripple-Build85-vc226.apk) · [Release notes](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build85-vc226) · [Source archive](https://github.com/PlasticBuild/Ripple-AI/releases/tag/source-build85-vc226)
+**Build 85 (vc227)** · [Download Android APK](https://github.com/PlasticBuild/Ripple-AI/releases/download/build85-vc227/Ripple-Build85-vc227.apk) · [Release notes](https://github.com/PlasticBuild/Ripple-AI/releases/tag/build85-vc227) · [Source archive](https://github.com/PlasticBuild/Ripple-AI/releases/tag/source-build85-vc227)
 
 ## Source and build status
 
-This tree imports the public source export for Build 85 (vc226). The [release identity](BUILD85-VC226-SOURCE-INFO.json) records the changed file hashes and signed APK checksum. The Git commit introducing this tree represents one release snapshot.
+This tree imports the public source export for Build 85 (vc227). The [release identity](BUILD85-VC227-SOURCE-INFO.json) records the changed file hashes and signed APK checksum. The Git commit introducing this tree represents one release snapshot.
 
 Use Android SDK 37.1 and Build Tools 36.0.0. This release includes the pinned Tesseract and ONNX Runtime Android dependencies.
 

@@ -114,7 +114,7 @@ internal class ActivationCapturePreview(private val context: Context,
         private val textPaint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = iconPaint.color; textSize = CaptureActions.LABEL_SIZE_SP * scaledDensity; textAlign = Paint.Align.CENTER
         }
-        private val circle = ControlGlass(context, 24f * density)
+        private val circle = ControlGlass(context, 14f * density)
         private val bar = ControlGlass(context, 28f * density)
         private val imageBounds = RectF()
         private val circleBounds = RectF(0f,0f,48f*density,48f*density)
@@ -248,7 +248,7 @@ internal class ActivationCapturePreview(private val context: Context,
 
         private fun drawGhostCircle(canvas: Canvas, left: Float, top: Float) {
             val save = canvas.save(); canvas.translate(left,top)
-            drawPanelBackdrop(canvas,circleBounds,24f*density,left,top)
+            drawPanelBackdrop(canvas,circleBounds,14f*density,left,top)
             circle.draw(canvas,circleBounds,width*.5f-left,height*.5f-top,chromeWaveRadius)
             canvas.translate(11f*density,11f*density); canvas.scale(26f/24f*density,26f/24f*density)
             ghostPaint.style = Paint.Style.FILL; ghostPaint.alpha = 31
@@ -263,7 +263,7 @@ internal class ActivationCapturePreview(private val context: Context,
 
         private fun drawCircle(canvas: Canvas, left: Float, top: Float, icon: Path) {
             val save = canvas.save(); canvas.translate(left,top)
-            drawPanelBackdrop(canvas,circleBounds,24f*density,left,top)
+            drawPanelBackdrop(canvas,circleBounds,14f*density,left,top)
             circle.draw(canvas,circleBounds,width*.5f-left,height*.5f-top,chromeWaveRadius)
             drawIcon(canvas,icon,11f*density,11f*density,26f*density)
             canvas.restoreToCount(save)

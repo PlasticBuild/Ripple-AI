@@ -1,10 +1,10 @@
 {
   "build": 85,
-  "versionCode": 226,
-  "signedApkSha256": "4b8381a9c394dbe85e2f96732da6af43387d97e8fc8026740df1ac4438bc6f01",
+  "versionCode": 227,
+  "signedApkSha256": "cb441854dd4b75ff6069bc9c2102ac700d4f2c2a6d76bebed28346d6d582d327",
   "baseSourceSha256": "aa856d57a38917cceee67bb0d0a2deb0171cd5fe2dce4153a976ee9a9a4da742",
   "changedFiles": {
-    "app/build.gradle.kts": "31f45c8b8e3fe0df0f2f3df95b4d8b689b5cda060feb238305d15ba6d9b6d617",
+    "app/build.gradle.kts": "ce173590abdf0169eaca98d40fa87995e743a4f28b6fdb494a7c72e7b0be4315",
     "app/src/androidTest/java/com/plasticbuild/ripple/AssistantNavigationInstrumentedTest.kt": "f34f2a1c9a95cb5fbb879fb0b8d7faefdde682a379fa1f56ce0152af5bffba3f",
     "app/src/androidTest/java/com/plasticbuild/ripple/AssistantVoiceControlsInstrumentedTest.kt": "93b7cb2a3553afee3f7898b7d12222c5f1f991fde39618a53cadec0541bbfd8c",
     "app/src/androidTest/java/com/plasticbuild/ripple/CapturePrivacyTranslationInstrumentedTest.kt": "7c313654cdb02379cfd78eae9d3dcd059f6d8f3abd075598557e73605212f625",
@@ -41,9 +41,12 @@
     "app/src/test/java/com/plasticbuild/ripple/ScreenOnlineConsentTest.kt": "0eca816449c5e8a791c9c6d0498adf6d5d5dfaee50769db5e0145c803725c6fc",
     "app/src/test/java/com/plasticbuild/ripple/TextTranslationLifecycleTest.kt": "4e7b71cb10a27ff525b1414f382d2a98dd423c11d828d7807635c295b13b4772",
     "app/src/test/java/com/plasticbuild/ripple/maps/DefaultMapsAppTest.kt": "1ee68b9719f829b59693ba44036d203ac36ef62074216e8222c02f5a67072a1d",
-    "build/geniex-verification-arm64-v8a.json": "e18e6858af0a0388450a479300a6387241d4207da12632894cf4e5613cd7027c",
-    "build/native-bridge-verification.json": "2e9db6355c5909ce76c41a56508ca4f5e97ac5f60d50876f49f1f12dc216be44",
-    "build/rust-inference-verification-arm64-v8a.json": "0e247eac58c3f3c1cd3ff0c313b8b9eac4f2393f3f888940ef2fae5afb86c34b",
-    "build/rust-inference-verification-x86_64.json": "1a345833c87992f1552ede9396279d1fa345f46cb1e16a46fea3b0ada9a36b5b"
+    "build/geniex-verification-arm64-v8a.json": "afdf94833163c82ec44c45a02cb4f5ae2140d085f13889517032c5a4af742c02",
+    "build/native-bridge-verification.json": "4d2019d7e508ff491c75d26d4847c63f458c01f5bdf143bc859d61238cfa2d67",
+    "build/rust-inference-verification-arm64-v8a.json": "f4dfd7af18db5208d5d3d5878cdde4c59f04300538b7586bd030408c229ed68a",
+    "build/rust-inference-verification-x86_64.json": "2b0d6cfb356a0b42cf79991426e572ccf2a92a364609a0c487967abd6037abb3",
+    "app/src/main/assets/ripple-patch-notes.json": "8e1f77c3cbeff458d917e46b16638813db69ac992e84fc7195198fd6230f514a",
+    "app/src/main/java/com/plasticbuild/ripple/ui/CaptureChrome.kt": "f9864395e3073035d1e431bdc99a78f9eda25bf291638318c90defd06dab416b",
+    "app/src/main/java/com/plasticbuild/ripple/ActivationCapturePreview.kt": "79e436722bb8d253b98baac331ed1ce42f386b07f753dbaf411ab92fd9842173"
   }
 }

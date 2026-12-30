@@ -99,7 +99,7 @@ internal fun CaptureRoundControl(modifier: Modifier = Modifier, enabled: Boolean
     else Modifier.clickable(enabled = enabled, interactionSource = interaction, indication = LocalIndication.current,
         role = Role.Button, onClick = onClick)
     Box(modifier.size(48.dp).graphicsLayer { scaleX = scale; scaleY = scale }
-        .clip(interfaceShape(24.dp)).captureChrome(24.dp).then(action),
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).captureChrome(14.dp).then(action),
         contentAlignment = Alignment.Center, content = content)
 }
 
