@@ -221,7 +221,7 @@ public final class OfflinePacks {
                     Task<Void> download;
                     synchronized(LOCK) {
                         checkStopped();
-                        download=manager.download(model,conditions);
+                        download=PackDownloadRecovery.start(()->manager.download(model,conditions), () -> { synchronized(LOCK) { return !stopping && !paused; } });
                         pendingDownload=download;
                     }
                     awaitDownload(download);

@@ -30,7 +30,7 @@ class CapturePrivacyTranslationInstrumentedTest {
 
     @Test fun ghostKeepsCaptureVisibleAndClosingTranslateRetainsTheSelection() {
         val app = InstrumentationRegistry.getInstrumentation().targetContext
-        assumeTrue(BuildConfig.DEBUG && app.packageName == "com.plasticbuild.ripple.app.idleqa")
+        assumeTrue(BuildConfig.DEBUG && app.packageName in setOf("com.plasticbuild.ripple.app.idleqa", "com.plasticbuild.ripple.app.fix85qa"))
         assertNull(BitmapRepository.getScreenshot())
         val capture = Bitmap.createBitmap(822, 1918, Bitmap.Config.ARGB_8888)
         Canvas(capture).apply {

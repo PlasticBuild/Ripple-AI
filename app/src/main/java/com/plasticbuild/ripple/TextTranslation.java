@@ -23,14 +23,14 @@ public final class TextTranslation {
         panel.show();
     }
     public static void copy(Context c,String text) {
-        copy(c, text, ScreenProcessing.current());
+        copy(c, text, ScreenProcessing.current(), false);
     }
-    private static void copy(Context c, String text, ScreenProcessing capture) {
+    private static void copy(Context c, String text, ScreenProcessing capture, boolean original) {
         if (text == null || text.isEmpty()) return;
-        if (!CaptureClipboard.write(c, "English translation", text, capture != null && capture.privateClipboard())) {
-            Toast.makeText(c,"Could not copy this translation. Try again.",Toast.LENGTH_SHORT).show();
+        if (!CaptureClipboard.write(c, original ? "Original text" : "English translation", text, capture != null && capture.privateClipboard())) {
+            Toast.makeText(c,original ? "Could not copy this text. Try again." : "Could not copy this translation. Try again.",Toast.LENGTH_SHORT).show();
         } else if (android.os.Build.VERSION.SDK_INT < 33) {
-            Toast.makeText(c,"Translation copied",Toast.LENGTH_SHORT).show();
+            Toast.makeText(c,original ? "Original text copied" : "Translation copied",Toast.LENGTH_SHORT).show();
         }
     }
     static ClipData translationClip(String text, boolean sensitive) {
@@ -46,6 +46,23 @@ public final class TextTranslation {
         boolean resumePending;
         String localAnswer,localStatus,onlineAnswer,onlineError;
         boolean localVerbatim;
+        final Button compareButton;
+        boolean showingOriginal, holdingLocal;
+        private boolean hasHighlight(){
+            int start=result.getSelectionStart(),end=result.getSelectionEnd();
+            return start>=0 && end>=0 && start!=end;
+        }
+        private void compare(){
+            if(!canAct())return;
+            if(holdingLocal)holdingLocal=false;
+            else showingOriginal=!showingOriginal;
+            // An explicit switch starts with the whole requested version. A later
+            // network result must never reset the user's highlight by itself.
+            if(result.getText() instanceof android.text.Spannable)
+                android.text.Selection.removeSelection((android.text.Spannable)result.getText());
+            render();
+            scroll.scrollTo(0,0);
+        }
         ProcessingState failedSelection;
         Panel(Context c,String text) {
             context=c;source=text;
@@ -66,6 +83,13 @@ public final class TextTranslation {
             LinearLayout body=new LinearLayout(c);
             body.setOrientation(LinearLayout.VERTICAL);
             body.addView(status);
+            compareButton=new Button(c);
+            compareButton.setAllCaps(false);
+            compareButton.setMinHeight(touch);
+            compareButton.setVisibility(View.GONE);
+            compareButton.setOnClickListener(v->compare());
+            // Scroll with the text so Copy, Search and Close stay usable in short windows.
+            body.addView(compareButton,new LinearLayout.LayoutParams(-1,-2));
             result=new TextView(c);result.setTextSize(18);result.setTextIsSelectable(true);
             result.setLineSpacing(0f,1.18f);
             result.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
@@ -78,7 +102,7 @@ public final class TextTranslation {
             for(Button action:new Button[]{copyButton,searchButton,retryButton}){action.setAllCaps(false);action.setMinHeight(touch);action.setMinimumWidth(0);action.setMinWidth(0);action.setPadding(pad/4,0,pad/4,0);actions.addView(action,new LinearLayout.LayoutParams(0,-2,1));}
             actions.setPadding(0,pad/2,0,0);
             content.addView(actions);dialog.setContentView(content);
-            copyButton.setOnClickListener(v->{String selected=searchText();if(selected!=null)copy(context,selected,processing);});
+            copyButton.setOnClickListener(v->{String selected=searchText();if(selected!=null)copy(context,selected,processing,showingOriginal || (localVerbatim && translated.equals(localAnswer)));});
             retryButton.setOnClickListener(v->retry());
             if(c instanceof AccessibilityService)dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY);
             dialog.setOnDismissListener(d->{closed=true;if(worker!=null)worker.interrupt();try{if(onlineWatch!=null)onlineWatch.close();if(modeWatch!=null)modeWatch.close();if(lifecycleWatch!=null)lifecycleWatch.close();}catch(java.io.IOException ignored){}
@@ -100,6 +124,7 @@ public final class TextTranslation {
             if(result!=null){
                 result.setTextColor(ThemeSupport.text(context));
                 result.setBackground(surface(0x10));
+                ThemeSupport.textAction(compareButton,false);
                 for(Button action:new Button[]{copyButton,searchButton,retryButton}) {
                     ThemeSupport.textAction(action, action==copyButton);
                 }
@@ -169,7 +194,18 @@ public final class TextTranslation {
             if(closed)return;
             boolean online=processing!=null && processing.getState().getValue().getTranslationAssisted();
             String provider=processing==null?"Local":processing.getState().getValue().getTranslationLabel();
-            translated=online && onlineAnswer!=null?onlineAnswer:localAnswer;
+            String answer=online && onlineAnswer!=null?onlineAnswer:localAnswer;
+            if(!online || onlineAnswer==null || localAnswer==null || onlineAnswer.equals(localAnswer))
+                holdingLocal=false;
+            else if(!showingOriginal && localAnswer.equals(translated) && hasHighlight())
+                holdingLocal=true;
+            if(answer==null || answer.equals(source))showingOriginal=false;
+            translated=showingOriginal?source:holdingLocal?localAnswer:answer;
+            boolean canCompare=holdingLocal || (answer!=null && !answer.equals(source));
+            compareButton.setVisibility(canCompare?View.VISIBLE:View.GONE);
+            compareButton.setText(holdingLocal?"Show "+provider+" translation":
+                showingOriginal?"Show translation":"Show original");
+            heading.setText(showingOriginal?"Original text":"English translation");
             String shown=translated==null?"":translated;
             if(!android.text.TextUtils.equals(result.getText(),shown)){
                 result.setText(shown);
@@ -181,7 +217,9 @@ public final class TextTranslation {
             boolean resend=online && failedSelection!=null && failedSelection.getTranslationOnlineAuthorized();
             retryButton.setText(resend?"Resend":"Retry");
             retryButton.setContentDescription(resend?"Resend selected text to "+provider:null);
-            if(online && onlineAnswer!=null)status.setText("English · "+provider);
+            if(showingOriginal)status.setText("Copy and Search use the original text.");
+            else if(holdingLocal)status.setText("Keeping your selection in the on-device translation.");
+            else if(online && onlineAnswer!=null)status.setText("English · "+provider);
             else if(online && onlineError!=null)status.setText(onlineError+(localAnswer!=null?" Showing the on-device translation.":
                 localStatus!=null?"\n"+localStatus:" Preparing the on-device translation."));
             else if(online)status.setText("Preparing "+provider+(localAnswer!=null?" · showing the on-device translation":
@@ -243,7 +281,7 @@ public final class TextTranslation {
                     answer=TranslationEngine.translate(selection,client,translatorLease,60);
                 }
                 if(answer==null||answer.trim().isEmpty())throw new IllegalStateException("No translated text was returned. Tap Retry.");
-                status.post(()->{if(!closed){localAnswer=answer;render();}});
+                status.post(()->{if(!closed){localVerbatim="en".equals(language);localAnswer=answer;render();}});
             }catch(InterruptedException e){Thread.currentThread().interrupt();}
             catch(Exception | LinkageError e){
                 android.util.Log.e("CircleTranslate",stage,e);

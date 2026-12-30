@@ -520,9 +520,9 @@ class AssistantNavigationInstrumentedTest {
         }
         // A handler called "Maps" shares its label with the reply's tool badge.
         // Select the actual clickable chooser row, not every text occurrence.
-        val mapsChoice = hasText(mapsApp.label) and hasClickAction()
-        compose.waitUntil(10_000) { compose.onAllNodes(mapsChoice).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNode(mapsChoice).performScrollTo().assertIsDisplayed().performClick()
+        val mapsChoice = "maps-app-" + mapsApp.packageName
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag(mapsChoice).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty() }
+        compose.onNodeWithTag(mapsChoice).performScrollTo().assertIsDisplayed().performClick()
         await(10_000,"Chosen maps app opens directly") { foregroundPackage() == mapsApp.packageName }
         assertEquals(mapsApp.packageName,com.plasticbuild.ripple.maps.DefaultMapsApp.selected(context))
         assertEquals(mapsApp.packageName,com.plasticbuild.ripple.maps.DefaultMapsApp.openIntent(context,found.single().geoUri()).`package`)

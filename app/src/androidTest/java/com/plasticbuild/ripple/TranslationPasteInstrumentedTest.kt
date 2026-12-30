@@ -19,9 +19,42 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
 class TranslationPasteInstrumentedTest {
+    @Test fun compareAndPasteUsesOnlyTheVisibleVersion() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        assumeTrue(BuildConfig.DEBUG && instrumentation.targetContext.packageName == "com.plasticbuild.ripple.app.fix85qa")
+        assertNull(ScreenProcessing.current())
+        ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
+            lateinit var panel: TextTranslation.Panel
+            scenario.onActivity { activity ->
+                panel = TextTranslation.Panel(activity, "La casa\t42")
+                panel.localAnswer = "The house\t42"
+                panel.render()
+                panel.dialog.show()
+                panel.theme()
+            }
+            try {
+                instrumentation.waitForIdleSync()
+                scenario.onActivity { activity ->
+                    assertTrue(panel.compareButton.isShown)
+                    assertTrue(panel.compareButton.performClick())
+                    assertEquals("La casa\t42", panel.result.text.toString())
+                    Selection.setSelection(panel.result.text as Spannable, 7, 3)
+                    panel.render()
+                    assertEquals("casa", panel.searchText())
+                    assertTrue(panel.copyButton.performClick())
+                    val target = EditText(activity)
+                    assertTrue(target.onTextContextMenuItem(android.R.id.paste))
+                    assertEquals("casa", target.text.toString())
+                    assertTrue(panel.compareButton.performClick())
+                    assertEquals("The house\t42", panel.searchText())
+                }
+            } finally { scenario.onActivity { panel.dialog.dismiss() } }
+        }
+    }
+
     @Test fun longTranslationKeepsControlsAndPastesOnlySelectedGraphemes() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        assumeTrue(BuildConfig.DEBUG && instrumentation.targetContext.packageName == "com.plasticbuild.ripple.app.idleqa")
+        assumeTrue(BuildConfig.DEBUG && instrumentation.targetContext.packageName in setOf("com.plasticbuild.ripple.app.idleqa", "com.plasticbuild.ripple.app.fix85qa"))
         assertNull(ScreenProcessing.current())
         val selected = "Cafe\u0301\t42\n中文 · مرحبا 👨‍👩‍👧‍👦"
         val answer = "Before $selected after\n" + "Long translated paragraph in a folded window.\n".repeat(80)

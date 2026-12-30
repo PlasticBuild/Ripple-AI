@@ -292,8 +292,12 @@ class AssistantActivity : ComponentActivity() {
                 }
                 pendingMapAction?.let { action -> com.plasticbuild.ripple.maps.DefaultMapsAppPicker(
                     onDismiss = { pendingMapAction=null }, onChoose = { chosen ->
-                        com.plasticbuild.ripple.maps.DefaultMapsApp.select(this@AssistantActivity,chosen); pendingMapAction=null
-                        if (!requireUnlock()) { val result=AssistantPhoneActions.launch(this@AssistantActivity,action); message=result.message }
+                        pendingMapAction = null
+                        if (!requireUnlock()) {
+                            val result = AssistantPhoneActions.launch(this@AssistantActivity, action, chosen)
+                            if (result.opened) com.plasticbuild.ripple.maps.DefaultMapsApp.select(this@AssistantActivity, chosen)
+                            message = result.message
+                        }
                     }) }
             }
         }
@@ -590,11 +594,16 @@ class AssistantActivity : ComponentActivity() {
                         openInstalledApp(parsed.action, text, fromSpeech)
                         return true
                     }
-                    if(parsed.action is AssistantPhoneAction.Map && com.plasticbuild.ripple.maps.DefaultMapsApp.preferredIntent(this,
-                        com.plasticbuild.ripple.maps.MapPlace(query=parsed.action.query).geoUri()) == null) {
-                        pendingMapAction=parsed.action; return true
-                    }
-                    val result = AssistantPhoneActions.launch(this, parsed.action)
+                    val mapPackage = if (parsed.action is AssistantPhoneAction.Map) {
+                        val saved = com.plasticbuild.ripple.maps.DefaultMapsApp.selected(this)
+                        if (com.plasticbuild.ripple.maps.DefaultMapsApp.preferredIntent(this,
+                                com.plasticbuild.ripple.maps.MapPlace(query = parsed.action.query).geoUri(), saved) == null) {
+                            pendingMapAction = parsed.action
+                            return true
+                        }
+                        saved
+                    } else null
+                    val result = AssistantPhoneActions.launch(this, parsed.action, mapPackage)
                     message = result.message
                     return result.opened
                 }

@@ -172,6 +172,42 @@ class OfflinePackNetworkTest {
             "Redownload Spanish language pack"), actions())
     }
 
+    @Test fun languageSearchPreservesFilterAndOffersRetryOnlyForMissingFailedPacks() {
+        val view = LanguagePackView(app)
+        val packs = listOf(LanguagePacks.Pack("es", false), LanguagePacks.Pack("fr", false),
+            LanguagePacks.Pack("zh", false))
+        ReflectionHelpers.setField(view, "packs", packs)
+        val prefs = OfflinePacks.preferences(app)
+        prefs.edit().putString("pack_error_es", "Check Wi-Fi").commit()
+        ReflectionHelpers.callInstanceMethod<Unit>(view, "render")
+        val search: android.widget.EditText = ReflectionHelpers.getField(view, "filter")
+        val rows: ViewGroup = ReflectionHelpers.getField(view, "rows")
+        val empty: View = ReflectionHelpers.getField(view, "empty")
+        fun matches() = (0 until rows.childCount).filter { rows.getChildAt(it).visibility == View.VISIBLE }
+        val first = rows.getChildAt(0)
+        for (query in listOf("spanish", "ES", "  ESPAÑOL ", "espanol")) {
+            search.setText(query)
+            assertEquals(listOf(0), matches())
+        }
+        assertSame(first, rows.getChildAt(0))
+        val button = (first as ViewGroup).getChildAt(1) as Button
+        assertEquals("Retry Spanish language pack", button.contentDescription)
+        search.setText("francais")
+        assertEquals(listOf(1), matches())
+        search.setText("not-a-language")
+        assertTrue(matches().isEmpty())
+        assertEquals(View.VISIBLE, empty.visibility)
+        search.setText("es")
+        prefs.edit().remove("pack_error_es").commit()
+        ReflectionHelpers.callInstanceMethod<Unit>(view, "render")
+        assertEquals(listOf(0), matches())
+        assertEquals("Download Spanish language pack", (rows.getChildAt(0) as ViewGroup).getChildAt(1).contentDescription)
+        search.setText("")
+        assertEquals(listOf(0,1,2), matches())
+        assertEquals(View.GONE, empty.visibility)
+        assertFalse(LanguagePacks.busy())
+    }
+
     @Test fun incompleteSetupAllowsExplicitDownloadWithoutBulkSetupOrLossOfRemovalIntent() {
         offlineWifi()
         OfflinePacks.setUserRemoved(app, "tr", true)

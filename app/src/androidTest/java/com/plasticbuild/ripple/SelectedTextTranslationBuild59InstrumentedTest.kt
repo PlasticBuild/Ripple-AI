@@ -23,6 +23,8 @@ class SelectedTextTranslationBuild59InstrumentedTest {
         val target = when {
             args.getString("b59SelectedTranslation") == "qa59-explicit" -> "com.plasticbuild.ripple.qa59"
             args.getString("post82Translation") == "direct-qa" -> "com.plasticbuild.ripple.app.direct161qa"
+            args.getString("idleTranslation") == "emulator" && args.getString("spanishDownload") == "true" ->
+                "com.plasticbuild.ripple.app.fix85qa"
             args.getString("idleTranslation") in setOf("emulator", "device") -> "com.plasticbuild.ripple.app.idleqa"
             else -> null
         }
@@ -32,7 +34,7 @@ class SelectedTextTranslationBuild59InstrumentedTest {
         assertNull("No active captured screen may be used by this synthetic fixture", ScreenProcessing.current())
         val report = JSONArray()
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
-            for (source in listOf("Hola, buenos dÃ­as. El gato estÃ¡ durmiendo en el jardÃ­n.", "The cat is sleeping in the garden.")) {
+            for (source in listOf("Hola, buenos d\u00edas. El gato est\u00e1 durmiendo en el jard\u00edn.", "The cat is sleeping in the garden.")) {
                 lateinit var panel: TextTranslation.Panel
                 val opened = CountDownLatch(1)
                 scenario.onActivity { activity -> panel = TextTranslation.Panel(activity, source); panel.show(); opened.countDown() }

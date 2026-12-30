@@ -44,6 +44,12 @@ class ChatSubmissionReadinessInstrumentedTest {
                 return host.getSharedPreferences(prefix + name, mode)
             }
         }
+        // Only this test's namespaced wrapper lacks a real Application. Exercise
+        // foreground composition without changing the production admission check.
+        assertTrue(isolated.getSharedPreferences("circle_custom", 0).edit()
+            .putBoolean("chat_history_saving", false)
+            .putBoolean(BackgroundResponseSettings.KEY, false).commit())
+        assertFalse(BackgroundResponseSettings.enabled(isolated))
     }
 
     @After fun cleanup() {

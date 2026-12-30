@@ -147,19 +147,26 @@ internal class ChatVoiceController(
             session.awaitingReply(conversation.messages.map { it.id }.toSet())
             val turn = generation
             val typedDraft = conversation.draft
-            val accepted = send(spoken) { accepted ->
-                if (current() && generation == turn) {
-                    if (accepted) restoreClearedDraft(typedDraft)
-                    else { session.forgetReply(); retainSpeech(spoken); microphone.pause() }
-                    message = if (accepted) null else conversation.error
-                    revision++
+            // Some routes report a decision synchronously and also return it. Settle
+            // one transcript once, including when a consent callback arrives later.
+            var settled = false
+            fun finishVoiceSend(accepted: Boolean) {
+                if (settled || !current() || generation != turn) return
+                settled = true
+                if (accepted) {
+                    restoreClearedDraft(typedDraft)
+                    message = null
+                } else {
+                    session.forgetReply()
+                    microphone.pause()
+                    message = if (retainSpeech(spoken)) conversation.error
+                        ?: "Your voice request is in the composer. Review it and send when ready."
+                    else "Your draft is unchanged. Use Copy transcript to keep the voice request."
                 }
+                revision++
             }
-            if (accepted) restoreClearedDraft(typedDraft)
-            if (!accepted && !conversation.mediaConsentPending) {
-                session.forgetReply(); retainSpeech(spoken); microphone.pause()
-                message = conversation.error ?: "Your voice request is in the composer. Review it and send when ready."
-            }
+            val accepted = send(spoken, ::finishVoiceSend)
+            if (accepted || !conversation.mediaConsentPending) finishVoiceSend(accepted)
         }
         session.completedReply(conversation.busy || conversation.mediaConsentPending, conversation.error,
             conversation.completedReplyId, conversation.messages.toList())?.let(output::speak)
@@ -175,9 +182,17 @@ internal class ChatVoiceController(
         }
     }
 
-    private fun retainSpeech(spoken: String) {
-        // Never replace an existing typed draft or replay this transcript after returning to the screen.
-        conversation.draft = listOf(conversation.draft.trimEnd(), spoken).filter { it.isNotBlank() }.joinToString("\n").take(16000)
+    private fun retainSpeech(spoken: String): Boolean {
+        val draft = conversation.draft
+        val combined = when {
+            draft.isEmpty() -> spoken
+            draft.endsWith('\n') -> draft + spoken
+            else -> "$draft\n$spoken"
+        }
+        if (combined.length > ChatQueue.MAX_CHARACTERS ||
+            !ChatQueue.withinCharacters(conversation.queuedMessages, combined)) return false
+        conversation.draft = combined
+        return conversation.draft == combined
     }
 
     private fun restoreClearedDraft(original: String) {

@@ -36,18 +36,29 @@ internal fun ChatPlaceMap(places: List<MapPlace>, deviceLocation: Boolean = fals
     // A local GPS answer must not silently disclose its area to a tile provider.
     var mapRequested by remember(places, deviceLocation) { mutableStateOf(!deviceLocation) }
     var choosingPlace by remember(places) { mutableStateOf<MapPlace?>(null) }
-    fun openPlace(place: MapPlace) {
+    var launchError by remember(places) { mutableStateOf<String?>(null) }
+    fun openPlace(place: MapPlace, chosen: String? = null) {
+        launchError = null
         val activity=context as? Activity
         if(activity?.getSystemService(KeyguardManager::class.java)?.isDeviceLocked==true) {
-            error="Unlock your phone, then open this place."; activity.requestDismissKeyguardCompat(); return
+            launchError="Unlock your phone, then open this place."; activity.requestDismissKeyguardCompat(); return
         }
         var token:String?=null
         try {
-            val request=DefaultMapsApp.preferredIntent(context, place.geoUri())
-            if(request == null) { choosingPlace=place; return }
+            val request = DefaultMapsApp.preferredIntent(context, place.geoUri(), chosen ?: DefaultMapsApp.selected(context))
+            if (request == null) {
+                choosingPlace = place
+                return
+            }
             if(activity!=null) { token=ExternalActivityGuard.begin(activity,request.`package`); activity.startActivity(request) }
             else context.startActivity(request.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch(_:Exception) { ExternalActivityGuard.finish(context,token); error="The selected maps app could not open this place. Choose another in settings." }
+        } catch (_: Exception) {
+            ExternalActivityGuard.finish(context, token)
+            launchError = "Couldn’t open the selected app. Choose another maps app."
+            choosingPlace = place
+            return
+        }
+        if (chosen != null) DefaultMapsApp.select(context, chosen)
     }
     val palette=RippleMapPalette.from(context)
     val style by produceState<String?>(null, places, palette, permitted, mapRequested) { if(permitted && mapRequested)try { value=RippleMapStyle.load(context,palette) }
@@ -88,11 +99,11 @@ internal fun ChatPlaceMap(places: List<MapPlace>, deviceLocation: Boolean = fals
             Text(place.title, style=MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick={ openPlace(place) }) { Text("Open in maps app") }
         }
-        error?.let { Text(it) }
+        launchError?.let { Text(it) }
         Text(if (deviceLocation) "© OpenStreetMap contributors" else "© OpenStreetMap contributors · Photon place search. Results may be incomplete.",style=MaterialTheme.typography.labelSmall)
     }
     choosingPlace?.let { place -> DefaultMapsAppPicker(onDismiss = { choosingPlace=null }, onChoose = { selected ->
-        DefaultMapsApp.select(context,selected); choosingPlace=null; openPlace(place)
+        choosingPlace = null; openPlace(place, selected)
     }) }
 }
 private fun Activity.requestDismissKeyguardCompat() { getSystemService(KeyguardManager::class.java)?.requestDismissKeyguard(this,null) }

@@ -85,6 +85,32 @@ class TextTranslationLifecycleTest {
         panel.closed=true;panel.resumeWork();assertNull(panel.worker)
     }
 
+    @Test fun compareChangesOnlyTheVisibleTextAndNeverRestartsTheWorker() {
+        val panel=panel()
+        panel.localAnswer="Hello world"
+        panel.render()
+        assertEquals(android.view.View.VISIBLE, panel.compareButton.visibility)
+        panel.compareButton.performClick()
+        assertEquals(panel.source, panel.searchText())
+        assertEquals("Original text",panel.heading.text.toString())
+        android.text.Selection.setSelection(panel.result.text as android.text.Spannable,0,7)
+        panel.render()
+        assertEquals("Merhaba",panel.searchText())
+        panel.copyButton.performClick()
+        val clipboard=panel.context.getSystemService(android.content.ClipboardManager::class.java)
+        assertEquals("Merhaba",clipboard.primaryClip!!.getItemAt(0).text.toString())
+        assertEquals("Original text",clipboard.primaryClip!!.description.label)
+        panel.pauseWork(); panel.compareButton.performClick()
+        assertTrue(panel.showingOriginal)
+        assertNull(panel.searchText())
+        panel.resumeWork(); panel.compareButton.performClick()
+        assertEquals("Hello world",panel.searchText())
+        assertNull(panel.worker)
+        panel.localAnswer=panel.source
+        panel.render()
+        assertEquals(android.view.View.GONE,panel.compareButton.visibility)
+    }
+
     @Test fun copyUsesHighlightedTextAndPreservesFormattingAcrossRefresh() {
         val panel=panel()
         panel.localAnswer="Intro\nFirst row\t42\nEnd"

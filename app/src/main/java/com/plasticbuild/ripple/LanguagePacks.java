@@ -97,7 +97,7 @@ public final class LanguagePacks {
     if(operation==Operation.DELETE){setRequested(app,tag,false);finish(app,tag,null);return;}
    }
    setRequested(app,tag,true);
-   Task<Void> task=manager.download(model,new DownloadConditions.Builder().requireWifi().build());
+   Task<Void> task=PackDownloadRecovery.start(()->manager.download(model,new DownloadConditions.Builder().requireWifi().build()));
    // Keep the action busy until the SDK task completes, even if Wi-Fi disappears.
    // No timeout/retry can launch a duplicate or delete an in-flight download.
    task.addOnCompleteListener(FINISH,completed->{
@@ -109,14 +109,17 @@ public final class LanguagePacks {
     }catch(Exception e){failure=e;if(e instanceof InterruptedException)Thread.currentThread().interrupt();}
     finish(app,tag,failure);
    });
-   // The existing worker waits for one milestone only. Never poll, interrupt
-   // the download, or release its ownership before the completion callback.
-   try { Tasks.await(task,12,TimeUnit.SECONDS); }
-   catch(TimeoutException slow) {
-    if(!task.isComplete() && TranslationEngine.pausedPack(app,tag,"en",false)!=null)
-     reportDelayed(app,tag,task);
-   } catch(InterruptedException interrupted){Thread.currentThread().interrupt();}
-   catch(ExecutionException | RuntimeException ignored){ /* completion listener owns failures */ }
+   // Two bounded milestones, no polling. The callback alone releases ownership.
+   for(int seconds:new int[]{12,33}){
+    try { Tasks.await(task,seconds,TimeUnit.SECONDS);break; }
+    catch(TimeoutException slow){
+     if(task.isComplete())break;
+     boolean late=seconds==33;
+     if(TranslationEngine.pausedPack(app,tag,"en",late)!=null){reportDelayed(app,tag,task);break;}
+     if(late)reportProgress(app,tag,task,"Still downloading. You can close this screen and check back later.");
+    }catch(InterruptedException interrupted){Thread.currentThread().interrupt();break;}
+    catch(ExecutionException | RuntimeException ignored){break;}
+   }
   }catch(Exception e){
    if(e instanceof InterruptedException)Thread.currentThread().interrupt();
    if(!deleted && operation!=Operation.INSTALL)OfflinePacks.setUserRemoved(app,tag,previouslyRemoved);
@@ -125,9 +128,12 @@ public final class LanguagePacks {
  }
 
  static void reportDelayed(Context app,String tag,Task<Void> task) {
+  reportProgress(app,tag,task,"Download delayed. Check Wi-Fi. You can close this screen while Android retries.");
+ }
+ private static void reportProgress(Context app,String tag,Task<Void> task,String message) {
   synchronized(LOCK){
    if(task.isComplete() || !tag.equals(activeTag))return;
-   activeAction="Download delayed. Check Wi-Fi. You can close this screen while Android retries.";
+   activeAction=message;
    changed(app);
   }
  }
@@ -143,7 +149,7 @@ public final class LanguagePacks {
   for(int i=0;i<8 && e.getCause()!=null;i++)e=e.getCause();
   String s=e.getMessage();
   if("No existing model file".equalsIgnoreCase(s))
-   return "The language pack did not download. Check Wi-Fi and try again.";
+   return "The language pack could not be downloaded. Check Wi-Fi, VPN or DNS settings, then tap Retry.";
   if(e instanceof TimeoutException)return "The language pack is taking too long. Check Wi-Fi and try again.";
   if(s==null || s.trim().isEmpty())s=e.getClass().getSimpleName();
   return s.length()>160?s.substring(0,160):s;

@@ -33,8 +33,9 @@ internal object MapsBridge {
     }
 
     /** Resolve once, before acquiring a lease, so its package matches the exact launch. */
-    fun resolve(activity: Activity, place: MapPlace, navigate: Boolean): Destination {
-        val preferred=DefaultMapsApp.preferredIntent(activity, place.geoUri())
+    fun resolve(activity: Activity, place: MapPlace, navigate: Boolean, chosenPackage: String? = null): Destination {
+        val preferred = DefaultMapsApp.preferredIntent(activity, place.geoUri(),
+            chosenPackage ?: DefaultMapsApp.selected(activity))
         if(preferred != null) {
             if(preferred.`package` == MapsPlaceContract.MAPS_PACKAGE) {
                 val direct=openIntent(place,navigate)
@@ -42,6 +43,8 @@ internal object MapsBridge {
             }
             return Destination(preferred,preferred.`package`)
         }
+        // An explicit tap authorizes one recipient only, even if the app was just removed.
+        if (chosenPackage != null) throw ActivityNotFoundException("Selected maps app is unavailable")
         return resolve(place,navigate) { it.resolveActivity(activity.packageManager) }
     }
 

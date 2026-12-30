@@ -221,6 +221,16 @@ internal class GoogleAiSearchState(internal val requestPolicy: GoogleRequestPoli
     internal var revision by mutableLongStateOf(0L)
         private set
     var draft by mutableStateOf("")
+    var draftNotice by mutableStateOf<String?>(null); private set
+    internal fun editDraft(value: String) {
+        if (!composerEnabled) return
+        if (value.length > ChatQueue.MAX_CHARACTERS) {
+            draftNotice = "That edit exceeds 16,000 characters. Your previous draft is unchanged."
+            return
+        }
+        draftNotice = null
+        draft = value
+    }
     var streaming by mutableStateOf("")
         internal set
     var error by mutableStateOf<String?>(null)
@@ -380,6 +390,7 @@ internal class GoogleAiSearchState(internal val requestPolicy: GoogleRequestPoli
         revision++; sequence++; pending = null; deferredContext = null; interruptedContext = null; unsettledInitial = null; messages.clear(); draft = ""; streaming = ""; error = null
         queuedMessages.clear(); queueHeld = false; awaitingAnswer = false; awaitingSince = null; responding = false; timedOutReply = null
         replyIdentity = ChatMessageIdentity(createdAt = 0L)
+        draftNotice = null
         sentMessageRevision = 0
         hasFollowup = false; lastAnswer = ""; firstPromptQueued = false; switchHold = null; parked = false; continuedSeedId = null
         websiteProgress = WebsiteProgress.HOST_NOT_MOUNTED
@@ -413,32 +424,74 @@ internal class GoogleAiSearchState(internal val requestPolicy: GoogleRequestPoli
     }
     internal fun send(): Boolean {
         if (!composerEnabled) return false
-        val value = draft.trim().takeIf { it.isNotBlank() } ?: return false
+        val original = draft
+        val value = normalizedMessage(original.trim()).takeIf { it.isNotBlank() } ?: return false
         val accepted = if (pending != null || awaitingAnswer || responding || queuedMessages.isNotEmpty()) queueMessage(value)
             else queue(value, value, emptyList(), true)
-        if (accepted && draft.trim() == value) draft = ""
+        if (accepted && draft == original) {
+            draft = ""
+            draftNotice = null
+        }
         return accepted
     }
+    private fun normalizedMessage(text: String) = if ('\r' in text)
+        text.replace("\r\n", "\n").replace('\r', '\n') else text
+
     internal fun queueMessage(value: String): Boolean {
-        if (!composerEnabled || value.isBlank() || value.any { it.isISOControl() && it !in "\n\t" }) return false
-        val proposed = queuedMessages.toList() + QueuedChatMessage(text = value)
+        if (!composerEnabled || value.isBlank()) return false
+        val normalized = normalizedMessage(value)
+        if (normalized.any { it.isISOControl() && it !in "\n\t" }) {
+            error = "Remove unsupported control characters before sending. Your draft is kept."
+            return false
+        }
+        val proposed = queuedMessages.toList() + QueuedChatMessage(text = normalized)
         val text = ChatQueue.joined(proposed)
-        if (text == null || text.length > 8192 || !ChatQueue.withinCharacters(proposed, if (draft.trim() == value) "" else draft)) {
+        if (text == null || text.length > 8192 || !ChatQueue.withinCharacters(proposed, if (normalizedMessage(draft.trim()) == normalized) "" else draft)) {
             error = "Google can queue up to 8 messages and 8,192 characters. Shorten this draft; nothing was queued."; return false
         }
         if (queuedMessages.isEmpty()) queuePolicy = dispatchPolicy
-        queuedMessages.add(proposed.last()); error = null
+        queuedMessages.add(proposed.last())
+        if (!automaticPermitted || !dispatchPermitted) queueHeld = true
+        if (!queueHeld) error = null
         return true
     }
+    // Only text still owned exclusively by Ripple can move back to the editor.
+    // A queued turn in the browser may already have been submitted without a receipt.
+    internal val canRecallQueue: Boolean get() =
+        queuedMessages.isNotEmpty() && switchHold == null && interruptedContext == null &&
+            deferredContext == null && unsettledInitial == null && pending?.parts.isNullOrEmpty() &&
+            (!parked || queueHeld)
+
+    internal fun recallQueue(expected: List<QueuedChatMessage>): Boolean {
+        if (!canRecallQueue || queuedMessages.toList() != expected) return false
+        if (draft.isNotEmpty()) {
+            draftNotice = "Your draft is unchanged. Clear the editor to move the queue here."
+            return false
+        }
+        val text = ChatQueue.joined(expected) ?: return false
+        draft = text
+        draftNotice = null
+        queuedMessages.clear()
+        queuePolicy = null
+        queueHeld = false
+        parked = false
+        return true
+    }
+
     internal fun holdQueue(reason: String) { if (queuedMessages.isNotEmpty()) { queueHeld = true; error = reason } }
     internal fun dispatchQueued(automatic: Boolean = true): Boolean {
         if (switchHold != null || parked || pending != null || interruptedContext != null || unsettledInitial != null || awaitingAnswer || responding ||
-            queuedMessages.isEmpty() || !dispatchPermitted || automatic && (queueHeld || !automaticPermitted || queuePolicy != dispatchPolicy)) return false
+            queuedMessages.isEmpty() || !dispatchPermitted) return false
+        if (automatic && (queueHeld || !automaticPermitted || queuePolicy != dispatchPolicy)) {
+            queueHeld = true
+            return false
+        }
         val parts = queuedMessages.toList()
         val text = ChatQueue.joined(parts) ?: return false
         if (text.length > 8192) { holdQueue("The complete queued turn exceeds Google's limit. Nothing was sent."); return false }
         val accepted = queue(text, text, emptyList(), true, intentId = parts.last().id, parts = parts)
         if (accepted) { queueHeld = false; queuePolicy = dispatchPolicy }
+        else holdQueue(error ?: "Review the queued text before sending.")
         return accepted
     }
     private fun queue(text: String, display: String, history: List<LumoMessage>, followup: Boolean, deferAfterInitial: Boolean = false, retainedDraft: String = "",
@@ -724,7 +777,8 @@ internal class GoogleAiSearchState(internal val requestPolicy: GoogleRequestPoli
     internal fun resumeQueued() {
         if (switchHold != null || interruptedContext != null || unsettledInitial != null || pending != null) return
         parked = false
-        if (!dispatchQueued(automatic = false)) holdQueue("Wait for Google's current response, then review and send the queue.")
+        if (!dispatchQueued(automatic = false) && (awaitingAnswer || responding))
+            holdQueue("Wait for Google's current response, then review and send the queue.")
     }
     private fun imageSnapshot(value: GoogleAiPage.Observation) = GoogleAiImageFence.Snapshot(value.document, value.response, value.markdown, value.imageSet)
     private fun stopImageWork(resumable: Boolean) {
@@ -1605,6 +1659,16 @@ internal fun GoogleAiSearchChat(
                         Text(part.text, color = text)
                     }
                 }
+                if (state.canRecallQueue) {
+                    val queued = state.queuedMessages.toList()
+                    item(key = "google-ai-recall") {
+                        TextButton(
+                            onClick = { state.recallQueue(queued) },
+                            enabled = active && state.revision == browserOwnerRevision,
+                            modifier = Modifier.testTag("google-ai-recall-queue")
+                        ) { Text("Move queue to draft") }
+                    }
+                }
                 if (countDiagnosticsAllowed) item(key = "google-page-count-diagnostics") {
                     Column(Modifier.fillMaxWidth()) {
                         TextButton(enabled = countOwner == null && view?.url?.let(GoogleWebsitePagePolicy::diagnosticPage) == true, onClick = {
@@ -1686,7 +1750,8 @@ internal fun GoogleAiSearchChat(
                 Text("Review pending message and send")
             }
             if (state.queueHeld && state.queuedMessages.isNotEmpty() && state.interruptedContext == null)
-                TextButton(onClick = { if (!imagePreparationStopped()) state.resumeQueued() }, enabled = submissionEnabled && active && ready && providerWait <= 0 && state.pending == null && !imagePreparationStopped()) { Text("Send queued messages") }
+                TextButton(onClick = { if (!imagePreparationStopped()) state.resumeQueued() }, enabled = submissionEnabled && active && ready && providerWait <= 0 && state.pending == null &&
+                    !state.awaitingAnswer && !state.responding && !imagePreparationStopped()) { Text("Send queued messages") }
             }
             }, composer = {
                 Column(Modifier.fillMaxWidth().then(composerMaterial).testTag("google-ai-composer-surface")) {
@@ -1736,11 +1801,15 @@ internal fun GoogleAiSearchChat(
                         }
                     }
                     val admission = sendAdmission()
+                    state.draftNotice?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(horizontal = 12.dp).testTag("google-ai-draft-notice"))
+                    }
                     if (state.draft.isNotBlank() && !admission.enabled) admission.detail?.let {
                         Text(it, color = text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp))
                     }
                     Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        BasicTextField(value = state.draft, onValueChange = { if (submissionEnabled && state.composerEnabled) state.draft = it.take(16000) },
+                        BasicTextField(value = state.draft, onValueChange = { if (submissionEnabled) state.editDraft(it) },
                             enabled = submissionEnabled && state.composerEnabled,
                             modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 10.dp).heightIn(max = editorLimit)
                                 .onFocusChanged { onComposerFocusChanged?.invoke(it.isFocused) }.testTag("google-ai-composer"),

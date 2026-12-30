@@ -36,6 +36,24 @@ class DefaultMapsAppTest {
         val opened = DefaultMapsApp.openIntent(context, uri)
         assertEquals(Intent.ACTION_VIEW, opened.action); assertEquals("test.maps", opened.`package`); assertEquals(uri, opened.data)
     }
+    @Test fun removedExplicitChoiceCannotRedirectToAnotherHandler() {
+        val activity = org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
+        val place = MapPlace(48.8584, 2.2945, "Place")
+        val fallback = Intent(Intent.ACTION_VIEW, place.geoUri())
+        shadowOf(activity.packageManager).addResolveInfoForIntent(fallback, ResolveInfo().apply {
+            activityInfo = ActivityInfo().apply {
+                packageName="fallback.maps"; name="fallback.maps.Main"; enabled=true; exported=true
+                applicationInfo=ApplicationInfo().apply { packageName="fallback.maps"; enabled=true }
+            }
+        })
+        DefaultMapsApp.select(activity, "previous.maps")
+        assertEquals("fallback.maps", MapsBridge.resolve(activity, place, false).targetPackage)
+        assertThrows(android.content.ActivityNotFoundException::class.java) {
+            MapsBridge.resolve(activity, place, false, "removed.maps")
+        }
+        assertEquals("previous.maps", DefaultMapsApp.selected(activity))
+    }
+
     @Test fun removedChoiceFallsBackWithoutChangingStoredPreference() {
         DefaultMapsApp.select(context, "removed.maps")
         assertEquals(Intent.ACTION_CHOOSER, DefaultMapsApp.openIntent(context, uri).action)

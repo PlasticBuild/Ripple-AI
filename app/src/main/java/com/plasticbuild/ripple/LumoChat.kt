@@ -620,7 +620,7 @@ internal fun LumoChatContent(
             OutlinedTextField(conversation.queuedMessageEditText, conversation::updateQueuedMessageEdit,
                 modifier = Modifier.fillMaxWidth().testTag("chat-queued-edit-text"), maxLines = 8)
             Text("This message stays queued while you edit it.", style = MaterialTheme.typography.bodySmall)
-            conversation.queueNotice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            (conversation.queueEditNotice ?: conversation.queueNotice)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         } },
         confirmButton = { TextButton(onClick = { conversation.saveQueuedMessageEdit() },
             modifier = Modifier.testTag("chat-queued-edit-save")) { Text("Save") } },
@@ -1075,31 +1075,17 @@ internal fun LumoChatContent(
             }
             (attachmentError ?: retainedAttachment?.error)?.let { message -> Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             if (attachmentBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            conversation.draftNotice?.let {
+                Text(it, Modifier.padding(horizontal = 12.dp).testTag("chat-draft-limit"),
+                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
             if (conversation.queuedMessages.isEmpty()) conversation.queueNotice?.let {
                 Text(it, Modifier.padding(horizontal = 12.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
-            if (conversation.queuedMessages.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)
-                .testTag("chat-queued-messages"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Queued messages (${conversation.queuedMessages.size})", style = MaterialTheme.typography.labelLarge, color = text)
-                Text(if (conversation.queuedMessageEditId != null) "Queued sending waits while you edit."
-                    else if (conversation.queueHeld) "These messages are kept here until you send them."
-                    else "These messages will be sent together after the current reply.", style = MaterialTheme.typography.bodySmall, color = text)
-                conversation.queuedMessages.toList().forEach { part -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(part.text, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = text)
-                        ChatMessageTime.format(context, part.createdAt)?.let { label ->
-                            Text(label, color = text.copy(alpha = .7f), style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                    IconButton(onClick = { conversation.beginQueuedMessageEdit(part.id) }, enabled = !conversation.queueDispatchPending,
-                        modifier = Modifier.testTag("chat-queued-edit-${part.id}")) { Icon(Icons.Default.Edit, "Edit queued message") }
-                    IconButton(onClick = { conversation.removeQueuedMessage(part.id) }, enabled = !conversation.queueDispatchPending,
-                        modifier = Modifier.testTag("chat-queued-remove-${part.id}")) { Icon(Icons.Default.Close, "Remove queued message") }
-                } }
-                conversation.queueNotice?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                if (!conversation.busy) TextButton(onClick = { conversation.sendQueued(phoneActionHost = HomeClockActions.activity(context)) },
-                    enabled = !conversation.queueDispatchPending && conversation.queuedMessageEditId == null,
-                    modifier = Modifier.testTag("chat-send-queued")) { Text(if (draft.isBlank()) "Send queued messages" else "Send queued messages and draft") }
+            if (conversation.queuedMessages.isNotEmpty()) {
+                QueueBar(conversation, submissionEnabled && !attachmentBusy, draft.isNotBlank()) {
+                    conversation.sendQueued(includeDraft = false, phoneActionHost = HomeClockActions.activity(context))
+                }
             }
             if (conversation.stagedAttachments.isNotEmpty()) {
                 PendingChatAttachments(conversation.stagedAttachments, !conversation.busy && !attachmentBusy,
@@ -1189,13 +1175,10 @@ internal fun LumoChatContent(
                 BasicTextField(
                     value = editorValue, onValueChange = { edited ->
                         if (composerEditsEnabled && (!home || !LumoSupport.homeLoading)) {
-                            val bounded = edited.text.take(16000)
-                            draft = bounded
-                            if (conversation.setDraftSelection(bounded, edited.selection.start, edited.selection.end)) {
+                            draft = edited.text
+                            if (conversation.setDraftSelection(edited.text, edited.selection.start, edited.selection.end)) {
                                 val selection = conversation.draftSelection
-                                composerValue = edited.copy(text = bounded,
-                                    selection = TextRange(selection.start, selection.end),
-                                    composition = edited.composition.takeIf { edited.text.length == bounded.length })
+                                composerValue = edited.copy(selection = TextRange(selection.start, selection.end))
                             }
                         }
                     },
@@ -1247,7 +1230,12 @@ internal fun LumoChatContent(
                         disabledContainerColor = if (solidSend) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent,
                         disabledContentColor = text.copy(alpha = 0.4f))
                 ) {
-                    Icon(Icons.Default.ArrowUpward, if (conversation.busy) "Queue message" else if (conversation.queuedMessages.isNotEmpty()) "Send queued messages" else "Send message")
+                    Icon(Icons.Default.ArrowUpward, when {
+                        conversation.busy -> "Queue message"
+                        conversation.queuedMessages.isEmpty() -> "Send message"
+                        draft.isBlank() -> "Send queued messages"
+                        else -> "Send queued messages and draft"
+                    })
                 }
                 }
                 }
@@ -1260,16 +1248,91 @@ internal fun LumoChatContent(
     }
 }
 
+/** Keep the send action above the IME even at the eight-message limit. */
+@Composable
+private fun QueueBar(chat: LumoConversation, enabled: Boolean, hasDraft: Boolean, sendQueue: () -> Unit) {
+    val context = LocalContext.current
+    var review by remember(chat) { mutableStateOf(false) }
+    val canChange = !chat.queueDispatchPending && chat.queuedMessageEditId == null
+    val count = chat.queuedMessages.size
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().testTag("chat-queued-messages")
+        .background(colors.surfaceContainerHigh, RoundedCornerShape(18.dp)).padding(horizontal = 10.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { review = chat.pauseQueueForReview() }, enabled = canChange,
+                modifier = Modifier.weight(1f).testTag("chat-review-queue")) {
+                Text(if (chat.busy && !chat.queueHeld) "Pause & review ($count)" else "Review ($count)",
+                    maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+            if (chat.busy) {
+                Text(if (chat.queueHeld) "Paused" else "Queued",
+                    style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 12.dp))
+            } else {
+                TextButton(onClick = sendQueue, enabled = enabled && canChange,
+                    modifier = Modifier.weight(1f).testTag("chat-send-queued")) {
+                    Text(if (hasDraft) "Send queue only" else "Send queued messages", maxLines = 2)
+                }
+            }
+        }
+        chat.queueNotice?.let {
+            Text(it, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 8.dp),
+                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+    }
+    if (review) AlertDialog(
+        onDismissRequest = { review = false },
+        title = { Text("Queued messages ($count)") },
+        text = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Automatic sending is paused. Send the queue when you’re ready.",
+                    style = MaterialTheme.typography.bodySmall)
+                chat.queueNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                chat.queuedMessages.toList().forEachIndexed { index, part ->
+                    key(part.id) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(ChatMessageTime.format(context, part.createdAt) ?: "Message " + (index + 1),
+                                Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
+                            IconButton(onClick = {
+                                review = false
+                                chat.beginQueuedMessageEdit(part.id)
+                            }, enabled = canChange, modifier = Modifier.testTag("chat-queued-edit-" + part.id)) {
+                                Icon(Icons.Default.Edit, "Edit queued message " + (index + 1))
+                            }
+                            IconButton(onClick = { chat.removeQueuedMessage(part.id) }, enabled = canChange,
+                                modifier = Modifier.testTag("chat-queued-remove-" + part.id)) {
+                                Icon(Icons.Default.Close, "Remove queued message " + (index + 1))
+                            }
+                        }
+                        Text(part.text, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { review = false }) { Text("Done") } }
+    )
+}
+
 /** The same foreground microphone gestures as the system assistant, kept beside this chat. */
 @Composable
 internal fun ChatVoicePanel(busy: Boolean, listening: Boolean, microphoneLevel: Float, muted: Boolean,
     speaking: Boolean, transcript: String, status: String?, onDictate: () -> Unit,
     onTemporaryMicrophone: (Boolean) -> Unit, onCancelTemporaryMicrophone: () -> Unit,
     onStopReading: () -> Unit, onVoiceOptions: () -> Unit, onClose: () -> Unit) {
-    val text = Color(ThemeSupport.text(LocalContext.current))
+    val context = LocalContext.current
+    val text = Color(ThemeSupport.text(context))
     Column(Modifier.fillMaxWidth().testTag("chat-voice-panel")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Voice conversation", Modifier.weight(1f), color = text, style = MaterialTheme.typography.labelMedium)
+            if (transcript.isNotBlank() && !listening) IconButton(onClick = {
+                val copied = CaptureClipboard.write(context, "Voice transcript", transcript, sensitive = true)
+                if (!copied || android.os.Build.VERSION.SDK_INT < 33) {
+                    android.widget.Toast.makeText(context, if (copied) "Transcript copied" else "Could not copy transcript.",
+                        android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }) { Icon(Icons.Default.ContentCopy, "Copy transcript", tint = text) }
             if (speaking) IconButton(onClick = onStopReading) { Icon(Icons.Default.Stop, "Stop reading", tint = text) }
             IconButton(onClick = onVoiceOptions) { Icon(Icons.Default.RecordVoiceOver, "Assistant voice options", tint = text) }
             IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Close voice conversation", tint = text) }

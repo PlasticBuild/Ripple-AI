@@ -1559,6 +1559,8 @@ internal class LumoConversation(private val app: Context, private val selection:
     val stagedAttachments = mutableStateListOf<LumoAttachment>()
     val queuedMessages = mutableStateListOf<QueuedChatMessage>()
     var queueNotice by mutableStateOf<String?>(null); private set
+    var draftNotice by mutableStateOf<String?>(null); private set
+    var queueEditNotice by mutableStateOf<String?>(null); private set
     var queueHeld by mutableStateOf(false); private set
     var queuedMessageEditId by mutableStateOf<String?>(null); private set
     var queuedMessageEditText by mutableStateOf(""); private set
@@ -1703,18 +1705,39 @@ internal class LumoConversation(private val app: Context, private val selection:
     private fun holdQueuedMessages(reason: String) {
         if (queuedMessages.isNotEmpty()) { queueHeld = true; queueNotice = reason }
     }
+    fun pauseQueueForReview(): Boolean {
+        if (closed || queuedMessages.isEmpty() || queueDispatchPending ||
+            agentSwitchHold != null || agentTransferPayload != null) return false
+        if (!queueHeld) {
+            queueHeld = true
+            queueNotice = null
+        }
+        return true
+    }
     fun beginQueuedMessageEdit(id: String) {
         if (agentSwitchHold != null || agentTransferPayload != null || queueDispatchPending) return
         val part = queuedMessages.firstOrNull { it.id == id } ?: return
+        queueEditNotice = null
         queuedMessageEditId = id; queuedMessageEditText = part.text
     }
-    fun updateQueuedMessageEdit(text: String) { if (agentSwitchHold == null && agentTransferPayload == null) queuedMessageEditText = text.take(16_001) }
-    fun cancelQueuedMessageEdit() { queuedMessageEditId = null; queuedMessageEditText = "" }
+    fun updateQueuedMessageEdit(text: String) {
+        if (agentSwitchHold != null || agentTransferPayload != null || queuedMessageEditId == null) return
+        if (text.length > ChatQueue.MAX_CHARACTERS) {
+            queueEditNotice = "That edit exceeds 16,000 characters. The previous text is unchanged."
+            return
+        }
+        queueEditNotice = null
+        queuedMessageEditText = text
+    }
+    fun cancelQueuedMessageEdit() {
+        queuedMessageEditId = null; queuedMessageEditText = ""; queueEditNotice = null
+    }
     fun saveQueuedMessageEdit(): Boolean {
         val index = queuedMessages.indexOfFirst { it.id == queuedMessageEditId }
         if (index < 0 || agentSwitchHold != null || agentTransferPayload != null || queueDispatchPending) return false
         val proposed = queuedMessages.toMutableList().apply { set(index, get(index).copy(text = queuedMessageEditText.trim())) }
         if (ChatQueue.joined(proposed) == null || !ChatQueue.withinCharacters(proposed, draftValue)) {
+            queueEditNotice = "Enter text and keep the queue plus draft within 16,000 characters."
             queueNotice = "Keep every queued message nonempty and the queue plus draft within 16,000 characters."; return false
         }
         queuedMessages[index] = proposed[index]; cancelQueuedMessageEdit(); queueNotice = null
@@ -1777,6 +1800,7 @@ internal class LumoConversation(private val app: Context, private val selection:
     private var draftValue: String
         get() = draftText
         set(value) {
+            draftNotice = null
             draftText = value
             draftSelection = draftSelection.clamped(value.length)
         }
@@ -1795,10 +1819,15 @@ internal class LumoConversation(private val app: Context, private val selection:
         set(value) {
             if (draftValue == value || closed) return
             if (queuedDispatch?.draft?.isNotEmpty() == true) { queueNotice = "This draft is waiting to send with the queue."; return }
-            if (queuedMessages.isNotEmpty() && !ChatQueue.withinCharacters(queuedMessages.toList(), value)) {
-                queueNotice = "Queue and draft share 16,000 characters. Shorten a queued message before adding more."; return
+            if (value.length > ChatQueue.MAX_CHARACTERS) {
+                draftNotice = "That edit exceeds 16,000 characters. Your previous draft is unchanged."
+                return
             }
-            draftValue = value.take(16000); changed?.invoke(false)
+            if (queuedMessages.isNotEmpty() && !ChatQueue.withinCharacters(queuedMessages, value)) {
+                draftNotice = "Queue and draft share 16,000 characters. Your previous draft is unchanged."
+                return
+            }
+            draftValue = value; changed?.invoke(false)
         }
     private var visualDocumentValue by mutableStateOf<InlinePdfVisualState?>(null)
     var visualDocument: InlinePdfVisualState?
@@ -2345,7 +2374,13 @@ internal class LumoConversation(private val app: Context, private val selection:
         if (selectedTextSearch && messages.isEmpty() && stagedAttachments.isEmpty() && text == selection && SelectedTextSearch.valid(text))
             return submit(SelectedTextSearch.task(text), text, explicitOnline = explicitOnline, referenceOnly = true, screenSeed = true)
         if (editingMessageId != null) { editNotice = "Save the edited message or cancel editing first."; return false }
-        val value = text.trim().take(16000)
+        val value = text.trim()
+        // Direct scenario submissions have their own byte limit below. Keep the
+        // ordinary editor and every queued turn on the shared character budget.
+        if (value.length > ChatQueue.MAX_CHARACTERS && !LocalScenarioIntent.requested(text)) {
+            draftNotice = "This message exceeds 16,000 characters. Nothing was sent."
+            return false
+        }
         if (closed || mediaConsentPending || value.isBlank() && stagedAttachments.isEmpty() && queuedMessages.isEmpty()) return false
         if (busy) return queueMessage(text)
         if (queuedMessages.isNotEmpty() && queuedDispatch == null) {
@@ -2411,13 +2446,15 @@ internal class LumoConversation(private val app: Context, private val selection:
         if (!ghost && !provider.isLocal && provider != ChatProvider.BRAVE && !bypassesChatProvider(value, staged, proposed) && OnlineMediaSettings.askEveryTime(app) && OnlineMediaProcessing.hasPhotos(proposed)) {
             val expectedGeneration = generation
             val expectedMessages = messages.map { it.id }
+            // Queue commits own draft removal. A separate draft may even have identical text.
+            val queuedConsent = queuedDispatch != null
             showMediaConsent { mode ->
                 var accepted = false
                 if (mode != null && !closed && !busy && generation == expectedGeneration && messages.map { it.id } == expectedMessages &&
                     staged.size == stagedAttachments.size && staged.indices.all { staged[it] === stagedAttachments[it] }) {
                     accepted = submit(value.ifBlank { ATTACHMENT_PROMPT }, value.takeIf { it.isNotBlank() }, staged = staged,
                             explicitOnline = explicitOnline, onlineMediaMode = mode, funMessageSource = funSource, screenSeed = firstScreenImage)
-                    if (accepted && draftValue.trim() == value) draft = ""
+                    if (accepted && !queuedConsent && draftValue.trim() == value) draft = ""
                 }
                 onMediaDecision?.invoke(accepted)
             }

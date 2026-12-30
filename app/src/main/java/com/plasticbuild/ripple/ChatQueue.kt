@@ -28,8 +28,17 @@ internal object ChatQueue {
         return parts.joinToString("\n\n") { it.text }.takeIf { it.length <= MAX_CHARACTERS }
     }
 
-    fun withinCharacters(parts: List<QueuedChatMessage>, draft: String): Boolean =
-        (parts.map { it.text } + listOfNotNull(draft.takeUnless(String::isBlank))).joinToString("\n\n").length <= MAX_CHARACTERS
+    // Called on each edit. Count the two newlines between parts without allocating
+    // a second copy of every pending message and the user's draft.
+    fun withinCharacters(parts: List<QueuedChatMessage>, draft: String): Boolean {
+        var remaining = MAX_CHARACTERS
+        for ((index, part) in parts.withIndex()) {
+            if (index > 0) remaining -= 2
+            if (part.text.length > remaining) return false
+            remaining -= part.text.length
+        }
+        return draft.isBlank() || draft.length <= remaining - (if (parts.isEmpty()) 0 else 2)
+    }
 
     fun valid(message: LumoMessage): Boolean = message.role == "user" && message.attachments.isEmpty() &&
         !message.selectedTextReference && message.taskPlan == null && message.taskPlanTaskId == null &&

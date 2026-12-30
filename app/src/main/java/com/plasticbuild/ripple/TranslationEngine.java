@@ -197,7 +197,7 @@ public final class TranslationEngine {
                 if(network==null || !network.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))throw new IllegalStateException("Models for "+pair+" are not installed. Connect once to download them, then use offline.");
                 progress.show("Downloading the "+pair+" language pack for on-device translation…");
                 Task<Void> preparation=downloads.joinOrStart(source,target,lifetime,
-                    ()->client.downloadModelIfNeeded(new DownloadConditions.Builder().build()));
+                    ()->PackDownloadRecovery.start(()->client.downloadModelIfNeeded(new DownloadConditions.Builder().build())));
                 awaitPack(preparation,pair,progress,12_000L,45_000L,300_000L,late->pausedPack(context,source,target,late));
             }else progress.show("Translating "+pair+" on this device...");
             success=true;return client;
@@ -211,7 +211,7 @@ public final class TranslationEngine {
         for(int i=0;i<8 && cause.getCause()!=null;i++)cause=cause.getCause();
         String message=cause.getMessage();
         if("No existing model file".equalsIgnoreCase(message))
-            return "The language pack is missing. Check your connection and retry, or download it in Settings under Language packs.";
+            return "The language pack could not be downloaded. Check Wi-Fi, VPN or DNS settings, then retry in Language packs.";
         if(cause instanceof java.util.concurrent.TimeoutException)message="Taking too long. Check the connection if a model is downloading, then retry.";
         if(message==null || message.trim().isEmpty())message=cause.getClass().getSimpleName();
         if(message.length()>240)message=message.substring(0,240);

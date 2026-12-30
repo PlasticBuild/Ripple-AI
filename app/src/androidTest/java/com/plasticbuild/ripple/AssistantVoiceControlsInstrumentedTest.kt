@@ -14,6 +14,24 @@ class AssistantVoiceControlsInstrumentedTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val label = "Unmute microphone; hold to talk temporarily"
 
+    @Test fun assistantDiscoveryCannotBecomeTheDefaultSystemRecognizer() {
+        val host = compose.activity
+        val component = android.content.ComponentName(host, RippleRecognitionService::class.java)
+        val info = host.packageManager.getServiceInfo(component, android.content.pm.PackageManager.GET_META_DATA)
+        assertEquals("android.permission.BIND_RECOGNITION_SERVICE", info.permission)
+        val key = android.speech.RecognitionService.SERVICE_META_DATA
+        requireNotNull(info.loadXmlMetaData(host.packageManager, key)).use { xml ->
+            // A binary Android resource may still be before START_DOCUMENT.
+            var event = xml.next()
+            while (event != org.xmlpull.v1.XmlPullParser.START_TAG &&
+                event != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) event = xml.next()
+            assertEquals(org.xmlpull.v1.XmlPullParser.START_TAG, event)
+            assertEquals("recognition-service", xml.name)
+            assertFalse(xml.getAttributeBooleanValue("http://schemas.android.com/apk/res/android",
+                "selectableAsDefault", true))
+        }
+    }
+
     @Test fun liveWordsRemainVisibleBesideProcessingStatusAndMuteWorks() {
         var taps = 0
         compose.setContent { RippleTheme {
@@ -46,6 +64,23 @@ class AssistantVoiceControlsInstrumentedTest {
         compose.runOnIdle { muted.value = false }
         compose.onNodeWithContentDescription("Mute microphone").assertIsEnabled().performClick()
         compose.runOnIdle { assertTrue(muted.value) }
+    }
+
+    @Test fun stoppedDictationCopiesTheWholeTranscriptAsSensitiveText() {
+        val app = compose.activity
+        org.junit.Assume.assumeTrue(BuildConfig.DEBUG && app.packageName == "com.plasticbuild.ripple.app.fix85qa")
+        val voiceText = "Synthetic transcript\nKeep all of this"
+        compose.setContent { RippleTheme {
+            ChatVoicePanel(false, false, 0f, true, false, voiceText, "Not sent",
+                {}, {}, {}, {}, {}, {})
+        } }
+        compose.onNodeWithContentDescription("Copy transcript").assertIsDisplayed().performClick()
+        compose.runOnIdle {
+            val clipboard=app.getSystemService(android.content.ClipboardManager::class.java)
+            val clip=requireNotNull(clipboard.primaryClip)
+            assertEquals(voiceText,clip.getItemAt(0).text.toString())
+            assertTrue(requireNotNull(clip.description.extras).getBoolean("android.content.extra.IS_SENSITIVE"))
+        }
     }
 
     @Test fun chatVoicePanelUsesAssistantMicrophoneAndExposesTranscriptPlaybackAndClose() {

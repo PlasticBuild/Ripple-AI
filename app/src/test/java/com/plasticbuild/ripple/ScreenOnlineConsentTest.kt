@@ -243,6 +243,39 @@ class ScreenOnlineConsentTest {
         assertFalse(p.state.value.selectedTextActive)
     }
 
+    @Test fun lateProviderAnswerDoesNotTurnAHighlightedWordIntoAWholePassage() {
+        app.getSharedPreferences("circle_custom",0).edit()
+            .putString(ProcessingSettings.ONLINE_PROVIDER_KEY,"custom_screen").commit()
+        ProcessingSettings.setTranslationPreferred(app,ProcessingMode.ONLINE)
+        val delayed=CompletableDeferred<String>()
+        val sent=mutableListOf<String>()
+        val p=ScreenProcessing(app,image,{nodes},{true},warm={_,_->},
+            providerSelection={_,text,_->sent.add(text);delayed.await()}).also(processors::add)
+        p.start();idle()
+        val panel=TextTranslation.Panel(app,"Merhaba")
+        panel.localAnswer="Local answer only"
+        panel.startOnline();idle()
+        p.selectForFeature(ProcessingMode.ONLINE,true);idle()
+        assertEquals(listOf("Merhaba"),sent)
+        android.text.Selection.setSelection(panel.result.text as android.text.Spannable,12,6)
+        assertEquals("answer",panel.searchText())
+        delayed.complete("The complete provider result")
+        idle()
+        repeat(3){panel.render()}
+        assertTrue(panel.holdingLocal)
+        assertEquals("answer",panel.searchText())
+        panel.copyButton.performClick()
+        assertEquals("answer",app.getSystemService(android.content.ClipboardManager::class.java)
+            .primaryClip!!.getItemAt(0).text.toString())
+        panel.compareButton.performClick()
+        assertEquals("The complete provider result",panel.searchText())
+        panel.compareButton.performClick()
+        assertEquals("Merhaba",panel.searchText())
+        assertEquals(1,sent.size)
+        panel.onlineWatch.close()
+        idle()
+    }
+
     @Test fun selectedTextPanelRetryExplicitlyResendsOnlyTheFailedTextOnce() {
         app.getSharedPreferences("circle_custom",0).edit()
             .putString(ProcessingSettings.ONLINE_PROVIDER_KEY,"custom_screen").commit()

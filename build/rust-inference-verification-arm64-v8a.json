@@ -4,7 +4,7 @@
   "passed": true,
   "abi": "arm64-v8a",
   "wireAbi": 2,
-  "createdUtc": "2026-12-26T12:36:11.8896341Z",
+  "createdUtc": "2026-12-28T04:05:24.6903452Z",
   "scope": "Static Rust ELF/JNI/alignment and input hash gate; runtime status is inherited from the linked-artifact receipt",
   "elf64": true,
   "alignment16K": true,
@@ -25,7 +25,7 @@
     {
       "path": "app/build.gradle.kts",
       "bytes": 83001,
-      "sha256": "13eee22077f716ffc9f97e9a0688cb8ba2021c5651eedd156de75f0ce31a3492"
+      "sha256": "31f45c8b8e3fe0df0f2f3df95b4d8b689b5cda060feb238305d15ba6d9b6d617"
     },
     {
       "path": "app/geniex-keep.pro",
@@ -44,8 +44,8 @@
     },
     {
       "path": "app/src/main/AndroidManifest.xml",
-      "bytes": 18853,
-      "sha256": "7b85a3ac80e2007d276a08b735c8fcbb118b688ac37b79341bf8939041fa72cd"
+      "bytes": 18978,
+      "sha256": "db14f4030df1d98fe7c2c62a711189aee745b715e317fb487168df8ad2303150"
     },
     {
       "path": "scripts/verify-build57-rust-inference.ps1",

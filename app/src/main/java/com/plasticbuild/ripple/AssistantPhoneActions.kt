@@ -542,7 +542,7 @@ internal object AssistantPhoneActions {
         return installed.filter { normalized(it.label) == target }.distinctBy { it.component }
     }
 
-    fun launch(activity: Activity, action: AssistantPhoneAction): AssistantPhoneLaunchResult {
+    fun launch(activity: Activity, action: AssistantPhoneAction, chosenMapPackage: String? = null): AssistantPhoneLaunchResult {
         if (action is AssistantPhoneAction.Pdf) {
             val result = PdfWorkspaceTool.launch(activity, action.workspace, explicitOnline = true, phoneActionsRequired = true)
             return AssistantPhoneLaunchResult(result.opened, PdfWorkspaceTool.receipt(action.workspace, result.status))
@@ -552,7 +552,7 @@ internal object AssistantPhoneActions {
             enter = {
                 // handoff has already checked the preference and foreground lifecycle.
                 if (action is AssistantPhoneAction.Map) mapDestination = com.plasticbuild.ripple.maps.MapsBridge.resolve(
-                    activity, com.plasticbuild.ripple.maps.MapPlace(query = action.query), action.navigate)
+                    activity, com.plasticbuild.ripple.maps.MapPlace(query = action.query), action.navigate, chosenMapPackage)
                 ExternalActivityGuard.begin(activity, mapDestination?.targetPackage)
             },
             leave = { ExternalActivityGuard.finish(activity, it) },

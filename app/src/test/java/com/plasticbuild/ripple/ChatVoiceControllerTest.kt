@@ -160,6 +160,32 @@ class ChatVoiceControllerTest {
         } finally { rig.close() }
     }
 
+    @Test fun refusalCallbackAndReturnValueRetainOneTranscriptWithoutTrimmingDraft() = onMain {
+        val rig = Rig(this, send = { _, decision -> decision(false); false })
+        try {
+            rig.owner.draft = "Typed text  "
+            rig.start(); rig.finish("Spoken request")
+            assertEquals("Typed text  \nSpoken request", rig.owner.draft)
+            rig.advance()
+            assertEquals(1,rig.requests.size)
+        } finally { rig.close() }
+    }
+
+    @Test fun rejectedSpeechOverBudgetKeepsFullTranscriptAndTypedDraftSeparate() = onMain {
+        val rig = Rig(this, send = { _, _ -> false })
+        try {
+            val typed = "a".repeat(15_996)
+            rig.owner.draft = typed
+            rig.start(); rig.finish("Complete voice request")
+            assertEquals(typed,rig.owner.draft)
+            assertEquals("Complete voice request",rig.voice.transcript)
+            assertTrue(rig.voice.status.orEmpty().contains("Copy transcript"))
+            assertTrue(rig.voice.microphone.muted)
+            rig.advance()
+            assertEquals(1,rig.requests.size)
+        } finally { rig.close() }
+    }
+
     @Test fun failedSendPreservesTypedDraftAndDoesNotReadAnyRetainedReply() = onMain {
         val rig = Rig(this, send = { _, _ -> false })
         try {
